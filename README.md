@@ -1,10 +1,10 @@
-# NHCE NEXUS
+# UNILOOP
 
 Your campus. Your people. Your possibilities.
 
-NEXUS is a student community website for New Horizon College of Engineering (NHCE): events, interest communities, project teammates, a student marketplace, shared study notes and campus polls, in one place.
+UNILOOP is a student community website for New Horizon College of Engineering (NHCE): events, interest communities, project teammates, a student marketplace, shared study notes and campus polls, in one place.
 
-**Live site:** https://nhce-nexus.vercel.app
+**Live site:** https://uniloop-nhce.vercel.app
 
 > Unofficial student project. Not affiliated with NHCE administration.
 

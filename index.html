@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NHCE NEXUS</title>
+<title>UNILOOP</title>
 <meta name="claude:search" content="A working prototype of a student community website for a college campus. Visitors browse events, join interest communities, find project teammates, list items in a student marketplace, share study notes and vote in campus polls. Students first sign in or create an account with their email, USN and branch. It has a Y2K holographic look with frosted-glass panels, chrome lettering, iridescent rainbow gradients and sparkle stars on a deep purple background, like a futuristic dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -46,7 +46,7 @@ nav a.cur{background:var(--cur);color:var(--curi)}
 @media(max-width:760px){.bar{flex-wrap:wrap;padding:8px 12px}.logo{margin-right:auto}nav{order:3;flex-basis:100%;border-top:1px solid var(--line);padding-top:6px;min-height:46px}}
 </style>
 <header><div class="bar">
-<a class="logo" href="#home">&lt;/&gt; NEXUS</a>
+<a class="logo" href="#home">&lt;/&gt; UNILOOP</a>
 <nav id="nav"></nav>
 <a class="me" id="meBtn" href="#profile">Profile</a>
 </div></header>
@@ -60,7 +60,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
 footer b{background:var(--holo);color:#0b0920;border-radius:99px;padding:5px 12px;font-family:"Unbounded",sans-serif}
 </style>
 <footer><div class="wrap">
-<div><b>&lt;/&gt; NHCE NEXUS</b> &nbsp;Your campus. Your people. Your possibilities.</div>
+<div><b>&lt;/&gt; UNILOOP</b> &nbsp;Your campus. Your people. Your possibilities.</div>
 <div>Prototype with sample content · Not an official NHCE platform</div>
 </div></footer>
 
@@ -108,7 +108,7 @@ const $=id=>document.getElementById(id);
 const toast=m=>{const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1800)};
 const heads={discover:"#ff8fe0",communities:"#8fd8ff",projects:"#b26bff",market:"#ffb8ec",study:"#b5ffe1",pulse:"#c4a7ff",profile:"#8fd8ff"};
 const star=(x,y,sz,c,d=0)=>`<svg class="spark" style="left:${x};top:${y};width:${sz}px;height:${sz}px;animation-delay:${d}s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="${c}"/></svg>`;
-const head=(h,p,act="")=>{const c=heads[location.hash.slice(1)]||"#c4a7ff";return `<section style="position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:48px 0 40px;background:radial-gradient(ellipse 50% 90% at 90% 10%,${c}33,transparent 65%)">${star("88%","22%",34,c)}${star("78%","62%",16,"#fff",1.2)}<div class="wrap" style="position:relative;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between"><div><span class="tag" style="margin-bottom:14px">// NEXUS.${esc(location.hash.slice(1)||"home").toUpperCase()}</span><h1 style="font-size:clamp(32px,6vw,58px);margin-top:12px">${h}</h1><p style="margin:12px 0 0;max-width:60ch;color:var(--mute)">${p}</p></div>${act}</div></section>`};
+const head=(h,p,act="")=>{const c=heads[location.hash.slice(1)]||"#c4a7ff";return `<section style="position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:48px 0 40px;background:radial-gradient(ellipse 50% 90% at 90% 10%,${c}33,transparent 65%)">${star("88%","22%",34,c)}${star("78%","62%",16,"#fff",1.2)}<div class="wrap" style="position:relative;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between"><div><span class="tag" style="margin-bottom:14px">// UNILOOP.${esc(location.hash.slice(1)||"home").toUpperCase()}</span><h1 style="font-size:clamp(32px,6vw,58px);margin-top:12px">${h}</h1><p style="margin:12px 0 0;max-width:60ch;color:var(--mute)">${p}</p></div>${act}</div></section>`};
 
 const evCard=e=>{const on=st.rsvp.includes(e.id);return `<div class="card"><span class="tag">${e.c}</span><h3 style="font-size:19px;margin:10px 0 6px">${e.t}</h3><div class="mute" style="font-size:14px">${e.d} · ${e.w}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="mute" style="font-size:14px">${e.n+(on?1:0)} going</span><button class="btn ${on?"on":""}" data-rsvp="${e.id}">${on?"Going ✓":"RSVP"}</button></div></div>`};
 const comCard=c=>{const on=st.joined.includes(c.id);return `<div class="card"><h3 style="font-size:19px">${c.t}</h3><p class="mute" style="margin:6px 0 12px;font-size:15px">${c.s}</p><div style="display:flex;justify-content:space-between;align-items:center"><span class="mute" style="font-size:14px">${c.m+(on?1:0)} members</span><button class="btn ${on?"on":"ghost"}" data-join="${c.id}">${on?"Joined":"Join"}</button></div></div>`};
@@ -164,7 +164,7 @@ ${fld("siId","Email",`<input id="siId" type="email" autocomplete="username" plac
 ${fld("siPw","Password",pw("siPw","Your password","current-password"))}
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="siRem" checked style="width:20px;height:20px;accent-color:#b26bff"> Keep me signed in</label><a href="#signin" data-forgot style="font-size:14px;font-weight:700">Forgot password?</a></div>
 <button class="btn" style="width:100%;min-height:52px;font-size:16px">Sign in →</button>
-<p style="text-align:center;font-size:14px;margin:18px 0 0">New to NEXUS? <a href="#signin" data-tab2="up" style="font-weight:700">Create an account</a></p></form>`
+<p style="text-align:center;font-size:14px;margin:18px 0 0">New to UNILOOP? <a href="#signin" data-tab2="up" style="font-weight:700">Create an account</a></p></form>`
 :`<form id="suF" novalidate>
 ${fld("suName","Full name",`<input id="suName" autocomplete="name" placeholder="As on your ID card" required>`)}
 <div class="two">${fld("suUsn","USN",`<input id="suUsn" placeholder="1NH26EC000" required style="text-transform:uppercase">`)}${fld("suBr","Branch",`<select id="suBr" required><option value="">Choose</option>${branches.map(b=>`<option>${b}</option>`).join("")}</select>`)}</div>
