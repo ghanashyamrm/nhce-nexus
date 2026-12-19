@@ -26,8 +26,9 @@ NEXUS is a student community website for New Horizon College of Engineering (NHC
 
 - **Frontend:** a single `index.html` (HTML, CSS, vanilla JavaScript)
 - **Backend:** [Supabase](https://supabase.com): Auth and Postgres with row-level security
-- **Hosting:** [Vercel](https://vercel.com)
-- **Fonts:** Archivo Black and Space Mono (Google Fonts)
+- **Hosting:** [Vercel](https://vercel.com), auto-deployed from the `main` branch of this repo
+- **Fonts:** Unbounded, Space Grotesk and Space Mono (Google Fonts)
+- **Theme:** Y2K holographic: dark glass panels, chrome headings, iridescent gradients
 
 ## Database
 
