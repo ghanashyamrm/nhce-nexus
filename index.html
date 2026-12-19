@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHCE NEXUS</title>
+<meta name="claude:search" content="A working prototype of a student community website for a college campus. Visitors browse events, join interest communities, find project teammates, list items in a student marketplace, share study notes and vote in campus polls. Students first sign in or create an account with their email, USN and branch. It has a bold neo-brutalist look with thick black outlines, hard shadows, a grid-paper background and lime, pink and violet colour blocks, like a retro developer portfolio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ec,#151515);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#111,#f3f2ec);--mute:light-dark(#4a4a4a,#b9b9b0);--line:light-dark(#111,#f3f2ec);--grid:light-dark(#dcdcd4,#2a2a2a);--lime:#c6f35a;--pink:#ff8fab;--vio:#7b61ff;--soft:light-dark(#eeeee6,#2a2a2a);--sh:4px 4px 0 var(--line);--cur:light-dark(#111,#f3f2ec);--curi:light-dark(#fff,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:15px/1.6 "Space Mono",ui-monospace,monospace;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-transform:uppercase}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:2px solid #111;border-radius:0;min-height:44px;padding:0 16px;font-weight:700;box-shadow:3px 3px 0 #111;transition:transform .1s,box-shadow .1s;text-transform:uppercase;font-size:14px}
+button:active{transform:translate(3px,3px);box-shadow:none}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.btn{background:var(--lime);color:#111}.btn.ghost{background:#fff;color:#111}.btn.on{background:var(--vio);color:#fff}
+.card{background:var(--card);border:2px solid var(--line);padding:18px;box-shadow:var(--sh)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.mute{color:var(--mute)}
+input,select,textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:0;background:var(--card);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--card);border-bottom:3px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{display:flex;align-items:stretch;min-height:60px}
+.logo{display:flex;align-items:center;padding:0 18px;background:var(--lime);color:#111;border-right:3px solid var(--line);font-family:"Archivo Black",sans-serif;font-size:20px;text-decoration:none}
+body.out footer{margin-top:0}body.out nav{display:none}body.out .logo{flex:1}nav{display:flex;align-items:center;gap:2px;overflow-x:auto;flex:1;padding:0 10px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:8px 10px;font-weight:700;font-size:13px;text-transform:uppercase}
+nav a.cur{background:var(--cur);color:var(--curi)}
+.me{display:flex;align-items:center;padding:0 18px;background:var(--vio);color:#fff;border-left:3px solid var(--line);font-weight:700;text-decoration:none;text-transform:uppercase;font-size:13px}
+@media(max-width:760px){.bar{flex-wrap:wrap}.logo,.me{min-height:52px}.logo{flex:1}nav{order:3;flex-basis:100%;border-top:3px solid var(--line);min-height:48px}}
+</style>
+<header><div class="bar">
+<a class="logo" href="#home">&lt;/&gt; NEXUS</a>
+<nav id="nav"></nav>
+<a class="me" id="meBtn" href="#profile">Profile</a>
+</div></header>
+
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+
+<style>
+footer{background:var(--card);border-top:3px solid var(--line);margin-top:56px;font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center;padding:18px 20px}
+footer b{background:var(--lime);color:#111;border:2px solid var(--line);padding:4px 10px}
+</style>
+<footer><div class="wrap">
+<div><b>&lt;/&gt; NHCE NEXUS</b> &nbsp;Your campus. Your people. Your possibilities.</div>
+<div>Prototype with sample content · Not an official NHCE platform</div>
+</div></footer>
+
+<div id="toast" role="status" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--lime);color:#111;border:2px solid #111;box-shadow:4px 4px 0 #111;padding:12px 18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none"></div>
+
+<script>
+{
+const pages=[["home","Home"],["discover","Discover"],["communities","Communities"],["projects","Projects"],["market","Marketplace"],["study","Study Hub"],["pulse","Pulse"]];
+const events=[
+{id:"e1",t:"Arduino to ESP32: Hands-on Workshop",d:"Sat, 10 Jan",w:"ECE Lab Block B",c:"Workshop",n:64},
+{id:"e2",t:"24-hour Campus Hackathon",d:"17–18 Jan",w:"Main Auditorium",c:"Hackathon",n:212},
+{id:"e3",t:"Photography Walk: Golden Hour",d:"Sun, 11 Jan",w:"Front Lawn",c:"Club",n:38},
+{id:"e4",t:"Resume & LinkedIn Clinic",d:"Wed, 14 Jan",w:"Seminar Hall 2",c:"Career",n:95},
+{id:"e5",t:"E-sports Valorant Cup",d:"Fri, 23 Jan",w:"Computer Centre",c:"Gaming",n:120},
+{id:"e6",t:"Startup Ideas Open Mic",d:"Thu, 29 Jan",w:"Innovation Cell",c:"Startup",n:47}];
+const comms=[
+{id:"c1",t:"Embedded & IoT",m:342,s:"ESP32, sensors, PCBs"},{id:"c2",t:"Code Club",m:788,s:"DSA, web dev, contests"},
+{id:"c3",t:"Automotive Society",m:156,s:"EVs, go-karts, engines"},{id:"c4",t:"Lens & Light",m:203,s:"Photography and film"},
+{id:"c5",t:"Music Room",m:174,s:"Jams, covers, open mics"},{id:"c6",t:"Gamers' Guild",m:410,s:"E-sports and casual nights"},
+{id:"c7",t:"Founders' Circle",m:98,s:"Startups and side projects"},{id:"c8",t:"AI & ML Lab",m:521,s:"Models, papers, Kaggle"}];
+const projects=[
+{t:"Smart attendance with face recognition",by:"Rohan K · CSE",need:["Python","OpenCV","UI design"],open:2},
+{t:"Air-quality monitor for classrooms",by:"Meghana S · ECE",need:["ESP32","Sensors","Dashboard"],open:1},
+{t:"Campus lost & found app",by:"Aditya P · ISE",need:["React","Firebase"],open:3},
+{t:"Line-following robot for Robowars",by:"Kiran M · EEE",need:["Arduino","Motor drivers","CAD"],open:2}];
+const market=[
+{t:"Engineering drawing kit",p:450,k:"Drawing",by:"1st sem ECE"},{t:"Casio fx-991ES Plus",p:700,k:"Calculator",by:"3rd sem ME"},
+{t:"Lab coat (size M)",p:200,k:"Lab",by:"2nd sem CSE"},{t:"Physics textbook, 1st year",p:250,k:"Books",by:"3rd sem ECE"},
+{t:"Breadboard + jumper set",p:180,k:"Electronics",by:"5th sem ECE"},{t:"Mini drafter",p:300,k:"Drawing",by:"3rd sem CIV"}];
+const notes=[
+{t:"Engineering Physics: Module 1 notes",s:"Physics",u:"Shared by 3rd sem student",l:"142 saves"},
+{t:"Basic Electronics viva questions",s:"ECE",u:"Shared by Electronics club",l:"98 saves"},
+{t:"CAED sheet tips: orthographic views",s:"CAED",u:"Shared by 1st sem student",l:"77 saves"},
+{t:"Maths I: previous practice questions",s:"Maths",u:"Shared by Code Club",l:"210 saves"},
+{t:"Chemistry lab record format",s:"Chemistry",u:"Shared by 2nd sem student",l:"64 saves"}];
+const polls=[
+{id:"p1",q:"Best time for weekend club meetups?",o:[["Saturday morning",41],["Saturday evening",63],["Sunday evening",28]]},
+{id:"p2",q:"Which fest event should come back?",o:[["Battle of Bands",88],["Robo race",54],["Treasure hunt",47]]}];
+
+let st={rsvp:[],joined:["c1"],votes:{},mine:[],posts:[],items:[]};
+try{Object.assign(st,JSON.parse(localStorage.getItem("nexus")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("nexus",JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1800)};
+const heads={discover:"var(--pink)",communities:"var(--lime)",projects:"var(--vio)",market:"var(--pink)",study:"var(--lime)",pulse:"var(--vio)",profile:"var(--pink)"};
+const head=(h,p,act="")=>{const c=heads[location.hash.slice(1)]||"var(--lime)",dk=c=="var(--vio)";return `<section style="background:${c};color:${dk?"#fff":"#111"};border-bottom:3px solid var(--line);padding:40px 0 34px"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between"><div><h1 style="font-size:clamp(34px,6vw,56px)">${h}</h1><p style="margin:10px 0 0;max-width:60ch">${p}</p></div>${act}</div></section>`};
+
+const evCard=e=>{const on=st.rsvp.includes(e.id);return `<div class="card"><span class="tag">${e.c}</span><h3 style="font-size:19px;margin:10px 0 6px">${e.t}</h3><div class="mute" style="font-size:14px">${e.d} · ${e.w}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="mute" style="font-size:14px">${e.n+(on?1:0)} going</span><button class="btn ${on?"on":""}" data-rsvp="${e.id}">${on?"Going ✓":"RSVP"}</button></div></div>`};
+const comCard=c=>{const on=st.joined.includes(c.id);return `<div class="card"><h3 style="font-size:19px">${c.t}</h3><p class="mute" style="margin:6px 0 12px;font-size:15px">${c.s}</p><div style="display:flex;justify-content:space-between;align-items:center"><span class="mute" style="font-size:14px">${c.m+(on?1:0)} members</span><button class="btn ${on?"on":"ghost"}" data-join="${c.id}">${on?"Joined":"Join"}</button></div></div>`};
+const prCard=p=>`<div class="card"><h3 style="font-size:19px">${esc(p.t)}</h3><div class="mute" style="font-size:14px;margin:6px 0 10px">${esc(p.by)}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${p.need.map(n=>`<span class="tag">${esc(n)}</span>`).join("")}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span style="font-weight:700;background:var(--lime);color:#111;border:2px solid #111;padding:2px 8px">${p.open} spot${p.open>1?"s":""} open</span><button class="btn ghost" data-ask="${esc(p.t)}">I'm interested</button></div></div>`;
+const mkCard=m=>`<div class="card" style="padding:0"><div style="height:110px;background:${({Drawing:"var(--lime)",Calculator:"var(--vio)",Lab:"var(--pink)",Books:"var(--pink)",Electronics:"var(--lime)"})[m.k]||"var(--lime)"};border-bottom:2px solid var(--line);display:grid;place-items:center;color:${m.k=="Calculator"?"#fff":"#111"};font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:22px">${esc(m.k)}</div><div style="padding:16px"><h3 style="font-size:18px">${esc(m.t)}</h3><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><b style="font-size:20px">₹${esc(m.p)}</b><span class="mute" style="font-size:13px">${esc(m.by)}</span></div><button class="btn ghost" style="width:100%;margin-top:12px" data-ask="${esc(m.t)}">Message seller</button></div></div>`;
+const pollCard=p=>{const v=st.votes[p.id];const tot=p.o.reduce((a,o,i)=>a+o[1]+(v===i?1:0),0);return `<div class="card"><h3 style="font-size:19px;margin-bottom:12px">${p.q}</h3>${p.o.map((o,i)=>{const n=o[1]+(v===i?1:0),pc=Math.round(n/tot*100);return v===undefined?`<button class="btn ghost" style="width:100%;margin-bottom:8px;text-align:left" data-vote="${p.id}:${i}">${o[0]}</button>`:`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:${v===i?700:500}"><span>${o[0]}${v===i?" ✓":""}</span><span>${pc}%</span></div><div style="height:14px;border:2px solid var(--line);background:var(--card)"><div style="height:100%;width:${pc}%;background:${v===i?"var(--lime)":"var(--pink)"}"></div></div></div>`}).join("")}<div class="mute" style="font-size:13px">${tot} votes · anonymous</div></div>`};
+
+const form=(id,fields,label)=>`<form id="${id}" class="card" style="display:none;margin-top:20px;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">${fields}<button class="btn" type="submit">${label}</button></form>`;
+const filters=(list,key)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 16px">${["All",...new Set(list.map(x=>x[key]))].map((c,i)=>`<button class="btn ${i?"ghost":""}" data-f="${esc(c)}">${esc(c)}</button>`).join("")}</div>`;
+
+const views={
+home:()=>`<section style="border-bottom:3px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+<div style="padding:44px clamp(20px,4vw,48px);background:var(--bg)"><span class="tag" style="background:var(--vio);color:#fff;border-color:#111">Hi, NHCE</span><h1 style="font-size:clamp(40px,7vw,68px);margin:16px 0 14px">Your campus, connected.</h1><p style="margin:0 0 22px;max-width:46ch">Events, communities, project teammates and second-hand essentials, all in one place built for NHCE students.</p>
+<form id="search" style="display:flex;gap:10px"><input id="q" placeholder="Search events, projects…" aria-label="Search"><button class="btn">Search</button></form></div>
+<div style="background:var(--pink);border-left:3px solid var(--line);padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:center">${[["#discover","Events","What's happening?","var(--lime)","#111"],["#communities","Communities","Find your people","var(--vio)","#fff"],["#projects","Projects","Build something","#fff","#111"],["#market","Marketplace","Exchange essentials","var(--lime)","#111"]].map(x=>`<a href="${x[0]}" style="background:${x[3]};color:${x[4]};border:3px solid #111;box-shadow:5px 5px 0 #111;padding:20px 16px;text-decoration:none;min-height:130px;display:flex;flex-direction:column;justify-content:space-between"><b style="font-family:'Archivo Black',sans-serif;font-size:clamp(13px,3.3vw,22px);text-transform:uppercase;font-weight:400">${x[1]}</b><span style="font-size:13px">${x[2]} →</span></a>`).join("")}</div></section>
+<section style="background:var(--card);border-bottom:3px solid var(--line);display:flex;overflow-x:auto"><div style="flex:none;background:var(--vio);color:#fff;padding:18px 24px;border-right:3px solid var(--line);font-family:'Archivo Black',sans-serif;text-transform:uppercase">Explore →</div>${[["Workshops","discover"],["Hackathons","discover"],["Clubs","communities"],["Teammates","projects"],["Notes","study"],["Polls","pulse"]].map(x=>`<a href="#${x[1]}" style="flex:none;padding:18px 22px;font-weight:700;border-right:2px solid var(--grid);text-decoration:none">${x[0]}</a>`).join("")}</section>
+<div class="wrap"><div id="results"></div>
+<div style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));margin:28px 0">${[[st.rsvp.length,"Events you're going to"],[st.joined.length,"Communities joined"],[events.length,"Events this month"],[market.length+st.items.length,"Items for exchange"]].map(s=>`<div class="card"><div style="font-size:38px;color:var(--ink);font-family:'Archivo Black',sans-serif">${s[0]}</div><div class="mute" style="font-size:14px">${s[1]}</div></div>`).join("")}</div>
+<h2 style="font-size:26px;margin-bottom:14px">Trending on campus</h2><div class="grid">${evCard(events[1])}${prCard(projects[1])}${mkCard(market[0])}</div>
+<h2 style="font-size:26px;margin:36px 0 14px">Campus Pulse</h2><div class="grid">${polls.map(pollCard).join("")}</div>
+<p class="mute" style="font-size:13px;margin-top:18px">All names, events and listings here are sample content.</p></div>`,
+discover:()=>head("Campus Radar","Workshops, hackathons, club activities and career events happening at NHCE. RSVP to get a reminder.")+`<div class="wrap">${filters(events,"c")}<div class="grid" id="list">${events.map(evCard).join("")}</div><p class="mute" style="font-size:13px;margin-top:18px">Sample events.</p></div>`,
+communities:()=>head("Find your people","Interest-based groups run by students. Join a few to fill your home feed.")+`<div class="wrap" style="padding-top:28px"><div class="grid">${comms.map(comCard).join("")}</div>
+<h2 style="font-size:24px;margin:36px 0 14px">Community feed</h2><form id="postF" class="card" style="display:flex;gap:10px"><input id="postT" placeholder="Share something with your communities…" aria-label="New post" required><button class="btn">Post</button></form><div id="feed" style="display:grid;gap:12px;margin-top:12px">${[...st.posts].reverse().map(p=>`<div class="card"><b>You</b> <span class="mute" style="font-size:13px">· just now</span><p style="margin:6px 0 0">${esc(p)}</p></div>`).join("")}<div class="card"><b>Embedded & IoT</b> <span class="mute" style="font-size:13px">· 2h</span><p style="margin:6px 0 0">Anyone have a spare INMP441 mic? Building a voice assistant on ESP32-C3.</p></div><div class="card"><b>Code Club</b> <span class="mute" style="font-size:13px">· 5h</span><p style="margin:6px 0 0">Weekly DSA contest this Friday, 6 pm. Link in the group.</p></div></div><p class="mute" style="font-size:13px;margin-top:18px">Sample communities and posts.</p></div>`,
+projects:()=>head("Project Match","Post an idea, list the skills you need, and find teammates for projects, hackathons and startups.",`<button class="btn" data-open="prF">+ Post a project</button>`)+`<div class="wrap">${form("prF",`<input id="prT" placeholder="Project title" required aria-label="Project title"><input id="prS" placeholder="Skills needed, comma separated" required aria-label="Skills needed"><select id="prN" aria-label="Open spots"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>`,"Publish")}<div class="grid" style="margin-top:28px">${[...st.mine].reverse().concat(projects).map(prCard).join("")}</div><p class="mute" style="font-size:13px;margin-top:18px">Sample projects.</p></div>`,
+market:()=>head("Campus Marketplace","Buy, sell or swap textbooks, drawing kits, calculators and components with other NHCE students.",`<button class="btn" data-open="mkF">+ List an item</button>`)+`<div class="wrap">${form("mkF",`<input id="mkT" placeholder="Item name" required aria-label="Item name"><input id="mkP" type="number" min="0" placeholder="Price in ₹" required aria-label="Price"><select id="mkK" aria-label="Category"><option>Books</option><option>Drawing</option><option>Calculator</option><option>Lab</option><option>Electronics</option></select>`,"List item")}${filters(market,"k")}<div class="grid" id="list">${[...st.items].reverse().concat(market).map(mkCard).join("")}</div><p class="mute" style="font-size:13px;margin-top:18px">Sample listings. Meet on campus to exchange.</p></div>`,
+study:()=>head("Study Hub","Notes, viva questions and practice material shared by students. Uploads are checked by moderators.")+`<div class="wrap" style="padding-top:28px"><div style="display:grid;gap:12px">${notes.map(n=>`<div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><span class="tag">${n.s}</span><h3 style="font-size:18px;margin:8px 0 4px">${n.t}</h3><div class="mute" style="font-size:14px">${n.u} · ${n.l}</div></div><button class="btn ghost" data-ask="${n.t}">Save</button></div>`).join("")}</div><p class="mute" style="font-size:13px;margin-top:18px">Sample resources.</p></div>`,
+pulse:()=>head("Campus Pulse","Anonymous polls and suggestions. Every post is moderated to keep it friendly.")+`<div class="wrap" style="padding-top:28px"><div class="grid">${polls.map(pollCard).join("")}</div></div>`,
+profile:()=>{const u=me()||{};return head(esc(u.name||"Your profile"),`${esc(u.branch||"")} · Semester ${esc(u.sem||"")}${u.sec?" · Section "+esc(u.sec):""} · ${esc(u.usn||"")}`,`<button class="btn ghost" data-out>Sign out</button>`)+`<div class="wrap" style="padding-top:28px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))"><div class="card"><h3>Interests</h3><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${(u.interests||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")||'<span class="mute">None yet</span>'}</div><a href="#welcome" style="display:inline-block;margin-top:12px;font-weight:700;font-size:14px">Edit interests</a></div><div class="card"><h3>Account</h3><p style="margin:10px 0 0;font-size:14px">${esc(u.email||"")}<br><span class="mute">Member since ${esc(u.joined||"")}</span></p></div><div class="card"><h3>Activity</h3><p class="mute" style="margin:10px 0 0">Going to ${st.rsvp.length} event${st.rsvp.length==1?"":"s"} · ${st.joined.length} communities · ${st.mine.length} projects posted</p></div></div>`}};
+
+const SB_URL="https://ktoatzaswvgedhjbetqu.supabase.co",SB_KEY="sb_publishable_BMSxx2nY6xzTefkn4XlklA_UvO0m0my";
+const sb=window.supabase?supabase.createClient(SB_URL,SB_KEY):null;
+let user=null,prof=null,ready=false,note="",recovery=false;
+const me=()=>prof&&user?{name:prof.full_name,usn:prof.usn,branch:prof.branch,sem:prof.semester,sec:prof.section||"",email:user.email,interests:prof.interests||[],joined:new Date(prof.created_at).toLocaleDateString()}:null;
+const loadProf=async()=>{if(!user){prof=null;return}const{data,error}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();prof=error?null:data};
+const USN=/^1NH\d{2}[A-Z]{2}\d{3}(-[A-Z])?$/i;
+const branches=["CSE","ISE","ECE","EEE","ME","CIV","AIML","DS","CSE (Cyber Security)"];
+const allInterests=["Embedded","IoT","Web dev","App dev","AI / ML","Robotics","Automotive","Photography","Music","Gaming","Startups","Design","Competitive coding","Sports"];
+let tab="in",pick=[];
+const back=()=>location.origin+location.pathname;
+const fld=(id,label,inp,hint="")=>`<div><label for="${id}" style="display:block;font-weight:700;font-size:13px;text-transform:uppercase;margin-bottom:6px">${label}</label>${inp}<div id="${id}E" style="color:#d6264f;font-size:13px;min-height:18px;margin-top:4px;font-weight:700">${hint}</div></div>`;
+const pw=(id,ph,ac)=>`<div style="position:relative"><input id="${id}" type="password" placeholder="${ph}" autocomplete="${ac}" required minlength="8" style="padding-right:76px"><button type="button" data-eye="${id}" class="btn ghost" style="position:absolute;right:4px;top:3px;min-height:36px;padding:0 10px;box-shadow:none;font-size:12px">Show</button></div>`;
+const busy=(f,on,label)=>{const b=$(f)?.querySelector("button.btn:not([data-eye])");if(b){b.disabled=on;b.style.opacity=on?.6:1;if(label)b.textContent=label}};
+const panel=inner=>`<section style="min-height:calc(100vh - 63px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));border-bottom:3px solid var(--line)">
+<style>.side{background:var(--pink);color:#111;padding:48px clamp(20px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:22px;border-right:3px solid var(--line)}.stk{display:grid;gap:14px;max-width:440px}.stk div{border:3px solid #111;box-shadow:5px 5px 0 #111;padding:14px 16px;font-weight:700;display:flex;justify-content:space-between;gap:10px}.tabs{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--line);margin-bottom:24px}.tabs button{border:0;box-shadow:none;min-height:50px;background:var(--card);color:var(--ink)}.tabs button.on{background:var(--lime);color:#111}.tabs button+button{border-left:3px solid var(--line)}@media(max-width:820px){.side{order:2;border-right:0;border-top:3px solid var(--line)}.side .stk{display:none}}.two{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}.meter{height:10px;border:2px solid var(--line);margin-top:6px}.meter i{display:block;height:100%;width:0;transition:.2s}.note{border:2px solid var(--line);background:var(--lime);color:#111;padding:12px 14px;font-weight:700;margin-bottom:18px}</style>
+<div class="side"><span class="tag" style="background:var(--vio);color:#fff;border-color:#111;align-self:start">NHCE students only</span><h1 style="font-size:clamp(38px,6vw,62px)">${tab=="up"?"Join your campus.":"Welcome back."}</h1><p style="margin:0;max-width:42ch">One account for events, communities, project teams, the student marketplace and shared notes.</p>
+<div class="stk"><div style="background:var(--lime)"><span>Hackathon this week</span><span>212 going</span></div><div style="background:#fff;margin-left:28px"><span>ECE project needs 2 teammates</span><span>→</span></div><div style="background:var(--vio);color:#fff"><span>Drawing kit · ₹450</span><span>Marketplace</span></div></div></div>
+<div style="padding:44px clamp(20px,4vw,56px);display:flex;align-items:center;justify-content:center;background:var(--bg)"><div class="card" style="width:100%;max-width:460px;padding:28px">${note?`<div class="note" role="status">${note}</div>`:""}${inner}</div></div></section>`;
+views.signin=()=>!sb?panel(`<h2 style="font-size:24px">Can't reach the server</h2><p>The sign-in service didn't load. Check your connection and refresh.</p>`):recovery?panel(`<h2 style="font-size:26px;margin-bottom:16px">Set a new password</h2><form id="rsF" novalidate>${fld("rsPw","New password",pw("rsPw","At least 8 characters","new-password"))}<button class="btn" style="width:100%;min-height:52px;font-size:16px">Save password →</button></form>`):panel(`
+<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="${tab=="in"}" class="${tab=="in"?"on":""}" data-tab="in">Sign in</button><button type="button" role="tab" aria-selected="${tab=="up"}" class="${tab=="up"?"on":""}" data-tab="up">Sign up</button></div>
+${tab=="in"?`<form id="siF" novalidate>
+${fld("siId","Email",`<input id="siId" type="email" autocomplete="username" placeholder="you@email.com" required>`)}
+${fld("siPw","Password",pw("siPw","Your password","current-password"))}
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="siRem" checked style="width:20px;height:20px;accent-color:#111"> Keep me signed in</label><a href="#signin" data-forgot style="font-size:14px;font-weight:700">Forgot password?</a></div>
+<button class="btn" style="width:100%;min-height:52px;font-size:16px">Sign in →</button>
+<p style="text-align:center;font-size:14px;margin:18px 0 0">New to NEXUS? <a href="#signin" data-tab2="up" style="font-weight:700">Create an account</a></p></form>`
+:`<form id="suF" novalidate>
+${fld("suName","Full name",`<input id="suName" autocomplete="name" placeholder="As on your ID card" required>`)}
+<div class="two">${fld("suUsn","USN",`<input id="suUsn" placeholder="1NH26EC000" required style="text-transform:uppercase">`)}${fld("suBr","Branch",`<select id="suBr" required><option value="">Choose</option>${branches.map(b=>`<option>${b}</option>`).join("")}</select>`)}</div>
+<div class="two">${fld("suSem","Semester",`<select id="suSem">${[1,2,3,4,5,6,7,8].map(n=>`<option>${n}</option>`).join("")}</select>`)}${fld("suSec","Section",`<input id="suSec" placeholder="e.g. Q" maxlength="2" style="text-transform:uppercase">`)}</div>
+${fld("suMail","Email",`<input id="suMail" type="email" autocomplete="email" placeholder="you@email.com" required>`)}
+${fld("suPw","Password",pw("suPw","At least 8 characters","new-password")+`<div class="meter"><i id="suBar"></i></div><div id="suTxt" style="font-size:12px;margin-top:2px"></div>`)}
+${fld("suPw2","Confirm password",pw("suPw2","Type it again","new-password"))}
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:4px"><input type="checkbox" id="suOk" style="width:20px;height:20px;flex:none;accent-color:#111"> I'm a current NHCE student and I'll follow the community rules.</label><div id="suOkE" style="color:#d6264f;font-size:13px;min-height:18px;font-weight:700"></div>
+<button class="btn" style="width:100%;min-height:52px;font-size:16px;margin-top:6px">Create account →</button></form>`}`);
+views.loading=()=>`<div class="wrap" style="padding:120px 20px;text-align:center"><h2 style="font-size:28px">Loading…</h2></div>`;
+views.welcome=()=>`<section style="background:var(--lime);color:#111;border-bottom:3px solid var(--line);padding:40px 0"><div class="wrap"><h1 style="font-size:clamp(34px,6vw,56px)">Hi ${esc((me()?.name||"").split(" ")[0])}, what are you into?</h1><p style="margin:10px 0 0">Pick at least 3. We'll use them to suggest events, communities and teammates.</p></div></section>
+<div class="wrap" style="padding-top:28px"><div style="display:flex;flex-wrap:wrap;gap:12px">${allInterests.map(x=>`<button class="btn ${pick.includes(x)?"on":"ghost"}" data-pick="${x}">${pick.includes(x)?"✓ ":""}${x}</button>`).join("")}</div>
+<div style="margin-top:28px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" data-done ${pick.length<3?"disabled style='opacity:.5;cursor:not-allowed'":""}>Continue →</button><span class="mute">${pick.length} selected</span></div></div>`;
+const strength=v=>{let s=0;if(v.length>=8)s++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++;if(/\d/.test(v))s++;if(/[^A-Za-z0-9]/.test(v)||v.length>=12)s++;return s};
+document.addEventListener("input",e=>{if(e.target.id=="suPw"){const s=strength(e.target.value),c=["#d6264f","#d6264f","#f0a93c","#7b61ff","#3aa655"][s];$("suBar").style.width=s*25+"%";$("suBar").style.background=c;$("suTxt").textContent=e.target.value?["Too weak","Weak","Okay","Good","Strong"][s]:""}
+if(e.target.id&&$(e.target.id+"E"))$(e.target.id+"E").textContent=""});
+const err=(id,m)=>{if($(id+"E"))$(id+"E").textContent=m;return m?1:0};
+const signin=async()=>{const id=$("siId").value.trim().toLowerCase(),p=$("siPw").value;if(err("siId",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)?"":"Enter the email you signed up with")+err("siPw",p?"":"Enter your password"))return;
+busy("siF",true,"Signing in…");const{error}=await sb.auth.signInWithPassword({email:id,password:p});
+if(error){busy("siF",false,"Sign in →");err("siPw",/confirm/i.test(error.message)?"Confirm your email first: check your inbox for the link":/invalid/i.test(error.message)?"Email or password is incorrect":error.message);return}
+st.remember=$("siRem").checked;save();try{sessionStorage.setItem("nexus_s","1")}catch(e){}note="";location.hash="home";toast("Signed in. Welcome back!")};
+const signup=async()=>{const v=i=>$(i).value.trim(),usn=v("suUsn").toUpperCase(),mail=v("suMail").toLowerCase(),p=$("suPw").value;let bad=0;
+bad+=err("suName",v("suName").length<3?"Enter your full name":"");
+bad+=err("suUsn",USN.test(usn)?"":"USN should look like 1NH26EC000");
+bad+=err("suBr",v("suBr")?"":"Choose your branch");
+bad+=err("suMail",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)?"":"Enter a valid email");
+bad+=err("suPw",p.length<8?"Use at least 8 characters":strength(p)<2?"Add a number or capital letter":"");
+bad+=err("suPw2",$("suPw2").value!==p?"Passwords don't match":"");
+bad+=err("suOk",$("suOk").checked?"":"Please confirm to continue");if(bad)return;
+busy("suF",true,"Creating account…");
+const{data:taken}=await sb.rpc("usn_taken",{p_usn:usn});if(taken){busy("suF",false,"Create account →");err("suUsn","This USN already has an account");return}
+const{data,error}=await sb.auth.signUp({email:mail,password:p,options:{emailRedirectTo:back(),data:{full_name:v("suName"),usn,branch:v("suBr"),semester:+v("suSem"),section:v("suSec").toUpperCase()}}});
+if(error){busy("suF",false,"Create account →");err(/password/i.test(error.message)?"suPw":"suMail",/registered|exists/i.test(error.message)?"This email already has an account":error.message);return}
+st.remember=true;save();
+if(!data.session){tab="in";note=`Almost there! We sent a confirmation link to ${esc(mail)}. Open it, then sign in here.`;render();return}
+pick=[];location.hash="welcome";toast("Account created")};
+const forgot=async()=>{const m=$("siId")?.value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m||"")){err("siId","Type your email above, then tap Forgot password");return}
+const{error}=await sb.auth.resetPasswordForEmail(m,{redirectTo:back()});note=error?esc(error.message):`If ${esc(m)} has an account, a reset link is on its way.`;render()};
+const resetPw=async()=>{const p=$("rsPw").value;if(err("rsPw",p.length<8?"Use at least 8 characters":""))return;busy("rsF",true,"Saving…");const{error}=await sb.auth.updateUser({password:p});if(error){busy("rsF",false,"Save password →");err("rsPw",error.message);return}recovery=false;note="";location.hash="home";render();toast("Password updated")};
+
+const render=keep=>{const y=scrollY;let r=(location.hash.slice(1))||"home",v=views[r]?r:"home";if(!ready)v="loading";else if(!user||!prof||recovery)v="signin";else if(v=="signin")v="home";
+if(v=="welcome"&&keep!==1)pick=[...(me().interests||[])];const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
+$("nav").innerHTML=out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}">${p[1]}</a>`).join("");
+$("meBtn").textContent=out?"Sign in":(me().name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase());$("meBtn").href=out?"#signin":"#profile";$("meBtn").setAttribute("aria-label",out?"Sign in":"My profile");
+$("app").innerHTML=views[v]();window.scrollTo(0,keep===1?y:0)};
+addEventListener("hashchange",render);
+
+document.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.dataset.tab2){e.preventDefault();tab=a.dataset.tab2;render();return}if(a&&a.hasAttribute("data-forgot")){e.preventDefault();forgot();return}
+const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.tab){tab=d.tab;note="";render();return}
+if(d.eye){const i=$(d.eye),sh=i.type=="password";i.type=sh?"text":"password";b.textContent=sh?"Hide":"Show";return}
+if(d.pick){const i=pick.indexOf(d.pick);i<0?pick.push(d.pick):pick.splice(i,1);render(1);return}
+if(b.hasAttribute("data-done")){if(pick.length<3)return;b.disabled=true;sb.from("profiles").update({interests:pick}).eq("id",user.id).select().single().then(({data,error})=>{if(error){b.disabled=false;toast("Couldn't save. Try again.");return}prof=data;location.hash="home";toast("You're all set!")});return}
+if(b.hasAttribute("data-out")){sb.auth.signOut().then(()=>{tab="in";location.hash="home";toast("Signed out")});return}
+if(d.rsvp){const i=st.rsvp.indexOf(d.rsvp);i<0?st.rsvp.push(d.rsvp):st.rsvp.splice(i,1);save();render(1);toast(i<0?"You're going! Reminder set.":"RSVP removed")}
+else if(d.join){const i=st.joined.indexOf(d.join);i<0?st.joined.push(d.join):st.joined.splice(i,1);save();render(1);toast(i<0?"Joined community":"Left community")}
+else if(d.vote){const[p,i]=d.vote.split(":");st.votes[p]=+i;save();render(1);toast("Vote recorded")}
+else if(d.ask){toast("Saved: "+d.ask)}
+else if(d.open){const f=$(d.open);f.style.display=f.style.display=="grid"?"none":"grid"}
+else if(d.f!==undefined){const box=$("list"),r=location.hash.slice(1);document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("ghost",x!==b));
+const all=r=="market"?[...st.items].reverse().concat(market):events,key=r=="market"?"k":"c",fn=r=="market"?mkCard:evCard;
+box.innerHTML=all.filter(x=>d.f=="All"||x[key]==d.f).map(fn).join("")}});
+
+document.addEventListener("submit",e=>{e.preventDefault();const id=e.target.id;
+if(id=="siF"){signin();return}if(id=="rsF"){resetPw();return}if(id=="suF"){signup();return}
+if(id=="search"){const q=$("q").value.trim().toLowerCase();if(!q)return;const hits=[...events.map(x=>[x.t,"discover","Event"]),...comms.map(x=>[x.t,"communities","Community"]),...projects.map(x=>[x.t,"projects","Project"]),...market.map(x=>[x.t,"market","Marketplace"]),...notes.map(x=>[x.t,"study","Study Hub"])].filter(h=>h[0].toLowerCase().includes(q));
+$("results").innerHTML=`<div class="card" style="margin-top:24px"><b>${hits.length} result${hits.length==1?"":"s"} for “${esc(q)}”</b>${hits.map(h=>`<div style="margin-top:8px"><span class="tag">${h[2]}</span> <a href="#${h[1]}">${esc(h[0])}</a></div>`).join("")}</div>`}
+if(id=="postF"){st.posts.push($("postT").value.trim());save();render();toast("Posted")}
+if(id=="prF"){st.mine.push({t:$("prT").value.trim(),by:"You · "+(me()?.branch||""),need:$("prS").value.split(",").map(s=>s.trim()).filter(Boolean),open:+$("prN").value});save();render();toast("Project published")}
+if(id=="mkF"){st.items.push({t:$("mkT").value.trim(),p:+$("mkP").value,k:$("mkK").value,by:"You"});save();render();toast("Item listed")}});
+
+let ss=null;try{ss=sessionStorage.getItem("nexus_s")}catch(e){ss="1"}
+if(!sb){ready=true;render()}else{
+sb.auth.onAuthStateChange((ev,session)=>{setTimeout(async()=>{if(ev=="PASSWORD_RECOVERY")recovery=true;const nu=session?.user||null,changed=nu?.id!==user?.id;user=nu;if(changed||ev=="SIGNED_IN"||ev=="USER_UPDATED")await loadProf();
+if(ev=="SIGNED_IN"&&prof&&!(prof.interests||[]).length&&location.hash!="#welcome"){location.hash="welcome"}
+ready=true;render(1)},0)});
+sb.auth.getSession().then(async({data})=>{if(data.session&&st.remember===false&&!ss){await sb.auth.signOut();return}})}
+}
+</script>
+</body>
+</html>
