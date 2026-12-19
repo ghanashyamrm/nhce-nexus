@@ -59,6 +59,9 @@ input::placeholder{color:#7d79aa}select option{background:#120f30}
 .sc__spinner{animation:scSpin 1s linear infinite;animation-play-state:paused}.sc[data-phase=pending] .sc__spinner{animation-play-state:running}
 @keyframes scSpin{to{transform:rotate(360deg)}}
 .sc__sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.or-line{display:flex;align-items:center;gap:12px;margin:16px 0 12px;font:700 11px "Space Mono",monospace;text-transform:uppercase;color:var(--mute)}.or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--line)}
+.demo-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;padding:9px 16px;background:var(--holo);color:#0b0920;font:700 12px "Space Mono",monospace;text-align:center}
+.demo-bar button{min-height:30px;padding:0 12px;font-size:11px;background:#0b0920;color:#fff;border-color:#0b0920}
 </style>
 </head>
 
@@ -100,37 +103,53 @@ footer b{background:var(--holo);color:#0b0920;border-radius:99px;padding:5px 12p
 {
 const pages=[["home","Home"],["discover","Discover"],["communities","Communities"],["projects","Projects"],["market","Marketplace"],["study","Study Hub"],["pulse","Pulse"]];
 const events=[
-{id:"e1",t:"Arduino to ESP32: Hands-on Workshop",d:"Sat, 10 Jan",w:"ECE Lab Block B",c:"Workshop",n:64},
-{id:"e2",t:"24-hour Campus Hackathon",d:"17–18 Jan",w:"Main Auditorium",c:"Hackathon",n:212},
-{id:"e3",t:"Photography Walk: Golden Hour",d:"Sun, 11 Jan",w:"Front Lawn",c:"Club",n:38},
-{id:"e4",t:"Resume & LinkedIn Clinic",d:"Wed, 14 Jan",w:"Seminar Hall 2",c:"Career",n:95},
-{id:"e5",t:"E-sports Valorant Cup",d:"Fri, 23 Jan",w:"Computer Centre",c:"Gaming",n:120},
-{id:"e6",t:"Startup Ideas Open Mic",d:"Thu, 29 Jan",w:"Innovation Cell",c:"Startup",n:47}];
+{id:"e1",t:"Arduino to ESP32: Hands-on Workshop",d:"Sat, 10 Jan",dd:"10",mm:"Jan",w:"ECE Lab Block B",c:"Workshop",n:64,tg:["Embedded","IoT","Robotics"]},
+{id:"e2",t:"24-hour Campus Hackathon",d:"17–18 Jan",dd:"17",mm:"Jan",w:"Main Auditorium",c:"Hackathon",n:212,tg:["Web dev","App dev","AI / ML","Competitive coding","Startups"]},
+{id:"e3",t:"Photography Walk: Golden Hour",d:"Sun, 11 Jan",dd:"11",mm:"Jan",w:"Front Lawn",c:"Club",n:38,tg:["Photography","Design"]},
+{id:"e4",t:"Resume & LinkedIn Clinic",d:"Wed, 14 Jan",dd:"14",mm:"Jan",w:"Seminar Hall 2",c:"Career",n:95,tg:["Startups"]},
+{id:"e5",t:"E-sports Valorant Cup",d:"Fri, 23 Jan",dd:"23",mm:"Jan",w:"Computer Centre",c:"Gaming",n:120,tg:["Gaming"]},
+{id:"e6",t:"Startup Ideas Open Mic",d:"Thu, 29 Jan",dd:"29",mm:"Jan",w:"Innovation Cell",c:"Startup",n:47,tg:["Startups","Design"]},
+{id:"e7",t:"Figma Design Jam",d:"Tue, 13 Jan",dd:"13",mm:"Jan",w:"Library Lab 3",c:"Workshop",n:58,tg:["Design","App dev","Web dev"]},
+{id:"e8",t:"Inter-branch Cricket League",d:"Sat, 24 Jan",dd:"24",mm:"Jan",w:"Main Ground",c:"Sports",n:180,tg:["Sports"]}];
 const comms=[
-{id:"c1",t:"Embedded & IoT",m:342,s:"ESP32, sensors, PCBs"},{id:"c2",t:"Code Club",m:788,s:"DSA, web dev, contests"},
-{id:"c3",t:"Automotive Society",m:156,s:"EVs, go-karts, engines"},{id:"c4",t:"Lens & Light",m:203,s:"Photography and film"},
-{id:"c5",t:"Music Room",m:174,s:"Jams, covers, open mics"},{id:"c6",t:"Gamers' Guild",m:410,s:"E-sports and casual nights"},
-{id:"c7",t:"Founders' Circle",m:98,s:"Startups and side projects"},{id:"c8",t:"AI & ML Lab",m:521,s:"Models, papers, Kaggle"}];
+{id:"c1",t:"Embedded & IoT",m:342,s:"ESP32, sensors, PCBs",tg:["Embedded","IoT","Robotics"]},{id:"c2",t:"Code Club",m:788,s:"DSA, web dev, contests",tg:["Web dev","App dev","Competitive coding"]},
+{id:"c3",t:"Automotive Society",m:156,s:"EVs, go-karts, engines",tg:["Automotive","Robotics"]},{id:"c4",t:"Lens & Light",m:203,s:"Photography and film",tg:["Photography","Design"]},
+{id:"c5",t:"Music Room",m:174,s:"Jams, covers, open mics",tg:["Music"]},{id:"c6",t:"Gamers' Guild",m:410,s:"E-sports and casual nights",tg:["Gaming"]},
+{id:"c7",t:"Founders' Circle",m:98,s:"Startups and side projects",tg:["Startups"]},{id:"c8",t:"AI & ML Lab",m:521,s:"Models, papers, Kaggle",tg:["AI / ML"]},
+{id:"c9",t:"Sports Arena",m:265,s:"Cricket, football, fitness",tg:["Sports"]}];
 const projects=[
-{t:"Smart attendance with face recognition",by:"Rohan K · CSE",need:["Python","OpenCV","UI design"],open:2},
-{t:"Air-quality monitor for classrooms",by:"Meghana S · ECE",need:["ESP32","Sensors","Dashboard"],open:1},
-{t:"Campus lost & found app",by:"Aditya P · ISE",need:["React","Firebase"],open:3},
-{t:"Line-following robot for Robowars",by:"Kiran M · EEE",need:["Arduino","Motor drivers","CAD"],open:2}];
+{id:"p1",t:"Smart attendance with face recognition",by:"Rohan K · CSE",need:["Python","OpenCV","UI design"],open:2,tg:["AI / ML","Web dev"]},
+{id:"p2",t:"Air-quality monitor for classrooms",by:"Meghana S · ECE",need:["ESP32","Sensors","Dashboard"],open:1,tg:["IoT","Embedded"]},
+{id:"p3",t:"Campus lost & found app",by:"Aditya P · ISE",need:["React","Firebase"],open:3,tg:["App dev","Web dev"]},
+{id:"p4",t:"Line-following robot for Robowars",by:"Kiran M · EEE",need:["Arduino","Motor drivers","CAD"],open:2,tg:["Robotics","Embedded"]}];
 const market=[
-{t:"Engineering drawing kit",p:450,k:"Drawing",by:"1st sem ECE"},{t:"Casio fx-991ES Plus",p:700,k:"Calculator",by:"3rd sem ME"},
-{t:"Lab coat (size M)",p:200,k:"Lab",by:"2nd sem CSE"},{t:"Physics textbook, 1st year",p:250,k:"Books",by:"3rd sem ECE"},
-{t:"Breadboard + jumper set",p:180,k:"Electronics",by:"5th sem ECE"},{t:"Mini drafter",p:300,k:"Drawing",by:"3rd sem CIV"}];
+{t:"Engineering drawing kit",p:450,k:"Drawing",by:"1st sem ECE",ago:"1h"},{t:"Casio fx-991ES Plus",p:700,k:"Calculator",by:"3rd sem ME",ago:"3h"},
+{t:"Lab coat (size M)",p:200,k:"Lab",by:"2nd sem CSE",ago:"5h"},{t:"Physics textbook, 1st year",p:250,k:"Books",by:"3rd sem ECE",ago:"1d"},
+{t:"Breadboard + jumper set",p:180,k:"Electronics",by:"5th sem ECE",ago:"1d"},{t:"Mini drafter",p:300,k:"Drawing",by:"3rd sem CIV",ago:"2d"}];
 const notes=[
-{t:"Engineering Physics: Module 1 notes",s:"Physics",u:"Shared by 3rd sem student",l:"142 saves"},
-{t:"Basic Electronics viva questions",s:"ECE",u:"Shared by Electronics club",l:"98 saves"},
-{t:"CAED sheet tips: orthographic views",s:"CAED",u:"Shared by 1st sem student",l:"77 saves"},
-{t:"Maths I: previous practice questions",s:"Maths",u:"Shared by Code Club",l:"210 saves"},
-{t:"Chemistry lab record format",s:"Chemistry",u:"Shared by 2nd sem student",l:"64 saves"}];
+{id:"n1",t:"Engineering Physics: Module 1 notes",s:"Physics",k:"Notes",sem:1,pg:24,sv:142,u:"Shared by 3rd sem ECE",tg:[]},
+{id:"n2",t:"Basic Electronics viva questions",s:"ECE",k:"Viva",sem:1,pg:12,sv:98,u:"Shared by Electronics club",tg:["Embedded","IoT"]},
+{id:"n3",t:"CAED sheet tips: orthographic views",s:"CAED",k:"Guide",sem:1,pg:9,sv:77,u:"Shared by 1st sem student",tg:["Design"]},
+{id:"n4",t:"Maths I: previous practice questions",s:"Maths",k:"PYQs",sem:1,pg:31,sv:210,u:"Shared by Code Club",tg:["Competitive coding"]},
+{id:"n5",t:"Chemistry lab record format",s:"Chemistry",k:"Lab",sem:1,pg:6,sv:64,u:"Shared by 2nd sem student",tg:[]},
+{id:"n6",t:"C programming: 20 lab programs explained",s:"Programming",k:"Lab",sem:1,pg:40,sv:156,u:"Shared by Code Club",tg:["Competitive coding","Web dev","App dev"]},
+{id:"n7",t:"Basic Electronics formula sheet",s:"ECE",k:"Cheat sheet",sem:1,pg:2,sv:188,u:"Shared by 3rd sem ECE",tg:["Embedded","IoT","Robotics"]},
+{id:"n8",t:"Physics lab: viva and readings",s:"Physics",k:"Viva",sem:1,pg:10,sv:91,u:"Shared by 2nd sem EEE",tg:[]}];
+notes.forEach(n=>n.l=n.sv+" saves");
+const cposts=[
+{c:"c1",a:"Meghana S",ago:"2h",x:"Anyone have a spare INMP441 mic? Building a voice assistant on ESP32-C3.",lk:12,rp:4},
+{c:"c2",a:"Code Club",ago:"5h",x:"Weekly DSA contest this Friday, 6 pm. Link in the group.",lk:40,rp:9},
+{c:"c4",a:"Lens & Light",ago:"3h",x:"Golden hour walk is on for Sunday. Bring any camera, phones welcome.",lk:33,rp:5},
+{c:"c6",a:"Gamers' Guild",ago:"6h",x:"Valorant Cup registrations close Wednesday. Teams of five.",lk:51,rp:14},
+{c:"c8",a:"Rahul V",ago:"1d",x:"Sharing my notes from last week's transformers session. Ask me anything.",lk:27,rp:6},
+{c:"c3",a:"Automotive Society",ago:"1d",x:"Go-kart chassis welding session in the workshop, Thursday 3 pm.",lk:19,rp:3},
+{c:"c7",a:"Founders' Circle",ago:"2d",x:"Looking for a co-founder who loves design for a campus food app.",lk:22,rp:8},
+{c:"c9",a:"Sports Arena",ago:"2d",x:"Cricket league team sign-ups are open. Every branch can enter one team.",lk:30,rp:11}];
 const polls=[
 {id:"p1",q:"Best time for weekend club meetups?",o:[["Saturday morning",41],["Saturday evening",63],["Sunday evening",28]]},
 {id:"p2",q:"Which fest event should come back?",o:[["Battle of Bands",88],["Robo race",54],["Treasure hunt",47]]}];
 
-let st={rsvp:[],joined:["c1"],votes:{},mine:[],posts:[],items:[]};
+let st={rsvp:[],joined:["c1"],votes:{},mine:[],posts:[],items:[],saved:[],sf:"All"};
 try{Object.assign(st,JSON.parse(localStorage.getItem("nexus")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("nexus",JSON.stringify(st))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -150,28 +169,95 @@ const form=(id,fields,label)=>`<form id="${id}" class="card" style="display:none
 const filters=(list,key)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 16px">${["All",...new Set(list.map(x=>x[key]))].map((c,i)=>`<button class="btn ${i?"ghost":""}" data-f="${esc(c)}">${esc(c)}</button>`).join("")}</div>`;
 
 const views={
-home:()=>`<section style="border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
-<div style="position:relative;padding:52px clamp(20px,4vw,48px)">${star("90%","8%",22,"#8fd8ff")}${star("88%","70%",14,"#fff",1.5)}<span class="tag">// Hi, NHCE · v1.0</span><h1 style="font-size:clamp(40px,7vw,68px);margin:16px 0 14px">Your campus, connected.</h1><p style="margin:0 0 24px;max-width:46ch;color:var(--mute);font-size:17px">Events, communities, project teammates and second-hand essentials, all in one place built for NHCE students.</p>
-<form id="search" style="display:flex;gap:10px"><input id="q" placeholder="Search events, projects…" aria-label="Search"><button class="btn">Search</button></form></div>
-<div style="position:relative;overflow:hidden;background:radial-gradient(circle at 75% 25%,rgba(178,107,255,.4),transparent 50%),radial-gradient(circle at 20% 85%,rgba(143,216,255,.28),transparent 50%);border-left:1px solid var(--line);padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:center"><div aria-hidden="true" style="position:absolute;width:300px;height:300px;right:-80px;top:-90px;border-radius:50%;background:conic-gradient(from 90deg,#ffb8ec,#c4a7ff,#8fd8ff,#b5ffe1,#ffe7a8,#ffb8ec);filter:blur(50px);opacity:.45"></div>${star("8%","6%",40,"url(#hg)")}<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="hg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffb8ec"/><stop offset=".5" stop-color="#8fd8ff"/><stop offset="1" stop-color="#b5ffe1"/></linearGradient></defs></svg>${[["#discover","Events","What's happening?","var(--lime)","#111"],["#communities","Communities","Find your people","var(--vio)","#fff"],["#projects","Projects","Build something","#fff","#111"],["#market","Marketplace","Exchange essentials","var(--lime)","#111"]].map(x=>`<a href="${x[0]}" style="position:relative;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 34px rgba(109,76,255,.22),inset 0 1px 0 rgba(255,255,255,.14);padding:20px 16px;text-decoration:none;min-height:130px;display:flex;flex-direction:column;justify-content:space-between"><i style="display:block;height:5px;width:48px;border-radius:9px;background:${x[3]};margin-bottom:12px"></i><b style="font-family:'Unbounded',sans-serif;font-size:clamp(12px,3vw,19px);text-transform:uppercase;font-weight:400">${x[1]}</b><span style="font:12px 'Space Mono',monospace;color:var(--mute)">${x[2]} →</span></a>`).join("")}</div></section>
-<section style="background:rgba(8,6,28,.55);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;overflow-x:auto"><div style="flex:none;background:var(--vio);color:#fff;padding:18px 24px;font-size:14px;border-right:1px solid var(--line);font-family:'Unbounded',sans-serif;text-transform:uppercase">Explore →</div>${[["Workshops","discover"],["Hackathons","discover"],["Clubs","communities"],["Teammates","projects"],["Notes","study"],["Polls","pulse"]].map(x=>`<a href="#${x[1]}" style="flex:none;padding:18px 22px;font-weight:700;border-right:2px solid var(--grid);text-decoration:none">${x[0]}</a>`).join("")}</section>
-<div class="wrap"><div id="results"></div>
-<div style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));margin:28px 0">${[[st.rsvp.length,"Events you're going to"],[st.joined.length,"Communities joined"],[events.length,"Events this month"],[market.length+st.items.length,"Items for exchange"]].map(s=>`<div class="card"><div style="font-size:38px;background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent;font-family:'Unbounded',sans-serif;font-weight:800">${s[0]}</div><div class="mute" style="font-size:14px">${s[1]}</div></div>`).join("")}</div>
-<h2 style="font-size:26px;margin-bottom:14px">Trending on campus</h2><div class="grid">${evCard(events[1])}${prCard(projects[1])}${mkCard(market[0])}</div>
-<h2 style="font-size:26px;margin:36px 0 14px">Campus Pulse</h2><div class="grid">${polls.map(pollCard).join("")}</div>
-<p class="mute" style="font-size:13px;margin-top:18px">All names, events and listings here are sample content.</p></div>`,
+home:()=>{const u=me()||{},first=esc((u.name||"there").split(" ")[0]),hr=new Date().getHours(),greet=hr<5?"Up late":hr<12?"Good morning":hr<17?"Good afternoon":"Good evening",
+today=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}),ints=u.interests||[],
+mine=events.filter(e=>st.rsvp.includes(e.id)),
+feed=[...st.posts.map(x=>({c:"you",a:"You",ago:"now",x,lk:0,rp:0})).reverse(),...cposts.filter(p=>st.joined.includes(p.c))].slice(0,4),
+saved=st.saved||[],
+pool=[...events.map(o=>({o,k:"Event"})),...comms.filter(c=>!st.joined.includes(c.id)).map(o=>({o,k:"Community"})),...projects.map(o=>({o,k:"Project"})),...notes.map(o=>({o,k:"Notes"}))].map(x=>({...x,why:(x.o.tg||[]).filter(t=>ints.includes(t))})),
+fy=(pool.some(x=>x.why.length)?pool.filter(x=>x.why.length).sort((a,b)=>b.why.length-a.why.length):pool).slice(0,8),
+sf=st.sf||"All",subjects=["All",...new Set(notes.map(n=>n.s))],studyList=notes.filter(n=>sf=="All"||n.s==sf).slice(0,4),
+fp=polls.find(p=>st.votes[p.id]===undefined)||polls[0],
+cname=id=>id=="you"?"You":(comms.find(c=>c.id==id)||{}).t||"",
+sec=(tag,title,link,linkTxt,body,sub="")=>`<section class="hm-sec"><div class="wrap"><div class="hm-head"><div><span class="tag">// ${tag}</span><h2>${title}</h2>${sub?`<p class="mute" style="margin:8px 0 0">${sub}</p>`:""}</div>${link?`<a class="hm-all" href="#${link}">${linkTxt} →</a>`:""}</div>${body}</div></section>`,
+dchip=e=>`<span class="dchip"><b>${e.dd}</b>${e.mm}</span>`,
+fyBtn=x=>x.k=="Event"?(st.rsvp.includes(x.o.id)?`<button class="btn on" data-rsvp="${x.o.id}">Going ✓</button>`:`<button class="btn" data-rsvp="${x.o.id}">RSVP</button>`):x.k=="Community"?`<button class="btn" data-join="${x.o.id}">Join</button>`:x.k=="Project"?`<button class="btn ghost" data-ask="${esc(x.o.t)}">I'm interested</button>`:`<button class="btn ${saved.includes(x.o.id)?"on":"ghost"}" data-save="${x.o.id}">${saved.includes(x.o.id)?"Saved ✓":"Save"}</button>`,
+fyMeta=x=>x.k=="Event"?`${x.o.d} · ${x.o.w}`:x.k=="Community"?`${x.o.m} members · ${x.o.s}`:x.k=="Project"?`${esc(x.o.by)} · ${x.o.open} spot${x.o.open>1?"s":""} open`:`${x.o.s} · ${x.o.k} · ${x.o.sv} saves`;
+return `<style>
+.hm-hero{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));border-bottom:1px solid var(--line)}
+.hm-band{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));background:rgba(8,6,28,.55);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hm-band a{padding:18px 22px;border-right:1px solid var(--line);text-decoration:none;display:flex;align-items:baseline;gap:10px}
+.hm-band b{font:800 30px "Unbounded",sans-serif;background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hm-band span{font:700 12px "Space Mono",monospace;text-transform:uppercase;color:var(--mute);letter-spacing:.04em}
+.hm-sec{padding:44px 0 4px}.hm-head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.hm-head h2{font-size:clamp(24px,3.6vw,34px);margin-top:10px}.hm-all{font:700 13px "Space Mono",monospace;text-transform:uppercase;color:#8fd8ff;text-decoration:none;white-space:nowrap}
+.hm-two{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.hm-three{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.row{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid rgba(200,190,255,.12)}.row:first-of-type{border-top:0}
+.row .grow{flex:1;min-width:0}.row h3{font-size:15px;line-height:1.25;text-transform:none;letter-spacing:0;font-family:"Space Grotesk",sans-serif;font-weight:700}
+.row .mute{font-size:13px}.row .btn{min-height:38px;padding:0 14px;font-size:12px;flex:none}
+.dchip{flex:none;width:52px;height:56px;border-radius:14px;background:var(--holo);color:#0b0920;display:grid;place-items:center;align-content:center;font:700 11px "Space Mono",monospace;text-transform:uppercase}
+.dchip b{font:800 20px/1 "Unbounded",sans-serif}
+.ctitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.ctitle h3{font-size:16px}
+.post{padding:14px 0;border-top:1px solid rgba(200,190,255,.12)}.post:first-of-type{border-top:0}
+.post p{margin:8px 0 6px;font-size:15px}.pmeta{font:12px "Space Mono",monospace;color:var(--mute)}
+.compose{display:flex;gap:10px;margin-top:12px}.compose input{min-height:44px}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:16px;text-align:center;color:var(--mute);font-size:15px}
+.scroller{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin}
+.scroller>.card{flex:0 0 min(290px,82%);scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
+.fy-why{font:12px "Space Mono",monospace;color:#b5ffe1;display:flex;gap:8px;align-items:center}.fy-why i{width:8px;height:8px;border-radius:50%;background:var(--holo);flex:none}
+.scroller .card h3{font-size:17px;text-transform:none;font-family:"Space Grotesk",sans-serif;letter-spacing:0;line-height:1.25}
+.scroller .card .btn{margin-top:auto;align-self:flex-start}
+.navbtns{display:flex;gap:8px}.navbtns .btn{min-width:44px;padding:0;font-size:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.chips .btn{min-height:38px;font-size:12px}
+.study{display:flex;flex-direction:column;gap:10px}.study h3{font-size:16px;text-transform:none;font-family:"Space Grotesk",sans-serif;letter-spacing:0;line-height:1.3}
+.sbar{height:6px;border-radius:9px;margin:-20px -20px 8px;border-radius:20px 20px 0 0}
+.poll-wrap{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:center}
+</style>
+<section class="hm-hero">
+<div style="position:relative;padding:48px clamp(20px,4vw,48px)">${star("90%","8%",22,"#8fd8ff")}${star("86%","74%",14,"#fff",1.5)}<span class="tag">// ${greet} · ${esc(today)}</span><h1 style="font-size:clamp(34px,5.4vw,56px);margin:16px 0 14px">Hey ${first}, here's your loop.</h1><p style="margin:0 0 24px;max-width:46ch;color:var(--mute);font-size:17px">${mine.length?`${mine.length} event${mine.length>1?"s":""} on your list`:"No events on your list yet"} · ${feed.length} new post${feed.length==1?"":"s"} in your communities · ${fy.length} picks for you</p>
+<form id="search" style="display:flex;gap:10px"><input id="q" placeholder="Search events, people, notes…" aria-label="Search"><button class="btn">Search</button></form><div id="results"></div></div>
+<div style="position:relative;overflow:hidden;background:radial-gradient(circle at 75% 25%,rgba(178,107,255,.4),transparent 50%),radial-gradient(circle at 20% 85%,rgba(143,216,255,.28),transparent 50%);border-left:1px solid var(--line);padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:center"><div aria-hidden="true" style="position:absolute;width:300px;height:300px;right:-80px;top:-90px;border-radius:50%;background:conic-gradient(from 90deg,#ffb8ec,#c4a7ff,#8fd8ff,#b5ffe1,#ffe7a8,#ffb8ec);filter:blur(50px);opacity:.45"></div>${[["#discover","Events","What's happening?","var(--holo)"],["#communities","Communities","Find your people","var(--vio)"],["#projects","Projects","Build something","linear-gradient(120deg,#8fd8ff,#b5ffe1)"],["#study","Study Hub","Notes & PYQs","var(--pink)"]].map(x=>`<a href="${x[0]}" style="position:relative;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 34px rgba(109,76,255,.22),inset 0 1px 0 rgba(255,255,255,.14);padding:20px 16px;text-decoration:none;min-height:120px;display:flex;flex-direction:column;justify-content:space-between"><i style="display:block;height:5px;width:48px;border-radius:9px;background:${x[3]};margin-bottom:12px"></i><b style="font-family:'Unbounded',sans-serif;font-size:clamp(12px,3vw,18px);text-transform:uppercase;font-weight:800">${x[1]}</b><span style="font:12px 'Space Mono',monospace;color:var(--mute)">${x[2]} →</span></a>`).join("")}</div></section>
+<div class="hm-band">${[[mine.length,"Going","#discover"],[st.joined.length,"Communities","#communities"],[saved.length,"Saved notes","#study"],[market.length+st.items.length,"Items for sale","#market"]].map(s=>`<a href="${s[2]}"><b>${s[0]}</b><span>${s[1]}</span></a>`).join("")}</div>
+<div class="wrap"><p class="mute" style="font-size:13px;margin:14px 0 0">Preview: the events, posts, notes and polls below are sample content.</p></div>
+
+${sec("My loop","Your stuff",null,"",`<div class="hm-two">
+<div class="card"><div class="ctitle"><h3>Your upcoming events</h3><a class="hm-all" href="#discover">All events →</a></div>${mine.length?mine.map(e=>`<div class="row">${dchip(e)}<div class="grow"><h3>${e.t}</h3><div class="mute">${e.w} · ${e.n+1} going</div></div><button class="btn on" data-rsvp="${e.id}">Going ✓</button></div>`).join("")+(mine.length<3?`<div class="pmeta" style="margin:14px 0 2px;text-transform:uppercase">Up next on campus</div>`+events.filter(e=>!st.rsvp.includes(e.id)).sort((a,b)=>b.n-a.n).slice(0,3-mine.length).map(e=>`<div class="row">${dchip(e)}<div class="grow"><h3>${e.t}</h3><div class="mute">${e.w} · ${e.n} going</div></div><button class="btn ghost" data-rsvp="${e.id}">RSVP</button></div>`).join(""):""):`<div class="empty">You haven't RSVP'd to anything yet. Try one of these:</div>${events.slice().sort((a,b)=>b.n-a.n).slice(0,2).map(e=>`<div class="row">${dchip(e)}<div class="grow"><h3>${e.t}</h3><div class="mute">${e.w} · ${e.n} going</div></div><button class="btn" data-rsvp="${e.id}">RSVP</button></div>`).join("")}`}</div>
+<div class="card"><div class="ctitle"><h3>From your communities</h3><a class="hm-all" href="#communities">Communities →</a></div>${feed.length?feed.map(p=>`<div class="post"><span class="tag">${esc(cname(p.c))}</span><p>${esc(p.x)}</p><div class="pmeta">${esc(p.a)} · ${p.ago}${p.c=="you"?"":` · ♥ ${p.lk} · ${p.rp} replies`}</div></div>`).join(""):`<div class="empty">Join a community to see its posts here.</div>`}
+<form id="postF" class="compose"><input id="postT" placeholder="Share something with your communities…" aria-label="New post" required><button class="btn">Post</button></form></div>
+</div>`)}
+
+${sec("For you","Picked for your interests",null,"",`<div style="display:flex;justify-content:flex-end;margin:-52px 0 14px" class="navbtns"><button class="btn ghost" data-scroll="-1" aria-label="Previous picks">‹</button><button class="btn ghost" data-scroll="1" aria-label="Next picks">›</button></div>
+<div class="scroller" id="fyRow">${fy.map(x=>`<div class="card"><span class="tag" style="align-self:flex-start">${x.k}</span><h3>${esc(x.o.t)}</h3><div class="mute" style="font-size:14px">${fyMeta(x)}</div>${x.why.length?`<div class="fy-why"><i></i>Because you like ${esc(x.why.slice(0,2).join(" & "))}</div>`:`<div class="fy-why"><i></i>Popular on campus</div>`}${fyBtn(x)}</div>`).join("")}</div>`,ints.length?`Based on ${esc(ints.slice(0,3).join(", "))}${ints.length>3?` and ${ints.length-3} more`:""}. <a href="#welcome" style="color:#8fd8ff">Edit interests</a>`:`<a href="#welcome" style="color:#8fd8ff">Pick your interests</a> to get better picks.`)}
+
+${sec("Campus buzz","What's happening at NHCE",null,"",`<div class="hm-three">
+<div class="card"><div class="ctitle"><h3>Trending events</h3><a class="hm-all" href="#discover">More →</a></div>${events.slice().sort((a,b)=>b.n-a.n).slice(0,3).map(e=>{const on=st.rsvp.includes(e.id);return `<div class="row">${dchip(e)}<div class="grow"><h3>${e.t}</h3><div class="mute">${e.n+(on?1:0)} going · ${e.c}</div></div><button class="btn ${on?"on":"ghost"}" data-rsvp="${e.id}" aria-label="${on?"Cancel RSVP":"RSVP"} ${esc(e.t)}">${on?"✓":"RSVP"}</button></div>`}).join("")}</div>
+<div class="card"><div class="ctitle"><h3>Teammates wanted</h3><a class="hm-all" href="#projects">More →</a></div>${[...st.mine.slice().reverse(),...projects].slice(0,3).map(p=>`<div class="row"><span class="dchip" style="background:var(--vio);color:#fff"><b>${p.open}</b>open</span><div class="grow"><h3>${esc(p.t)}</h3><div class="mute">${p.need.slice(0,3).map(esc).join(" · ")}</div></div><button class="btn ghost" data-ask="${esc(p.t)}">Join</button></div>`).join("")}</div>
+<div class="card"><div class="ctitle"><h3>Fresh in marketplace</h3><a class="hm-all" href="#market">More →</a></div>${[...st.items.slice().reverse().map(m=>({...m,ago:"now"})),...market].slice(0,3).map(m=>`<div class="row"><span class="dchip" style="background:var(--pink)"><b style="font-size:14px">₹${esc(m.p)}</b></span><div class="grow"><h3>${esc(m.t)}</h3><div class="mute">${esc(m.k)} · ${esc(m.by)} · ${m.ago}</div></div><button class="btn ghost" data-ask="${esc(m.t)}">Ask</button></div>`).join("")}</div>
+</div>`)}
+
+${sec("Study materials","Notes, PYQs and viva prep","study","Study Hub",`<div class="chips">${subjects.map(s=>`<button class="btn ${s==sf?"":"ghost"}" data-sf="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+<div class="grid">${studyList.map(n=>{const on=saved.includes(n.id),col={Physics:"#8fd8ff",Chemistry:"#b5ffe1",Maths:"#ffe7a8",ECE:"#c4a7ff",CAED:"#ffb8ec",Programming:"#ff8fe0"}[n.s]||"#c4a7ff";return `<div class="card study"><div class="sbar" style="background:${col}"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag" style="border-color:${col};color:${col}">${esc(n.s)}</span><span class="tag">${esc(n.k)}</span></div><h3>${esc(n.t)}</h3><div class="mute" style="font-size:13px">Sem ${n.sem} · ${n.pg} pages · ${n.sv+(on?1:0)} saves</div><div class="mute" style="font-size:13px">${esc(n.u)}</div><div style="display:flex;gap:8px;margin-top:auto"><button class="btn ${on?"on":""}" data-save="${n.id}">${on?"Saved ✓":"Save"}</button><button class="btn ghost" data-ask="${esc(n.t)}">Preview</button></div></div>`}).join("")||`<div class="empty">No ${esc(sf)} materials yet.</div>`}</div>`,`${saved.length?`${saved.length} saved to your profile. `:""}Shared by students, checked by moderators.`)}
+
+${sec("Campus Pulse","Have your say",null,"",`<div class="poll-wrap"><div><p style="font-size:18px;margin:0 0 12px">Quick, anonymous polls about campus life. Results update as soon as you vote.</p><p class="mute" style="margin:0 0 18px">Every poll is moderated. Nobody sees who voted for what.</p><a class="btn ghost" href="#pulse" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:99px;padding:0 18px;min-height:44px;font:700 13px 'Space Mono',monospace;text-transform:uppercase">More polls →</a></div>${pollCard(fp)}</div>`)}
+<div style="height:24px"></div>`},
 discover:()=>head("Campus Radar","Workshops, hackathons, club activities and career events happening at NHCE. RSVP to get a reminder.")+`<div class="wrap">${filters(events,"c")}<div class="grid" id="list">${events.map(evCard).join("")}</div><p class="mute" style="font-size:13px;margin-top:18px">Sample events.</p></div>`,
 communities:()=>head("Find your people","Interest-based groups run by students. Join a few to fill your home feed.")+`<div class="wrap" style="padding-top:28px"><div class="grid">${comms.map(comCard).join("")}</div>
 <h2 style="font-size:24px;margin:36px 0 14px">Community feed</h2><form id="postF" class="card" style="display:flex;gap:10px"><input id="postT" placeholder="Share something with your communities…" aria-label="New post" required><button class="btn">Post</button></form><div id="feed" style="display:grid;gap:12px;margin-top:12px">${[...st.posts].reverse().map(p=>`<div class="card"><b>You</b> <span class="mute" style="font-size:13px">· just now</span><p style="margin:6px 0 0">${esc(p)}</p></div>`).join("")}<div class="card"><b>Embedded & IoT</b> <span class="mute" style="font-size:13px">· 2h</span><p style="margin:6px 0 0">Anyone have a spare INMP441 mic? Building a voice assistant on ESP32-C3.</p></div><div class="card"><b>Code Club</b> <span class="mute" style="font-size:13px">· 5h</span><p style="margin:6px 0 0">Weekly DSA contest this Friday, 6 pm. Link in the group.</p></div></div><p class="mute" style="font-size:13px;margin-top:18px">Sample communities and posts.</p></div>`,
 projects:()=>head("Project Match","Post an idea, list the skills you need, and find teammates for projects, hackathons and startups.",`<button class="btn" data-open="prF">+ Post a project</button>`)+`<div class="wrap">${form("prF",`<input id="prT" placeholder="Project title" required aria-label="Project title"><input id="prS" placeholder="Skills needed, comma separated" required aria-label="Skills needed"><select id="prN" aria-label="Open spots"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>`,"Publish")}<div class="grid" style="margin-top:28px">${[...st.mine].reverse().concat(projects).map(prCard).join("")}</div><p class="mute" style="font-size:13px;margin-top:18px">Sample projects.</p></div>`,
 market:()=>head("Campus Marketplace","Buy, sell or swap textbooks, drawing kits, calculators and components with other NHCE students.",`<button class="btn" data-open="mkF">+ List an item</button>`)+`<div class="wrap">${form("mkF",`<input id="mkT" placeholder="Item name" required aria-label="Item name"><input id="mkP" type="number" min="0" placeholder="Price in ₹" required aria-label="Price"><select id="mkK" aria-label="Category"><option>Books</option><option>Drawing</option><option>Calculator</option><option>Lab</option><option>Electronics</option></select>`,"List item")}${filters(market,"k")}<div class="grid" id="list">${[...st.items].reverse().concat(market).map(mkCard).join("")}</div><p class="mute" style="font-size:13px;margin-top:18px">Sample listings. Meet on campus to exchange.</p></div>`,
-study:()=>head("Study Hub","Notes, viva questions and practice material shared by students. Uploads are checked by moderators.")+`<div class="wrap" style="padding-top:28px"><div style="display:grid;gap:12px">${notes.map(n=>`<div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><span class="tag">${n.s}</span><h3 style="font-size:18px;margin:8px 0 4px">${n.t}</h3><div class="mute" style="font-size:14px">${n.u} · ${n.l}</div></div><button class="btn ghost" data-ask="${n.t}">Save</button></div>`).join("")}</div><p class="mute" style="font-size:13px;margin-top:18px">Sample resources.</p></div>`,
+study:()=>head("Study Hub","Notes, viva questions and practice material shared by students. Uploads are checked by moderators.")+`<div class="wrap" style="padding-top:28px"><div style="display:grid;gap:12px">${notes.map(n=>`<div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><span class="tag">${n.s}</span><h3 style="font-size:18px;margin:8px 0 4px">${n.t}</h3><div class="mute" style="font-size:14px">${n.u} · ${n.l}</div></div><button class="btn ${(st.saved||[]).includes(n.id)?"on":"ghost"}" data-save="${n.id}">${(st.saved||[]).includes(n.id)?"Saved ✓":"Save"}</button></div>`).join("")}</div><p class="mute" style="font-size:13px;margin-top:18px">Sample resources.</p></div>`,
 pulse:()=>head("Campus Pulse","Anonymous polls and suggestions. Every post is moderated to keep it friendly.")+`<div class="wrap" style="padding-top:28px"><div class="grid">${polls.map(pollCard).join("")}</div></div>`,
 profile:()=>{const u=me()||{};return head(esc(u.name||"Your profile"),`${esc(u.branch||"")} · Semester ${esc(u.sem||"")}${u.sec?" · Section "+esc(u.sec):""} · ${esc(u.usn||"")}`,`<button class="btn ghost" data-out>Sign out</button>`)+`<div class="wrap" style="padding-top:28px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))"><div class="card"><h3>Interests</h3><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${(u.interests||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")||'<span class="mute">None yet</span>'}</div><a href="#welcome" style="display:inline-block;margin-top:12px;font-weight:700;font-size:14px">Edit interests</a></div><div class="card"><h3>Account</h3><p style="margin:10px 0 0;font-size:14px">${esc(u.email||"")}<br><span class="mute">Member since ${esc(u.joined||"")}</span></p></div><div class="card"><h3>Activity</h3><p class="mute" style="margin:10px 0 0">Going to ${st.rsvp.length} event${st.rsvp.length==1?"":"s"} · ${st.joined.length} communities · ${st.mine.length} projects posted</p></div></div>`}};
 
 const SB_URL="https://ktoatzaswvgedhjbetqu.supabase.co",SB_KEY="sb_publishable_BMSxx2nY6xzTefkn4XlklA_UvO0m0my";
 const sb=window.supabase?supabase.createClient(SB_URL,SB_KEY):null;
-let user=null,prof=null,ready=false,note="",recovery=false;
+let user=null,prof=null,ready=false,note="",recovery=false,demo=false;
+const DEMO_PROF={full_name:"Demo Student",usn:"1NH26EC000",branch:"ECE",semester:1,section:"A",interests:["Embedded","IoT","Web dev","Design"],role:"student",created_at:"2026-12-19T00:00:00Z"};
+const isDemo=()=>demo;
+const startDemo=()=>{demo=true;user={id:"demo",email:"demo@uniloop.app"};prof={...DEMO_PROF};ready=true};
+const enterDemo=()=>{startDemo();try{sessionStorage.setItem("uniloop_demo","1")}catch(e){}note="";location.hash="home";render();toast("Welcome! You're exploring the demo account")};
+const exitDemo=()=>{demo=false;user=null;prof=null;try{sessionStorage.removeItem("uniloop_demo")}catch(e){}tab="in";location.hash="home";render();toast("You left the demo")};
 const me=()=>prof&&user?{name:prof.full_name,usn:prof.usn,branch:prof.branch,sem:prof.semester,sec:prof.section||"",email:user.email,interests:prof.interests||[],joined:new Date(prof.created_at).toLocaleDateString()}:null;
 const loadProf=async()=>{if(!user){prof=null;return}const{data,error}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();prof=error?null:data};
 const USN=/^1NH\d{2}[A-Z]{2}\d{3}(-[A-Z])?$/i;
@@ -295,20 +381,24 @@ const render=keep=>{if(holdUI)return;const y=scrollY;let r=(location.hash.slice(
 if(v=="welcome"&&keep!==1)pick=[...(me().interests||[])];const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
 $("nav").innerHTML=out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}">${p[1]}</a>`).join("");
 $("meBtn").textContent=out?"Sign in":(me().name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase());$("meBtn").href=out?"#signin":"#profile";$("meBtn").setAttribute("aria-label",out?"Sign in":"My profile");
-$("app").innerHTML=views[v]();window.scrollTo(0,keep===1?y:0);mountSignin()};
-addEventListener("hashchange",render);
+$("app").innerHTML=(isDemo()&&!out?`<div class="demo-bar"><span>✦ Demo account</span><span style="font-weight:400">Sample data only. Anything you do stays in this browser.</span><button type="button" data-exitdemo>Exit demo</button></div>`:"")+views[v]();window.scrollTo(0,keep===1?y:0);mountSignin()};
+addEventListener("hashchange",render);addEventListener("hashchange",()=>{if(location.hash=="#demo"&&!(user&&prof))enterDemo()});
 
 document.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.dataset.tab2){e.preventDefault();tab=a.dataset.tab2;render();return}if(a&&a.hasAttribute("data-forgot")){e.preventDefault();forgot();return}
 const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(b.hasAttribute("data-demo")){enterDemo();return}if(b.hasAttribute("data-exitdemo")){exitDemo();return}
 if(d.tab){tab=d.tab;note="";render();return}
 if(d.eye){const i=$(d.eye),sh=i.type=="password";i.type=sh?"text":"password";b.textContent=sh?"Hide":"Show";return}
 if(d.pick){const i=pick.indexOf(d.pick);i<0?pick.push(d.pick):pick.splice(i,1);render(1);return}
-if(b.hasAttribute("data-done")){if(pick.length<3)return;b.disabled=true;sb.from("profiles").update({interests:pick}).eq("id",user.id).select().single().then(({data,error})=>{if(error){b.disabled=false;toast("Couldn't save. Try again.");return}prof=data;location.hash="home";toast("You're all set!")});return}
-if(b.hasAttribute("data-out")){sb.auth.signOut().then(()=>{tab="in";location.hash="home";toast("Signed out")});return}
+if(b.hasAttribute("data-done")){if(pick.length<3)return;if(demo){prof.interests=[...pick];location.hash="home";toast("You're all set!");return}b.disabled=true;sb.from("profiles").update({interests:pick}).eq("id",user.id).select().single().then(({data,error})=>{if(error){b.disabled=false;toast("Couldn't save. Try again.");return}prof=data;location.hash="home";toast("You're all set!")});return}
+if(b.hasAttribute("data-out")){if(demo){exitDemo();return}sb.auth.signOut().then(()=>{tab="in";location.hash="home";toast("Signed out")});return}
 if(d.rsvp){const i=st.rsvp.indexOf(d.rsvp);i<0?st.rsvp.push(d.rsvp):st.rsvp.splice(i,1);save();render(1);toast(i<0?"You're going! Reminder set.":"RSVP removed")}
 else if(d.join){const i=st.joined.indexOf(d.join);i<0?st.joined.push(d.join):st.joined.splice(i,1);save();render(1);toast(i<0?"Joined community":"Left community")}
 else if(d.vote){const[p,i]=d.vote.split(":");st.votes[p]=+i;save();render(1);toast("Vote recorded")}
-else if(d.ask){toast("Saved: "+d.ask)}
+else if(d.save){st.saved=st.saved||[];const i=st.saved.indexOf(d.save);i<0?st.saved.push(d.save):st.saved.splice(i,1);save();render(1);toast(i<0?"Saved to your profile":"Removed from saved")}
+else if(d.sf){st.sf=d.sf;save();render(1)}
+else if(d.scroll){const r=$("fyRow");if(r)r.scrollBy({left:(+d.scroll)*Math.min(r.clientWidth,620),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+else if(d.ask){toast("Sent: "+d.ask)}
 else if(d.open){const f=$(d.open);f.style.display=f.style.display=="grid"?"none":"grid"}
 else if(d.f!==undefined){const box=$("list"),r=location.hash.slice(1);document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("ghost",x!==b));
 const all=r=="market"?[...st.items].reverse().concat(market):events,key=r=="market"?"k":"c",fn=r=="market"?mkCard:evCard;
@@ -318,13 +408,14 @@ document.addEventListener("submit",e=>{e.preventDefault();const id=e.target.id;
 if(id=="siF"){$("siSlide")?._sc?.commit(true);return}if(id=="rsF"){resetPw();return}if(id=="suF"){signup();return}
 if(id=="search"){const q=$("q").value.trim().toLowerCase();if(!q)return;const hits=[...events.map(x=>[x.t,"discover","Event"]),...comms.map(x=>[x.t,"communities","Community"]),...projects.map(x=>[x.t,"projects","Project"]),...market.map(x=>[x.t,"market","Marketplace"]),...notes.map(x=>[x.t,"study","Study Hub"])].filter(h=>h[0].toLowerCase().includes(q));
 $("results").innerHTML=`<div class="card" style="margin-top:24px"><b>${hits.length} result${hits.length==1?"":"s"} for “${esc(q)}”</b>${hits.map(h=>`<div style="margin-top:8px"><span class="tag">${h[2]}</span> <a href="#${h[1]}">${esc(h[0])}</a></div>`).join("")}</div>`}
-if(id=="postF"){st.posts.push($("postT").value.trim());save();render();toast("Posted")}
+if(id=="postF"){st.posts.push($("postT").value.trim());save();render(1);toast("Posted")}
 if(id=="prF"){st.mine.push({t:$("prT").value.trim(),by:"You · "+(me()?.branch||""),need:$("prS").value.split(",").map(s=>s.trim()).filter(Boolean),open:+$("prN").value});save();render();toast("Project published")}
 if(id=="mkF"){st.items.push({t:$("mkT").value.trim(),p:+$("mkP").value,k:$("mkK").value,by:"You"});save();render();toast("Item listed")}});
 
 let ss=null;try{ss=sessionStorage.getItem("nexus_s")}catch(e){ss="1"}
+let wasDemo=false;try{wasDemo=sessionStorage.getItem("uniloop_demo")=="1"}catch(e){}if(wasDemo)startDemo();if(location.hash=="#demo"){startDemo();try{sessionStorage.setItem("uniloop_demo","1")}catch(e){}history.replaceState(null,"","#home")}
 if(!sb){ready=true;render()}else{
-sb.auth.onAuthStateChange((ev,session)=>{setTimeout(async()=>{if(ev=="PASSWORD_RECOVERY")recovery=true;const nu=session?.user||null,changed=nu?.id!==user?.id;user=nu;if(changed||ev=="SIGNED_IN"||ev=="USER_UPDATED")await loadProf();
+sb.auth.onAuthStateChange((ev,session)=>{setTimeout(async()=>{if(demo){if(session){demo=false;try{sessionStorage.removeItem("uniloop_demo")}catch(e){}}else{ready=true;render(1);return}}if(ev=="PASSWORD_RECOVERY")recovery=true;const nu=session?.user||null,changed=nu?.id!==user?.id;user=nu;if(changed||ev=="SIGNED_IN"||ev=="USER_UPDATED")await loadProf();
 if(ev=="SIGNED_IN"&&prof&&!(prof.interests||[]).length&&location.hash!="#welcome"){location.hash="welcome"}
 ready=true;render(1)},0)});
 sb.auth.getSession().then(async({data})=>{if(data.session&&st.remember===false&&!ss){await sb.auth.signOut();return}})}
