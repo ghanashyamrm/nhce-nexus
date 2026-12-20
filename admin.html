@@ -781,9 +781,9 @@ const shErr=e=>{const m=String((e&&e.message)||e||"");return /study_materials_li
 const shKindOf=u=>/\/folders\/|folderview/.test(String(u))?"Folder":"File";
 const studySB=(sb,uid)=>({note:"",
   async list(staff){const me=uid();if(!me&&!staff)return {items:[],counts:{},saves:[],reports:[]};
-    const [a,b,c,d]=await Promise.all([sb.from("study_materials").select("*,profiles(full_name,branch)").order("created_at",{ascending:false}).limit(staff?500:300),sb.rpc("study_save_counts"),
+    const [a,b,c,d]=await Promise.all([sb.from("study_materials").select("*,profiles!study_materials_added_by_fkey(full_name,branch)").order("created_at",{ascending:false}).limit(staff?500:300),sb.rpc("study_save_counts"),
       me?sb.from("study_saves").select("material").eq("student",me):Promise.resolve({data:[]}),
-      staff?sb.from("study_reports").select("material,reason,created_at,profiles(full_name,branch)").order("created_at",{ascending:false}).limit(1000):(me?sb.from("study_reports").select("material").eq("reporter",me):Promise.resolve({data:[]}))]);
+      staff?sb.from("study_reports").select("material,reason,created_at,profiles!study_reports_reporter_fkey(full_name,branch)").order("created_at",{ascending:false}).limit(1000):(me?sb.from("study_reports").select("material").eq("reporter",me):Promise.resolve({data:[]}))]);
     for(const r of [a,b,c,d])if(r.error)throw r.error;
     const counts={};(b.data||[]).forEach(r=>{counts[r.material]=+r.saves});(a.data||[]).forEach(m=>{m.poster=m.profiles||{}});(d.data||[]).forEach(x=>{x.who=x.profiles||{}});
     return {items:a.data||[],counts,saves:(c.data||[]).map(x=>x.material),reports:d.data||[]}},
