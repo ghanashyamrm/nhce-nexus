@@ -182,6 +182,20 @@ nav a.cur .badge{background:#0b0920;color:#ffb8ec}
 .bdc{display:flex;flex-direction:column}.bdc .lf-acts{margin-top:auto;padding-top:4px}.bdc.res{opacity:.75}
 .card.mk.bdc .mk-body{flex:1}
 </style>
+<style>
+/* Study Hub: Google Drive links */
+.sh-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.sh-main{flex:1 1 320px;min-width:0;display:grid;gap:6px}
+.sh-main h3{font-size:18px;margin:4px 0 0;overflow-wrap:anywhere}
+.sh-acts{margin-top:0;padding-top:0}
+.dlink{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid transparent;background:var(--holo);color:#0b0920;font:700 12px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;white-space:nowrap;flex:none}
+.dlink.ghost{background:rgba(255,255,255,.07);color:var(--ink);border-color:var(--line)}
+.dlink:hover{filter:brightness(1.08);box-shadow:0 0 24px rgba(160,130,255,.45)}
+.gnote{font-size:14px;line-height:1.5;padding:10px 12px;border-radius:12px;background:rgba(143,216,255,.08);border:1px solid rgba(143,216,255,.35)}
+.sh-rep{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,143,181,.5);background:rgba(255,143,181,.06);display:grid;gap:4px;font-size:14px}
+.sh-rej{margin-top:10px;display:grid;gap:8px}
+.sh-rej .acts{display:flex;gap:8px;flex-wrap:wrap}
+</style>
 </head>
 
 
@@ -321,10 +335,10 @@ home:()=>{const u=me()||{},first=esc((u.name||"there").split(" ")[0]),hr=new Dat
 today=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}),ints=u.interests||[],
 mine=events.filter(e=>st.rsvp.includes(e.id)),
 feed=[...st.posts.map(x=>({c:"you",a:"You",ago:"now",x,lk:0,rp:0})).reverse(),...cposts.filter(p=>st.joined.includes(p.c))].slice(0,4),
-saved=st.saved||[],
-pool=[...events.map(o=>({o,k:"Event"})),...comms.filter(c=>!st.joined.includes(c.id)).map(o=>({o,k:"Community"})),...projects.map(o=>({o,k:"Project"})),...notes.map(o=>({o,k:"Notes"}))].map(x=>({...x,why:(x.o.tg||[]).filter(t=>ints.includes(t))})),
+saved=(shSync(),[...(st.saved||[]),...[...SH.saves].map(x=>"sm-"+x)]),
+pool=[...events.map(o=>({o,k:"Event"})),...comms.filter(c=>!st.joined.includes(c.id)).map(o=>({o,k:"Community"})),...projects.map(o=>({o,k:"Project"})),...shAll().map(o=>({o,k:"Notes"}))].map(x=>({...x,why:(x.o.tg||[]).filter(t=>ints.includes(t))})),
 fy=(pool.some(x=>x.why.length)?pool.filter(x=>x.why.length).sort((a,b)=>b.why.length-a.why.length):pool).slice(0,8),
-sf=st.sf||"All",subjects=["All",...new Set(notes.map(n=>n.s))],studyList=notes.filter(n=>sf=="All"||n.s==sf).slice(0,4),
+sf=st.sf||"All",shA=shAll(),subjects=["All",...new Set(shA.map(n=>n.s))],studyList=shA.filter(n=>sf=="All"||n.s==sf).slice(0,4),
 fp=polls.find(p=>pvMine(p)===undefined&&p.status!="closed")||polls[0],
 cname=id=>id=="you"?"You":(comms.find(c=>c.id==id)||{}).t||"",
 sec=(tag,title,link,linkTxt,body,sub="")=>`<section class="hm-sec"><div class="wrap"><div class="hm-head"><div><span class="tag">// ${tag}</span><h2>${title}</h2>${sub?`<p class="mute" style="margin:8px 0 0">${sub}</p>`:""}</div>${link?`<a class="hm-all" href="#${link}">${linkTxt} →</a>`:""}</div>${body}</div></section>`,
@@ -354,7 +368,7 @@ ${sec("Campus buzz","What's happening at NHCE",null,"",`<div class="hm-three">
 </div>`)}
 
 ${sec("Study materials","Notes, PYQs and viva prep","study","Study Hub",`<div class="chips">${subjects.map(s=>`<button class="btn ${s==sf?"":"ghost"}" data-sf="${esc(s)}">${esc(s)}</button>`).join("")}</div>
-<div class="grid">${studyList.map(n=>{const on=saved.includes(n.id),col={Physics:"#8fd8ff",Chemistry:"#b5ffe1",Maths:"#ffe7a8",ECE:"#c4a7ff",CAED:"#ffb8ec",Programming:"#ff8fe0"}[n.s]||"#c4a7ff";return `<div class="card study"><div class="sbar" style="background:${col}"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag" style="border-color:${col};color:${col}">${esc(n.s)}</span><span class="tag">${esc(n.k)}</span></div><h3>${esc(n.t)}</h3><div class="mute" style="font-size:13px">Sem ${n.sem} · ${n.pg} pages · ${n.sv+(on?1:0)} saves</div><div class="mute" style="font-size:13px">${esc(n.u)}</div><div style="display:flex;gap:8px;margin-top:auto"><button class="btn ${on?"on":""}" data-save="${n.id}">${on?"Saved ✓":"Save"}</button><button class="btn ghost" data-ask="${esc(n.t)}">Preview</button></div></div>`}).join("")||`<div class="empty">No ${esc(sf)} materials yet.</div>`}</div>`,`${saved.length?`${saved.length} saved to your profile. `:""}Shared by students, checked by moderators.`)}
+<div class="grid">${studyList.map(n=>{const on=saved.includes(n.id),col={Physics:"#8fd8ff",Chemistry:"#b5ffe1",Maths:"#ffe7a8",ECE:"#c4a7ff",CAED:"#ffb8ec",Programming:"#ff8fe0"}[n.s]||"#c4a7ff";return `<div class="card study"><div class="sbar" style="background:${col}"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag" style="border-color:${col};color:${col}">${esc(n.s)}</span><span class="tag">${esc(n.k)}</span>${n.db?"":`<span class="tag" style="opacity:.75">${String(n.id).startsWith("an")?"Only in this browser":"Sample"}</span>`}</div><h3>${esc(n.t)}</h3><div class="mute" style="font-size:13px">Sem ${n.sem} · ${n.db?(shKindOf(n.link)=="Folder"?"Drive folder":"Drive file"):n.pg+" pages"} · ${n.sv+(on?1:0)} saves</div><div class="mute" style="font-size:13px">${esc(n.u)}</div><div style="display:flex;gap:8px;margin-top:auto"><button class="btn ${on?"on":""}" data-save="${n.id}">${on?"Saved ✓":"Save"}</button>${n.db?`<a class="dlink ghost" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">Open ↗</a>`:`<button class="btn ghost" data-shsample>Preview</button>`}</div></div>`}).join("")||`<div class="empty">No ${esc(sf)} materials yet.</div>`}</div>`,`${saved.length?`${saved.length} saved to your profile. `:""}Shared by students, checked by moderators.`)}
 
 ${sec("Campus Pulse","Have your say",null,"",`<div class="poll-wrap"><div><p style="font-size:18px;margin:0 0 12px">Quick, anonymous polls about campus life. Results update as soon as you vote.</p><p class="mute" style="margin:0 0 18px">Every poll is moderated. Nobody sees who voted for what.</p><a class="btn ghost" href="#pulse" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:99px;padding:0 18px;min-height:44px;font:700 13px 'Space Mono',monospace;text-transform:uppercase">More polls →</a></div>${pollCard(fp)}</div>`)}
 <div style="height:24px"></div>`},
@@ -874,11 +888,112 @@ const PRD=boardSB(sb,lfUid,{posts:"projects",replies:"project_requests"}),MKD=bo
 [PRD,MKD].forEach(x=>Object.defineProperty(x,"note",{get:()=>isDemo()?"The demo account can't see or post shared items. Sign in with your own account.":""}));
 const BP=makeBoard({k:"pr",done:"closed",views:["projects","home","profile"],data:PRD,L:{ask:"I'm interested",askLabel:"Why you'd be a good fit: your skills, year, anything relevant",askPh:"e.g. 2nd year ECE, I've built two ESP32 projects and can do the PCB.",sent:"Request sent.",sentToast:"Sent. You'll see their answer on this page",see:"See requests",markDone:"Team full",reopen:"Reopen",doneToast:"Marked as team full",mineTitle:"Your projects &amp; requests",myRTitle:"Your requests to join",none:"No requests yet.",replyPh:"Reply (optional), e.g. Welcome! Join our WhatsApp group"}});
 const BM=makeBoard({k:"mk",done:"sold",views:["market","home"],data:MKD,L:{ask:"Message seller",askLabel:"Your message to the seller",askPh:"e.g. Is it still available? I can meet at the library after 3pm.",sent:"Message sent.",sentToast:"Sent. You'll see the seller's answer on this page",see:"See messages",markDone:"Mark as sold",reopen:"Relist",doneToast:"Marked as sold",mineTitle:"Your listings &amp; messages",myRTitle:"Your messages to sellers",none:"No messages yet.",replyPh:"Reply (optional), e.g. Yes! Meet at the library at 4pm."}});
+/* ---- Study Hub: Google Drive links ---- */
+const SUBJ=["Physics","Chemistry","Maths","ECE","CAED","Programming","English","Other"],SKIND=["Notes","PYQs","Viva","Lab","Cheat sheet","Guide"];
+const SCOL={Physics:"#8fd8ff",Chemistry:"#b5ffe1",Maths:"#ffe7a8",ECE:"#c4a7ff",CAED:"#ffb8ec",Programming:"#ff8fe0",English:"#ffd1a8"};
+const shDrive=u=>{u=String(u||"").trim();if(u.length>500||/[\s<>"]/.test(u))return false;try{const x=new URL(u);return x.protocol=="https:"&&/^(drive|docs)\.google\.com$/.test(x.hostname)}catch(e){return false}};
+const shErr=e=>{const m=String((e&&e.message)||e||"");return /study_materials_link_check/i.test(m)?"That isn't a Google Drive link. Paste one that starts with https://drive.google.com or https://docs.google.com":/check constraint/i.test(m)?"Check the title and details, then try again.":null};
+const shKindOf=u=>/\/folders\/|folderview/.test(String(u))?"Folder":"File";
+const studySB=(sb,uid)=>({note:"",
+  async list(staff){const me=uid();if(!me&&!staff)return {items:[],counts:{},saves:[],reports:[]};
+    const [a,b,c,d]=await Promise.all([sb.from("study_materials").select("*,profiles(full_name,branch)").order("created_at",{ascending:false}).limit(staff?500:300),sb.rpc("study_save_counts"),
+      me?sb.from("study_saves").select("material").eq("student",me):Promise.resolve({data:[]}),
+      staff?sb.from("study_reports").select("material,reason,created_at,profiles(full_name,branch)").order("created_at",{ascending:false}).limit(1000):(me?sb.from("study_reports").select("material").eq("reporter",me):Promise.resolve({data:[]}))]);
+    for(const r of [a,b,c,d])if(r.error)throw r.error;
+    const counts={};(b.data||[]).forEach(r=>{counts[r.material]=+r.saves});(a.data||[]).forEach(m=>{m.poster=m.profiles||{}});(d.data||[]).forEach(x=>{x.who=x.profiles||{}});
+    return {items:a.data||[],counts,saves:(c.data||[]).map(x=>x.material),reports:d.data||[]}},
+  async create(row){const{data,error}=await sb.from("study_materials").insert(row).select("id,status");if(error)throw error;if(!data||!data.length)throw new Error("Couldn't send it");return data[0]},
+  async setStatus(id,status,note){const{data,error}=await sb.from("study_materials").update({status,review_note:note||null}).eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw new Error("You can't change this")},
+  async remove(id){const{data,error}=await sb.from("study_materials").delete().eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw new Error("You can't delete this")},
+  async save(id,on){const r=on?await sb.from("study_saves").insert({material:id}):await sb.from("study_saves").delete().eq("material",id).eq("student",uid());if(r.error&&!/duplicate/i.test(r.error.message))throw r.error},
+  async report(id,reason){const r=await sb.from("study_reports").insert({material:id,reason:reason||""});if(r.error&&!/duplicate/i.test(r.error.message))throw r.error},
+  async clearReports(id){const{error}=await sb.from("study_reports").delete().eq("material",id);if(error)throw error}});
+const studyLocal=(uid,profOf,isStaff)=>{const K="uniloop_study",load=()=>{try{return JSON.parse(localStorage.getItem(K)||"null")||{items:[],saves:[],reports:[]}}catch(e){return {items:[],saves:[],reports:[]}}},
+    put=d=>{try{localStorage.setItem(K,JSON.stringify(d));return true}catch(e){return false}},wait=()=>new Promise(r=>setTimeout(r,120)),now=()=>new Date().toISOString();
+  return {note:"Preview: saved only in this browser. On the live site every student sees approved links.",
+    async list(staff){await wait();const d=load(),u=uid(),counts={};d.saves.forEach(s=>{counts[s.material]=(counts[s.material]||0)+1});
+      return {items:d.items.filter(m=>staff||m.status=="approved"||m.added_by==u).map(m=>({...m})),counts,saves:d.saves.filter(s=>s.student==u).map(s=>s.material),reports:staff?d.reports:d.reports.filter(r=>r.reporter==u)}},
+    async create(row){await wait();const d=load(),ok=isStaff(),m={...row,id:"s"+Date.now()+Math.floor(Math.random()*1e3),status:ok?"approved":"pending",credit:ok?(row.credit||""):"",added_by:uid(),poster:profOf(),created_at:now(),reviewed_at:ok?now():null,review_note:null};
+      d.items.unshift(m);put(d);return {id:m.id,status:m.status}},
+    async setStatus(id,status,note){await wait();const d=load(),m=d.items.find(x=>x.id==id);if(m){m.status=status;m.review_note=note||null;m.reviewed_at=now()}put(d)},
+    async remove(id){await wait();const d=load();d.items=d.items.filter(x=>x.id!=id);d.saves=d.saves.filter(s=>s.material!=id);d.reports=d.reports.filter(r=>r.material!=id);put(d)},
+    async save(id,on){await wait();const d=load(),u=uid();d.saves=d.saves.filter(s=>!(s.material==id&&s.student==u));if(on)d.saves.push({material:id,student:u});put(d)},
+    async report(id,reason){await wait();const d=load(),u=uid();if(!d.reports.some(r=>r.material==id&&r.reporter==u))d.reports.push({material:id,reporter:u,reason:reason||"",created_at:now(),who:profOf()});put(d)},
+    async clearReports(id){await wait();const d=load();d.reports=d.reports.filter(r=>r.material!=id);put(d)}}};
+const SD=studySB(sb,lfUid);
+Object.defineProperty(SD,"note",{get:()=>isDemo()?"The demo account can't see or share notes. Sign in with your own account.":""});
+/* ---- Study Hub page: shared Google Drive links ---- */
+const SH={items:[],base:{},saves:new Set(),reports:new Set(),loaded:false,loading:false,again:false,err:"",at:0,uid:undefined,form:false,draft:{},sub:"All",sem:"All",kind:"All",q:"",rep:"",del:"",busy:false};
+const shSync=()=>{const u=lfUid();if(SH.uid!==u)Object.assign(SH,{items:[],base:{},saves:new Set(),reports:new Set(),loaded:false,err:"",at:0,uid:u,form:false,draft:{}})};
+const shLoad=async()=>{if(SH.loading){SH.again=true;return}SH.loading=true;SH.again=false;const u=lfUid();let d=null,err="";
+  try{d=await SD.list(false)}catch(e){err=lfErr(e)}
+  SH.loading=false;if(SH.again){SH.again=false;return shLoad()}if(lfUid()!==u)return;
+  if(d){SH.items=d.items;SH.saves=new Set(d.saves);SH.reports=new Set(d.reports.map(r=>r.material));SH.base={};Object.entries(d.counts).forEach(([k,v])=>{SH.base[k]=v-(SH.saves.has(k)?1:0)})}
+  SH.err=err;SH.loaded=true;SH.at=Date.now();
+  const h=(location.hash||"#home").slice(1);if(["study","home"].includes(h)&&!lfTyping()){lfKeep();bdKeep();render(1)}};
+const shAfter=out=>{shSync();if(!out&&SH.uid&&!SH.loaded&&!SH.loading)shLoad()};
+const shApproved=()=>SH.items.filter(m=>m.status=="approved");
+const shBy=m=>m.credit||(((m.poster||{}).full_name||"a student")+((m.poster||{}).branch?" · "+m.poster.branch:""));
+const shObj=m=>({id:"sm-"+m.id,dbid:m.id,t:m.title,s:m.subject,k:m.kind,sem:m.semester,pg:0,sv:SH.base[m.id]||0,u:"Shared by "+shBy(m),link:m.link,desc:m.description,at:m.created_at,db:true,tg:[]});
+const shAll=()=>[...shApproved().map(shObj),...notes];
+const shFiltered=()=>{const q=SH.q.trim().toLowerCase();return shAll().filter(n=>(SH.sub=="All"||n.s==SH.sub)&&(SH.sem=="All"||String(n.sem)==SH.sem)&&(SH.kind=="All"||n.k==SH.kind)&&(!q||[n.t,n.s,n.k,n.u,n.desc||""].join(" ").toLowerCase().includes(q)))};
+const shCard=n=>{if(!n.db){const on=(st.saved||[]).includes(n.id);return `<div class="card sh-row"><div class="sh-main"><div class="lf-tags"><span class="tag" style="opacity:.75">${String(n.id).startsWith("an")?"Only in this browser":"Sample"}</span><span class="tag">${esc(n.s)}</span><span class="tag">${esc(n.k)}</span></div><h3>${esc(n.t)}</h3><div class="mute" style="font-size:14px">${esc(n.u)} · Sem ${n.sem} · ${n.sv+(on?1:0)} saves</div></div><div class="lf-acts sh-acts"><button class="btn ${on?"on":"ghost"}" data-save="${esc(n.id)}">${on?"Saved ✓":"Save"}</button></div></div>`}
+  const on=SH.saves.has(n.dbid),rep=SH.reports.has(n.dbid),col=SCOL[n.s]||"#c4a7ff",sv=n.sv+(on?1:0);
+  return `<div class="card sh-row" id="sh-${esc(n.dbid)}"><div class="sh-main"><div class="lf-tags"><span class="tag" style="border-color:${col};color:${col}">${esc(n.s)}</span><span class="tag">${esc(n.k)}</span><span class="tag">Sem ${n.sem}</span><span class="tag">${shKindOf(n.link)=="Folder"?"Drive folder":"Drive file"}</span></div><h3>${esc(n.t)}</h3><div class="mute" style="font-size:14px">${esc(n.u)} · ${lfAgo(n.at)} · ${sv} save${sv==1?"":"s"}</div>${n.desc?`<p class="lf-d" style="margin:6px 0 0">${esc(n.desc)}</p>`:""}</div>
+<div class="lf-acts sh-acts"><a class="dlink" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">Open in Drive ↗</a><button class="btn ${on?"on":"ghost"}" data-save="sm-${esc(n.dbid)}">${on?"Saved ✓":"Save"}</button>${rep?`<span class="mute" style="font-size:13px;align-self:center">Reported</span>`:`<button class="btn ghost" data-shrep="${esc(n.dbid)}">${SH.rep==n.dbid?"Tap again to report":"Report broken link"}</button>`}</div></div>`};
+const shListHtml=()=>{const list=shFiltered();return list.length?`<div style="display:grid;gap:12px">${list.map(shCard).join("")}</div>`:`<div class="card lf-empty"><h3 style="margin-bottom:8px">Nothing here yet</h3><p class="mute" style="margin:0">Try another subject or semester${lfUid()?", or share your own notes":""}.</p></div>`};
+const shForm=()=>{const D=SH.draft,sm=D.sm||String((me()||{}).sem||1);return `<form id="shF" class="card lf-form" novalidate><div class="ctitle"><h3>Share notes</h3><button type="button" class="btn ghost" data-shopen style="min-height:38px">Cancel</button></div>
+<p class="mute" style="font-size:14px;margin:6px 0 14px">Paste a Google Drive link. An admin or moderator checks it first, then every student can see it.</p>
+<div class="fgrid">
+${lfField("Title *",`<input id="shT" maxlength="120" value="${esc(D.t||"")}" placeholder="e.g. Engineering Physics: Module 2 notes">`,"full","shT")}
+${lfField("Subject *",`<select id="shS">${SUBJ.map(s=>`<option ${s==(D.s||"Physics")?"selected":""}>${s}</option>`).join("")}</select>`,"","shS")}
+${lfField("Type *",`<select id="shK">${SKIND.map(s=>`<option ${s==(D.k||"Notes")?"selected":""}>${s}</option>`).join("")}</select>`,"","shK")}
+${lfField("Semester *",`<select id="shSm">${[1,2,3,4,5,6,7,8].map(n=>`<option ${String(n)==sm?"selected":""}>${n}</option>`).join("")}</select>`,"","shSm")}
+${lfField("Google Drive link *",`<input id="shL" type="url" inputmode="url" maxlength="500" value="${esc(D.l||"")}" placeholder="https://drive.google.com/…">`,"full","shL")}
+<div class="full gnote">In Google Drive, open <b>Share</b> and set <b>General access</b> to <b>Anyone with the link</b>, role <b>Viewer</b>. Otherwise students will see "Request access".</div>
+${lfField("What's inside (optional)",`<textarea id="shD" maxlength="300" placeholder="e.g. Handwritten notes for Module 2 with solved problems">${esc(D.d||"")}</textarea>`,"full","shD")}
+<div class="full"><button class="btn" type="submit" style="min-height:50px">Send for review</button></div></div></form>`};
+const shMineBox=()=>{const u=lfUid(),show=SH.items.filter(m=>m.added_by==u&&(m.status!="approved"||Date.now()-new Date(m.reviewed_at||m.created_at)<7*864e5)).slice(0,20);if(!show.length)return "";
+  return `<div class="card lf-mine" id="shMine"><div class="ctitle"><h3>Your shared notes</h3></div>${show.map(m=>`<div class="lf-cl"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><b>${esc(m.title)}</b><span class="pill ${m.status=="approved"?"Active":m.status=="pending"?"":"Banned"}">${m.status=="approved"?"Approved":m.status=="pending"?"Waiting for review":m.status=="rejected"?"Not approved":"Hidden"}</span></div><div class="mute" style="font-size:13px">${esc(m.subject)} · ${esc(m.kind)} · Sem ${m.semester} · sent ${lfAgo(m.created_at)}</div>${m.review_note?`<div><b>Note from the reviewer:</b> ${esc(m.review_note)}</div>`:""}<div class="lf-acts"><a class="dlink ghost" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Open ↗</a><button class="btn ghost" data-shdel="${esc(m.id)}">${SH.del==m.id?"Tap again to delete":"Delete"}</button></div></div>`).join("")}</div>`};
+views.study=()=>{shSync();if(SH.uid&&!SH.loading&&(!SH.loaded||Date.now()-SH.at>60000))setTimeout(shLoad,0);
+  const u=lfUid(),all=shAll(),subs=["All",...SUBJ.filter(s=>all.some(n=>n.s==s)),...[...new Set(all.map(n=>n.s))].filter(s=>!SUBJ.includes(s))];
+  return head("Study Hub","Notes, PYQs and viva prep shared by students. Every link is checked by an admin or moderator before it shows here.",u?`<button class="btn" data-shopen>+ Share notes</button>`:"")+`<div class="wrap" style="padding-top:28px">
+${SD.note?`<p class="mute" style="font-size:13px;margin:0 0 16px">${esc(SD.note)}</p>`:""}${SH.err?`<p class="mute" style="font-size:13px;margin:0 0 16px">${esc(SH.err)} <button class="btn ghost" data-shreload style="min-height:34px;padding:0 12px">Try again</button></p>`:""}
+${SH.form?shForm():""}${shMineBox()}
+<div class="lf-bar"><div class="chips">${subs.map(s=>`<button class="btn ${SH.sub==s?"":"ghost"}" data-shf="${esc(s)}" aria-pressed="${SH.sub==s}">${esc(s)}</button>`).join("")}</div>
+<select id="shSem" aria-label="Semester"><option value="All">All semesters</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}" ${SH.sem==String(n)?"selected":""}>Sem ${n}</option>`).join("")}</select>
+<select id="shKind" aria-label="Type"><option value="All">All types</option>${SKIND.map(k=>`<option ${SH.kind==k?"selected":""}>${k}</option>`).join("")}</select>
+<input id="shQ" type="search" placeholder="Search notes" aria-label="Search study materials" value="${esc(SH.q)}"></div>
+<div id="shList">${shListHtml()}</div>
+<p class="mute" style="font-size:13px;margin-top:18px">${!SH.loaded&&u?"Loading… ":""}Cards marked Sample are examples.</p></div>`};
+const shSave=async(id,b)=>{if(!lfUid()){toast("Sign in with your own account to save notes");return}const on=!SH.saves.has(id);on?SH.saves.add(id):SH.saves.delete(id);lfKeep();bdKeep();render(1);
+  try{await SD.save(id,on);toast(on?"Saved. Find it under Saved notes":"Removed from saved")}catch(e){on?SH.saves.delete(id):SH.saves.add(id);render(1);toast(lfErr(e))}};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.closest("#app"))return;const d=b.dataset;
+  if(b.hasAttribute("data-shopen")){if(!lfUid()){toast("Sign in with your own account to share notes");return}SH.form=!SH.form;lfKeep();bdKeep();render(1);if(SH.form)setTimeout(()=>{const f=$("shF");if(f){f.scrollIntoView({behavior:"smooth",block:"start"});$("shT").focus({preventScroll:true})}},60);return}
+  if(b.hasAttribute("data-shsample")){toast("That's a sample card, so there's no file behind it");return}
+  if(d.shf!==undefined){SH.sub=d.shf;lfKeep();bdKeep();render(1);return}
+  if(b.hasAttribute("data-shreload")){SH.err="";shLoad();return}
+  if(d.shrep){const id=d.shrep;if(SH.rep!=id){SH.rep=id;b.textContent="Tap again to report";clearTimeout(SH._rt);SH._rt=setTimeout(()=>{if(SH.rep==id){SH.rep="";if(b.isConnected)b.textContent="Report broken link"}},3500);return}
+    SH.rep="";b.disabled=true;SD.report(id,"").then(()=>{SH.reports.add(id);toast("Thanks. An admin will check the link");lfKeep();bdKeep();render(1)},er=>{b.disabled=false;toast(shErr(er)||lfErr(er))});return}
+  if(d.shdel){const id=d.shdel;if(SH.del!=id){SH.del=id;b.textContent="Tap again to delete";clearTimeout(SH._dt);SH._dt=setTimeout(()=>{if(SH.del==id){SH.del="";if(b.isConnected)b.textContent="Delete"}},3500);return}
+    SH.del="";b.disabled=true;SD.remove(id).then(()=>{toast("Deleted");SH.at=0;shLoad()},er=>{b.disabled=false;toast(shErr(er)||lfErr(er))});return}});
+const shField={shT:"t",shS:"s",shK:"k",shSm:"sm",shL:"l",shD:"d"};
+const shKeepEv=e=>{const k=shField[e.target.id];if(k)SH.draft[k]=e.target.value};
+document.addEventListener("input",e=>{shKeepEv(e);if(e.target.id=="shQ"){SH.q=e.target.value;const L=$("shList");if(L)L.innerHTML=shListHtml()}});
+document.addEventListener("change",e=>{shKeepEv(e);const t=e.target;if(t.id=="shSem"||t.id=="shKind"){SH[t.id=="shSem"?"sem":"kind"]=t.value;const L=$("shList");if(L)L.innerHTML=shListHtml()}});
+document.addEventListener("submit",async e=>{if(e.target.id!="shF")return;e.preventDefault();const f=e.target,v=i=>($(i)?$(i).value:"").trim(),t=v("shT"),l=v("shL");
+  if(t.length<3){toast("Give it a title (at least 3 letters)");$("shT").focus();return}
+  if(!shDrive(l)){toast("Paste a Google Drive link that starts with https://drive.google.com or https://docs.google.com");$("shL").focus();return}
+  if(SH.busy)return;SH.busy=true;const b=f.querySelector("button[type=submit]");b.disabled=true;b.style.opacity=.6;
+  try{const r=await SD.create({title:t.slice(0,120),subject:v("shS"),kind:v("shK"),semester:+v("shSm")||1,link:l,description:v("shD").slice(0,300)});SH.form=false;SH.draft={};
+    toast(r&&r.status=="approved"?"Published. Every student can see it now":"Sent for review. You'll see it under Your shared notes")}
+  catch(er){toast(shErr(er)||lfErr(er))}SH.busy=false;if(b.isConnected){b.disabled=false;b.style.opacity=1}SH.at=0;await shLoad();render(1)});
+
 const render=keep=>{if(holdUI)return;const y=scrollY;let r=(location.hash.slice(1))||"home";if(r=="admin"){location.replace("admin.html");return}let v=views[r]?r:"home";if(!ready)v="loading";else if(!user||!prof||recovery)v="signin";else if(v=="signin")v="home";
 if(v=="welcome"&&keep!==1)pick=[...(me().interests||[])];const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
 $("nav").innerHTML=out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}">${p[1]}${navBadge(p[0])}</a>`).join("");
 $("meBtn").textContent=out?"Sign in":(me().name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase());$("meBtn").href=out?"#signin":"#profile";$("meBtn").setAttribute("aria-label",out?"Sign in":"My profile");
-$("app").innerHTML=(isDemo()&&!out?`<div class="demo-bar"><span>✦ Demo account</span><span style="font-weight:400">Sample data only. Anything you do stays in this browser.</span><button type="button" data-exitdemo>Exit demo</button></div>`:"")+views[v]();window.scrollTo(0,keep===1?y:0);mountSignin();lfAfter(out);evAfter(out);pvAfter(out);bdAfter(out)};
+$("app").innerHTML=(isDemo()&&!out?`<div class="demo-bar"><span>✦ Demo account</span><span style="font-weight:400">Sample data only. Anything you do stays in this browser.</span><button type="button" data-exitdemo>Exit demo</button></div>`:"")+views[v]();window.scrollTo(0,keep===1?y:0);mountSignin();lfAfter(out);evAfter(out);pvAfter(out);bdAfter(out);shAfter(out)};
 addEventListener("hashchange",render);addEventListener("hashchange",()=>{if(location.hash=="#demo"&&!(user&&prof))enterDemo()});
 
 document.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.dataset.tab2){e.preventDefault();tab=a.dataset.tab2;render();return}if(a&&a.hasAttribute("data-forgot")){e.preventDefault();forgot();return}
@@ -895,6 +1010,7 @@ if(b.hasAttribute("data-out")){if(demo){exitDemo();return}sb.auth.signOut().then
 if(d.rsvp){const i=st.rsvp.indexOf(d.rsvp);i<0?st.rsvp.push(d.rsvp):st.rsvp.splice(i,1);save();render(1);toast(i<0?"You're going! Reminder set.":"RSVP removed")}
 else if(d.join){const i=st.joined.indexOf(d.join);i<0?st.joined.push(d.join):st.joined.splice(i,1);save();render(1);toast(i<0?"Joined community":"Left community")}
 else if(d.vote){const[p,i]=d.vote.split(":"),P=polls.find(x=>x.id==p);if(P&&P.db)pvVote(P,+i);else{st.votes[p]=+i;save();render(1);toast("Vote recorded")}}
+else if(d.save&&String(d.save).startsWith("sm-"))shSave(d.save.slice(3))
 else if(d.save){st.saved=st.saved||[];const i=st.saved.indexOf(d.save);i<0?st.saved.push(d.save):st.saved.splice(i,1);save();render(1);toast(i<0?"Saved to your profile":"Removed from saved")}
 else if(d.sf){st.sf=d.sf;save();render(1)}
 else if(d.scroll){const r=$("fyRow");if(r)r.scrollBy({left:(+d.scroll)*Math.min(r.clientWidth,620),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
@@ -906,7 +1022,7 @@ box.innerHTML=all.filter(x=>d.f=="All"||x[key]==d.f).map(fn).join("")}});
 
 document.addEventListener("submit",e=>{e.preventDefault();const id=e.target.id;
 if(id=="siF"){$("siSlide")?._sc?.commit(true);return}if(id=="rsF"){resetPw();return}if(id=="suF"){signup();return}
-if(id=="search"){const q=$("q").value.trim().toLowerCase();if(!q)return;const hits=[...events.map(x=>[x.t,"discover","Event"]),...comms.map(x=>[x.t,"communities","Community"]),...[...BP.list().map(prObj),...projects].map(x=>[x.t,"projects","Project"]),...mkAll().map(x=>[x.t,"market","Marketplace"]),...notes.map(x=>[x.t,"study","Study Hub"])].filter(h=>h[0].toLowerCase().includes(q));
+if(id=="search"){const q=$("q").value.trim().toLowerCase();if(!q)return;const hits=[...events.map(x=>[x.t,"discover","Event"]),...comms.map(x=>[x.t,"communities","Community"]),...[...BP.list().map(prObj),...projects].map(x=>[x.t,"projects","Project"]),...mkAll().map(x=>[x.t,"market","Marketplace"]),...shAll().map(x=>[x.t,"study","Study Hub"])].filter(h=>h[0].toLowerCase().includes(q));
 $("results").innerHTML=`<div class="card" style="margin-top:24px"><b>${hits.length} result${hits.length==1?"":"s"} for “${esc(q)}”</b>${hits.map(h=>`<div style="margin-top:8px"><span class="tag">${h[2]}</span> <a href="#${h[1]}">${esc(h[0])}</a></div>`).join("")}</div>`}
 if(id=="postF"){st.posts.push($("postT").value.trim());save();render(1);toast("Posted")}
 if(id=="prF"){bdPostProject(e.target);return}

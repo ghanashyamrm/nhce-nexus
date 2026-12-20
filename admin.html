@@ -183,6 +183,20 @@ nav a.cur .badge{background:#0b0920;color:#ffb8ec}
 .bdc{display:flex;flex-direction:column}.bdc .lf-acts{margin-top:auto;padding-top:4px}.bdc.res{opacity:.75}
 .card.mk.bdc .mk-body{flex:1}
 </style>
+<style>
+/* Study Hub: Google Drive links */
+.sh-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.sh-main{flex:1 1 320px;min-width:0;display:grid;gap:6px}
+.sh-main h3{font-size:18px;margin:4px 0 0;overflow-wrap:anywhere}
+.sh-acts{margin-top:0;padding-top:0}
+.dlink{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid transparent;background:var(--holo);color:#0b0920;font:700 12px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;white-space:nowrap;flex:none}
+.dlink.ghost{background:rgba(255,255,255,.07);color:var(--ink);border-color:var(--line)}
+.dlink:hover{filter:brightness(1.08);box-shadow:0 0 24px rgba(160,130,255,.45)}
+.gnote{font-size:14px;line-height:1.5;padding:10px 12px;border-radius:12px;background:rgba(143,216,255,.08);border:1px solid rgba(143,216,255,.35)}
+.sh-rep{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,143,181,.5);background:rgba(255,143,181,.06);display:grid;gap:4px;font-size:14px}
+.sh-rej{margin-top:10px;display:grid;gap:8px}
+.sh-rej .acts{display:flex;gap:8px;flex-wrap:wrap}
+</style>
 </head>
 <body class="gated">
 <style>
@@ -385,8 +399,8 @@ else if(cmTab=="polls"){body=`<form id="admPoF" class="card" novalidate><div cla
 ${pvAdminList()}`}
 else if(cmTab=="comms"){body=`<form id="admCoF" class="card" novalidate><div class="ctitle"><h3>New community</h3></div><div class="fgrid" style="margin-top:12px">${fl("Name *",`<input id="acN" placeholder="e.g. Robotics Club" required maxlength="40">`)}${fl("Short description *",`<input id="acS" placeholder="e.g. Bots, drones and Robowars" required maxlength="60">`)}${fl("Topics",topicChips("acTop"),"full")}<div class="full"><button class="btn" type="submit">Create community</button></div></div></form>
 <div class="card" style="margin-top:20px"><div class="ctitle"><h3>Added by admins</h3></div>${mine("admComms").map(c=>`<div class="row"><div class="grow"><h3>${esc(c.t)}</h3><div class="mute">${esc(c.s)}${c.tg.length?" · "+c.tg.map(esc).join(", "):""}</div></div>${del("admComms",c.id,c.t)}</div>`).join("")||`<div class="empty">No communities added yet.</div>`}</div>`}
-else{body=`<form id="admNoF" class="card" novalidate><div class="ctitle"><h3>Add study material</h3><span class="pmeta">Goes straight to the Study Hub, already approved</span></div><div class="fgrid" style="margin-top:12px">${fl("Title *",`<input id="anT" placeholder="e.g. Maths I: Module 2 notes" required maxlength="90">`,"full")}${fl("Subject",`<select id="anS">${["Physics","Chemistry","Maths","ECE","CAED","Programming","Other"].map(s=>`<option>${s}</option>`).join("")}</select>`)}${fl("Type",`<select id="anK">${["Notes","PYQs","Viva","Lab","Cheat sheet","Guide"].map(s=>`<option>${s}</option>`).join("")}</select>`)}${fl("Semester",`<select id="anSem">${[1,2,3,4,5,6,7,8].map(n=>`<option>${n}</option>`).join("")}</select>`)}${fl("Pages",`<input id="anPg" type="number" min="1" placeholder="e.g. 12">`)}${fl("Shared by",`<input id="anBy" placeholder="e.g. Physics department" maxlength="50">`)}<div class="full"><button class="btn" type="submit">Add to Study Hub</button></div></div></form>
-<div class="card" style="margin-top:20px"><div class="ctitle"><h3>Added by admins</h3></div>${mine("admNotes").map(n=>`<div class="row"><div class="grow"><h3>${esc(n.t)}</h3><div class="mute">${esc(n.s)} · ${esc(n.k)} · Sem ${n.sem}</div></div>${del("admNotes",n.id,n.t)}</div>`).join("")||`<div class="empty">No study materials added yet.</div>`}</div>`}
+else{body=`<form id="admNoF" class="card" novalidate><div class="ctitle"><h3>Add study material</h3><span class="pmeta">Goes straight to the Study Hub, already approved</span></div><div class="fgrid" style="margin-top:12px">${fl("Title *",`<input id="anT" placeholder="e.g. Maths I: Module 2 notes" maxlength="120">`,"full")}${fl("Subject",`<select id="anS">${SUBJ.map(s=>`<option>${s}</option>`).join("")}</select>`)}${fl("Type",`<select id="anK">${SKIND.map(s=>`<option>${s}</option>`).join("")}</select>`)}${fl("Semester",`<select id="anSem">${[1,2,3,4,5,6,7,8].map(n=>`<option>${n}</option>`).join("")}</select>`)}${fl("Shared by (optional)",`<input id="anBy" placeholder="e.g. Physics department" maxlength="50">`)}${fl("Google Drive link *",`<input id="anL" type="url" inputmode="url" maxlength="500" placeholder="https://drive.google.com/…">`,"full")}<div class="full gnote">In Google Drive, open <b>Share</b> and set <b>General access</b> to <b>Anyone with the link</b>, role <b>Viewer</b>. Otherwise students will see "Request access".</div>${fl("What's inside (optional)",`<textarea id="anD" maxlength="300" placeholder="e.g. All five modules with solved problems"></textarea>`,"full")}<div class="full"><button class="btn" type="submit">Publish to Study Hub</button></div></div></form>
+${shaContent()}`}
 return `<div class="chips">${tabs.map(t=>`<button class="btn ${t[0]==cmTab?"":"ghost"}" data-cmtab="${t[0]}">${t[1]}</button>`).join("")}</div>${body}`};
 const dchipOf=e=>`<span class="dchip"><b>${esc(e.dd)}</b>${esc(e.mm)}</span>`;
 document.addEventListener("change",e=>{const t=e.target;if(t.id=="aeType"){const h=$("aeHack");if(h)h.hidden=t.value!="Hackathon";aePreset=t.value}
@@ -404,8 +418,8 @@ const busy=(f,on,label)=>{const b=$(f)?.querySelector("button.btn:not([data-eye]
 const err=(id,m)=>{if($(id+"E"))$(id+"E").textContent=m;return m?1:0};
 const adminView=()=>{evEnsure();pvEnsure();const full=myRole()=="admin",T=TT[admTab]||TT.overview;
 return head(T[0],T[1],full&&(admTab=="overview"||admTab=="content")?`<div class="acts"><button class="btn" data-admgo="Hackathon">+ Add hackathon</button><button class="btn ghost" data-admgo="Workshop">+ Add workshop</button></div>`:"")+`<div class="wrap" style="padding-top:28px">
-${admTab=="overview"?admOverview():admTab=="mod"?lfAdmin()+bdAdmin(APR)+bdAdmin(AMK)+admMod():admTab=="users"?`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px"><input id="admQ" placeholder="Search by name, USN or branch" aria-label="Search students" value="${esc(admQ)}" style="flex:1;min-width:200px"><select id="admRoleF" aria-label="Filter by role" style="width:auto">${["All",...Object.keys(roleName)].map(r=>`<option value="${r}" ${r==admRole?"selected":""}>${r=="All"?"All roles":roleName[r]}</option>`).join("")}</select></div><div id="admUsers">${admUsersList()}</div></div>`:admContent()}
-<p class="mute" style="font-size:13px;margin-top:22px">Design preview: numbers, reports and students here are sample data. Hackathons and events you publish go to every student. Polls, communities and study materials are still saved only in this browser.</p></div>`};
+${admTab=="overview"?admOverview():admTab=="mod"?shaAdmin()+lfAdmin()+bdAdmin(APR)+bdAdmin(AMK)+admMod():admTab=="users"?`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px"><input id="admQ" placeholder="Search by name, USN or branch" aria-label="Search students" value="${esc(admQ)}" style="flex:1;min-width:200px"><select id="admRoleF" aria-label="Filter by role" style="width:auto">${["All",...Object.keys(roleName)].map(r=>`<option value="${r}" ${r==admRole?"selected":""}>${r=="All"?"All roles":roleName[r]}</option>`).join("")}</select></div><div id="admUsers">${admUsersList()}</div></div>`:admContent()}
+<p class="mute" style="font-size:13px;margin-top:22px">Design preview: numbers, reports and students here are sample data. Hackathons, events, polls and study materials you publish go to every student. Communities are still saved only in this browser.</p></div>`};
 /* ---- Admin page: sign-in with email, password and an authenticator code ---- */
 const TT={overview:["Overview","Everything happening on UNILOOP at a glance."],mod:["Moderation","Reports from students and new uploads waiting for a decision."],users:["Users","Find students, change roles, and warn or ban accounts."],content:["Content","Publish hackathons, workshops, polls, communities and study materials."]};
 const tabsFor=()=>[["overview","Overview"],["mod","Moderation"],...(myRole()=="admin"?[["users","Users"],["content","Content"]]:[])];
@@ -465,7 +479,7 @@ ${codeForm("6-digit code")}<button class="btn ghost wide" data-signout>Cancel an
   return gateWrap(`<span class="tag">// Admin</span><h1>Something went wrong</h1><p>${esc(gerr||"The admin page couldn't check your account.")}</p><button class="btn wide" data-retry>Try again</button><button class="btn ghost wide" data-signout>Sign out</button>`)};
 const render=keep=>{const y=scrollY,ok=step=="ok";document.body.classList.toggle("gated",!ok);
   if(ok){const tabs=tabsFor();let h=location.hash.slice(1);if(!tabs.some(t=>t[0]==h)){h="overview";history.replaceState(null,"","#overview")}admTab=h;
-    const open=admReports().filter(r=>!r.res).length,u=me()||{},ini=String(u.name||"A").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+    const open=admReports().filter(r=>!r.res).length+shaWaiting(),u=me()||{},ini=String(u.name||"A").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
     $("nav").innerHTML=tabs.map(t=>`<a href="#${t[0]}" class="${t[0]==admTab?"cur":""}"${t[0]==admTab?' aria-current="page"':""}>${t[1]}${t[0]=="mod"&&open?`<span class="badge">${open}</span>`:""}</a>`).join("");
     const wasOpen=$("acctMenu")&&!$("acctMenu").hidden;
     $("acct").innerHTML=`<button type="button" id="acctBtn" aria-haspopup="true" aria-expanded="${wasOpen}" aria-label="Account: ${esc(u.name||"")}, ${roleName[myRole()]}"><span class="av">${esc(ini)}</span><span class="who"><b>${esc(u.name||"Admin")}</b><small>${roleName[myRole()]} · ${esc(u.email||"")}</small></span></button><div class="acct-menu" id="acctMenu" ${wasOpen?"":"hidden"}><div class="who2">Signed in as <b style="color:var(--ink)">${esc(u.email||"")}</b></div><a href="./">Open UNILOOP ↗</a><button type="button" data-signout>Sign out</button></div>`;
@@ -527,7 +541,7 @@ const btn=e.target.querySelector("button[type=submit]");if(pvWorking)return;pvWo
 (async()=>{try{await PL.create(q.slice(0,140),o.map(x=>x.slice(0,50)));pvWorking=false;await pvLoad();render(1);toast("Poll published. Every student can vote on it now")}
   catch(err){pvWorking=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent="Publish poll"}toast(evErrMsg(err))}})();return}
 if(id=="admCoF"){const n=clean($("acN").value),d2=clean($("acS").value);if(!n||!d2){toast("Add a name and a short description");return}st.admComms=[{id:"ac"+Date.now(),t:n,s:d2,m:0,tg:[...document.querySelectorAll('input[name=acTop]:checked')].map(x=>x.value)},...(st.admComms||[])];syncAdmin();save();render(1);toast("Community created");return}
-if(id=="admNoF"){const t=clean($("anT").value);if(!t){toast("Add a title");return}st.admNotes=[{id:"an"+Date.now(),t,s:$("anS").value,k:$("anK").value,sem:+$("anSem").value,pg:+$("anPg").value||1,sv:0,l:"0 saves",u:"Shared by "+(clean($("anBy").value)||"UNILOOP admins"),tg:[]},...(st.admNotes||[])];syncAdmin();save();render(1);toast("Added to the Study Hub");return}
+if(id=="admNoF"){shaSubmit(e.target);return}
 });
 /* Lost & Found data: Supabase (live site and live admin page) */
 const lfSB=(sb,uid)=>{
@@ -759,6 +773,101 @@ document.addEventListener("click",e=>{if(step!="ok")return;const b=e.target.clos
 const PL=pollSB(sb,()=>user&&user.id);
 const APR=makeAB("pr","Projects",boardSB(sb,()=>user&&user.id,{posts:"projects",replies:"project_requests"}),"closed","Team full");
 const AMK=makeAB("mk","Marketplace listings",boardSB(sb,()=>user&&user.id,{posts:"listings",replies:"listing_messages",bucket:"listing-photos"}),"sold","Sold");
+/* ---- Study Hub: Google Drive links ---- */
+const SUBJ=["Physics","Chemistry","Maths","ECE","CAED","Programming","English","Other"],SKIND=["Notes","PYQs","Viva","Lab","Cheat sheet","Guide"];
+const SCOL={Physics:"#8fd8ff",Chemistry:"#b5ffe1",Maths:"#ffe7a8",ECE:"#c4a7ff",CAED:"#ffb8ec",Programming:"#ff8fe0",English:"#ffd1a8"};
+const shDrive=u=>{u=String(u||"").trim();if(u.length>500||/[\s<>"]/.test(u))return false;try{const x=new URL(u);return x.protocol=="https:"&&/^(drive|docs)\.google\.com$/.test(x.hostname)}catch(e){return false}};
+const shErr=e=>{const m=String((e&&e.message)||e||"");return /study_materials_link_check/i.test(m)?"That isn't a Google Drive link. Paste one that starts with https://drive.google.com or https://docs.google.com":/check constraint/i.test(m)?"Check the title and details, then try again.":null};
+const shKindOf=u=>/\/folders\/|folderview/.test(String(u))?"Folder":"File";
+const studySB=(sb,uid)=>({note:"",
+  async list(staff){const me=uid();if(!me&&!staff)return {items:[],counts:{},saves:[],reports:[]};
+    const [a,b,c,d]=await Promise.all([sb.from("study_materials").select("*,profiles(full_name,branch)").order("created_at",{ascending:false}).limit(staff?500:300),sb.rpc("study_save_counts"),
+      me?sb.from("study_saves").select("material").eq("student",me):Promise.resolve({data:[]}),
+      staff?sb.from("study_reports").select("material,reason,created_at,profiles(full_name,branch)").order("created_at",{ascending:false}).limit(1000):(me?sb.from("study_reports").select("material").eq("reporter",me):Promise.resolve({data:[]}))]);
+    for(const r of [a,b,c,d])if(r.error)throw r.error;
+    const counts={};(b.data||[]).forEach(r=>{counts[r.material]=+r.saves});(a.data||[]).forEach(m=>{m.poster=m.profiles||{}});(d.data||[]).forEach(x=>{x.who=x.profiles||{}});
+    return {items:a.data||[],counts,saves:(c.data||[]).map(x=>x.material),reports:d.data||[]}},
+  async create(row){const{data,error}=await sb.from("study_materials").insert(row).select("id,status");if(error)throw error;if(!data||!data.length)throw new Error("Couldn't send it");return data[0]},
+  async setStatus(id,status,note){const{data,error}=await sb.from("study_materials").update({status,review_note:note||null}).eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw new Error("You can't change this")},
+  async remove(id){const{data,error}=await sb.from("study_materials").delete().eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw new Error("You can't delete this")},
+  async save(id,on){const r=on?await sb.from("study_saves").insert({material:id}):await sb.from("study_saves").delete().eq("material",id).eq("student",uid());if(r.error&&!/duplicate/i.test(r.error.message))throw r.error},
+  async report(id,reason){const r=await sb.from("study_reports").insert({material:id,reason:reason||""});if(r.error&&!/duplicate/i.test(r.error.message))throw r.error},
+  async clearReports(id){const{error}=await sb.from("study_reports").delete().eq("material",id);if(error)throw error}});
+const studyLocal=(uid,profOf,isStaff)=>{const K="uniloop_study",load=()=>{try{return JSON.parse(localStorage.getItem(K)||"null")||{items:[],saves:[],reports:[]}}catch(e){return {items:[],saves:[],reports:[]}}},
+    put=d=>{try{localStorage.setItem(K,JSON.stringify(d));return true}catch(e){return false}},wait=()=>new Promise(r=>setTimeout(r,120)),now=()=>new Date().toISOString();
+  return {note:"Preview: saved only in this browser. On the live site every student sees approved links.",
+    async list(staff){await wait();const d=load(),u=uid(),counts={};d.saves.forEach(s=>{counts[s.material]=(counts[s.material]||0)+1});
+      return {items:d.items.filter(m=>staff||m.status=="approved"||m.added_by==u).map(m=>({...m})),counts,saves:d.saves.filter(s=>s.student==u).map(s=>s.material),reports:staff?d.reports:d.reports.filter(r=>r.reporter==u)}},
+    async create(row){await wait();const d=load(),ok=isStaff(),m={...row,id:"s"+Date.now()+Math.floor(Math.random()*1e3),status:ok?"approved":"pending",credit:ok?(row.credit||""):"",added_by:uid(),poster:profOf(),created_at:now(),reviewed_at:ok?now():null,review_note:null};
+      d.items.unshift(m);put(d);return {id:m.id,status:m.status}},
+    async setStatus(id,status,note){await wait();const d=load(),m=d.items.find(x=>x.id==id);if(m){m.status=status;m.review_note=note||null;m.reviewed_at=now()}put(d)},
+    async remove(id){await wait();const d=load();d.items=d.items.filter(x=>x.id!=id);d.saves=d.saves.filter(s=>s.material!=id);d.reports=d.reports.filter(r=>r.material!=id);put(d)},
+    async save(id,on){await wait();const d=load(),u=uid();d.saves=d.saves.filter(s=>!(s.material==id&&s.student==u));if(on)d.saves.push({material:id,student:u});put(d)},
+    async report(id,reason){await wait();const d=load(),u=uid();if(!d.reports.some(r=>r.material==id&&r.reporter==u))d.reports.push({material:id,reporter:u,reason:reason||"",created_at:now(),who:profOf()});put(d)},
+    async clearReports(id){await wait();const d=load();d.reports=d.reports.filter(r=>r.material!=id);put(d)}}};
+const SD=studySB(sb,()=>user&&user.id);
+/* ---- Admin page: Study Hub Drive links (review queue, reports, publishing) ---- */
+const sha={items:[],reports:[],counts:{},loaded:false,loading:false,again:false,err:"",f:"pending",del:"",rej:"",uid:undefined,busy:false,at:0};
+const shaSync=()=>{const u=user&&user.id;if(sha.uid!==u)Object.assign(sha,{items:[],reports:[],counts:{},loaded:false,err:"",uid:u,rej:"",del:""})};
+const shaLoad=async()=>{if(sha.loading){sha.again=true;return}sha.loading=true;sha.again=false;
+  try{const d=await SD.list(true);sha.items=d.items;sha.reports=d.reports;sha.counts=d.counts;sha.err=""}catch(e){sha.err=evErrMsg(e)}
+  sha.loading=false;if(sha.again){sha.again=false;return shaLoad()}sha.loaded=true;sha.at=Date.now();if(step=="ok"&&!typing())render(1)};
+const shaEnsure=()=>{shaSync();if(user&&!sha.loading&&(!sha.loaded||Date.now()-sha.at>60000))setTimeout(shaLoad,0)};
+const shaWaiting=()=>{shaEnsure();return sha.items.filter(m=>m.status=="pending").length};
+const shaRep=id=>sha.reports.filter(r=>r.material==id);
+const shaBy=m=>`${esc((m.poster||{}).full_name||"a student")}${(m.poster||{}).branch?" ("+esc(m.poster.branch)+")":""}`;
+const shaSt={pending:["Waiting",""],approved:["Published","Active"],rejected:["Not approved","Banned"],hidden:["Hidden","Banned"]};
+const shaRow=m=>{const R=shaRep(m.id),sv=sha.counts[m.id]||0,st0=shaSt[m.status]||["?",""];
+  return `<div class="urow" style="align-items:flex-start"><div class="grow" style="flex:1;min-width:220px"><b>${esc(m.title)}</b><div class="mute" style="font-size:13px">${esc(m.subject)} · ${esc(m.kind)} · Sem ${m.semester} · ${shKindOf(m.link)=="Folder"?"Drive folder":"Drive file"} · by ${shaBy(m)}${m.credit?` · shown as “${esc(m.credit)}”`:""} · ${lfaAgo(m.created_at)}${m.status=="approved"?` · ${sv} save${sv==1?"":"s"}`:""}</div>
+<div style="margin-top:6px;font-size:13px;overflow-wrap:anywhere"><a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">${esc(m.link.length>70?m.link.slice(0,70)+"…":m.link)}</a></div>
+${m.description?`<div class="rep-q" style="margin-top:8px">${esc(m.description)}</div>`:""}${m.review_note?`<div class="mute" style="font-size:13px;margin-top:6px">Note to the student: ${esc(m.review_note)}</div>`:""}
+${R.length?`<div class="sh-rep"><b>Reported ${R.length} time${R.length==1?"":"s"} as a broken link</b>${R.slice(0,4).map(r=>`<div class="mute" style="font-size:13px">${esc((r.who||{}).full_name||"A student")} · ${lfaAgo(r.created_at)}${r.reason?": "+esc(r.reason):""}</div>`).join("")}</div>`:""}
+${sha.rej==m.id?`<div class="sh-rej"><label class="flab" for="shaNote">Tell the student why (optional)</label><input id="shaNote" maxlength="200" placeholder="e.g. The link asks for access. Set sharing to Anyone with the link"><div class="acts"><button class="btn" data-sharej="${esc(m.id)}">Don't approve</button><button class="btn ghost" data-sharejx>Cancel</button></div></div>`:""}</div>
+<span class="pill ${st0[1]}">${st0[0]}</span>
+<div class="acts"><a class="dlink ghost" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Open ↗</a>${m.status=="pending"?`<button class="btn" data-shast="${esc(m.id)}:approved">Approve</button>${sha.rej==m.id?"":`<button class="btn ghost" data-sharejo="${esc(m.id)}">Don't approve</button>`}`
+  :m.status=="approved"?`${R.length?`<button class="btn ghost" data-shaclr="${esc(m.id)}">Link works</button>`:""}<button class="btn ghost" data-shast="${esc(m.id)}:hidden">Hide</button>`
+  :`<button class="btn ghost" data-shast="${esc(m.id)}:approved">${m.status=="hidden"?"Show again":"Approve"}</button>`}<button class="btn ghost" data-shadel="${esc(m.id)}">${sha.del==m.id?"Tap again to delete":"Delete"}</button></div></div>`};
+const shaAdmin=()=>{shaEnsure();const rep=new Set(sha.reports.map(r=>r.material)),
+  F=[["pending","Waiting"],["reported","Reported"],["approved","Published"],["off","Hidden &amp; not approved"]],
+  is=(m,f)=>f=="reported"?rep.has(m.id)&&m.status=="approved":f=="off"?["hidden","rejected"].includes(m.status):m.status==f,
+  cnt=f=>sha.items.filter(m=>is(m,f)).length,list=sha.items.filter(m=>is(m,sha.f));
+  return `<div class="card" style="margin-bottom:24px"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:16px">Study materials <span class="tag" style="margin-left:6px;vertical-align:2px">Live</span></h3>
+<div class="chips" style="margin:0">${F.map(([f,l])=>`<button class="btn ${sha.f==f?"":"ghost"}" data-shaf="${f}">${l}${sha.loaded?` (${cnt(f)})`:""}</button>`).join("")}<button class="btn ghost" data-shareload aria-label="Refresh study materials">↻</button></div></div>
+<p class="mute" style="font-size:13px;margin:0 0 4px">Google Drive links shared by students. Open each one to check it works and is study material before you approve it.</p>
+${!sha.loaded?`<p class="mute">Loading…</p>`:sha.err?`<p style="color:#ff8fb5">${esc(sha.err)}</p>`:list.length?list.map(shaRow).join("")
+  :`<p class="mute" style="margin:10px 0 0">${sha.f=="pending"?"Nothing waiting for review.":sha.f=="reported"?"No broken-link reports.":"Nothing in this list."}</p>`}</div>`};
+const shaContent=()=>{shaEnsure();const pub=sha.items.filter(m=>m.status=="approved"),L=(st.admNotes||[]);
+  return `<div class="card" style="margin-top:20px"><div class="ctitle"><h3>In the Study Hub</h3><span class="pmeta">${sha.loaded?`${pub.length} link${pub.length==1?"":"s"} · every student can see them`:"Loading…"}</span></div>
+${sha.err?`<p style="color:#ff8fb5;margin:8px 0">${esc(sha.err)}</p>`:""}
+${pub.slice(0,40).map(m=>`<div class="row"><div class="grow"><h3>${esc(m.title)}</h3><div class="mute">${esc(m.subject)} · ${esc(m.kind)} · Sem ${m.semester} · ${esc(m.credit||"by "+((m.poster||{}).full_name||"a student"))} · ${sha.counts[m.id]||0} saves</div></div><div class="acts"><a class="dlink ghost" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Open ↗</a><button class="btn ghost" data-shadel="${esc(m.id)}">${sha.del==m.id?"Tap again to delete":"Delete"}</button></div></div>`).join("")||(sha.loaded?`<div class="empty">No study materials published yet.</div>`:"")}
+${pub.length>40?`<p class="mute" style="font-size:13px">Showing the newest 40. The rest are under Moderation → Study materials → Published.</p>`:""}</div>
+${L.length?`<div class="card" style="margin-top:20px;border-color:rgba(255,184,236,.55)"><div class="ctitle"><h3>Only in this browser</h3><span class="pmeta">${L.length} older item${L.length==1?"":"s"}</span></div><p class="mute" style="font-size:14px;margin:6px 0 10px">You added ${L.length==1?"this":"these"} before the Study Hub used Drive links, so no one else can see ${L.length==1?"it":"them"}. Paste a Google Drive link to publish ${L.length==1?"it":"one"} to everyone.</p>
+${L.map(n=>`<div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:200px"><h3>${esc(n.t)}</h3><div class="mute">${esc(n.s)} · ${esc(n.k)} · Sem ${n.sem}</div></div><input id="shaL-${esc(n.id)}" type="url" inputmode="url" maxlength="500" placeholder="https://drive.google.com/…" aria-label="Google Drive link for ${esc(n.t)}" style="flex:1 1 220px;min-height:40px"><div class="acts"><button class="btn" data-shamove="${esc(n.id)}">Publish</button><button class="btn ghost" data-admdel="admNotes:${esc(n.id)}">Delete</button></div></div>`).join("")}</div>`:""}`};
+const shaRun=async(b,fn,ok)=>{if(sha.busy)return;sha.busy=true;if(b){b.disabled=true;b.style.opacity=.6}try{await fn();toast(ok)}catch(e){toast(shErr(e)||evErrMsg(e))}sha.busy=false;await shaLoad()};
+document.addEventListener("click",e=>{if(step!="ok")return;const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.shaf){sha.f=d.shaf;render(1);return}
+  if(b.hasAttribute("data-shareload")){sha.loaded=false;render(1);shaLoad();return}
+  if(d.shast){const[id,s]=d.shast.split(":"),m=sha.items.find(x=>x.id==id),R=shaRep(id).length;if(!m)return;
+    const note=s=="hidden"&&R?"Students said the link doesn't open. Check its sharing setting, then share it again.":null;
+    shaRun(b,async()=>{await SD.setStatus(id,s,note);if(s=="approved"&&R)await SD.clearReports(id)},s=="approved"?(m.status=="pending"?"Approved. Every student can see it now":"Visible in the Study Hub again"):"Hidden from students");return}
+  if(d.sharejo){sha.rej=d.sharejo;render(1);setTimeout(()=>{const i=$("shaNote");if(i)i.focus()},40);return}
+  if(b.hasAttribute("data-sharejx")){sha.rej="";render(1);return}
+  if(d.sharej){const id=d.sharej,n=clean(($("shaNote")||{}).value||"").slice(0,200);sha.rej="";shaRun(b,()=>SD.setStatus(id,"rejected",n||null),"Not approved. The student can see your note");return}
+  if(d.shaclr){shaRun(b,()=>SD.clearReports(d.shaclr),"Reports cleared");return}
+  if(d.shadel){const id=d.shadel;if(sha.del!=id){sha.del=id;b.textContent="Tap again to delete";clearTimeout(sha._t);sha._t=setTimeout(()=>{if(sha.del==id){sha.del="";if(b.isConnected)b.textContent="Delete"}},3500);return}
+    sha.del="";shaRun(b,()=>SD.remove(id),"Deleted");return}
+  if(d.shamove){const n=(st.admNotes||[]).find(x=>x.id==d.shamove),inp=$("shaL-"+d.shamove),l=inp?inp.value.trim():"";if(!n)return;
+    if(!shDrive(l)){toast("Paste a Google Drive link that starts with https://drive.google.com or https://docs.google.com");if(inp)inp.focus();return}
+    const sub=SUBJ.includes(n.s)?n.s:"Other",k=SKIND.includes(n.k)?n.k:"Notes",cr=String(n.u||"").replace(/^Shared by\s*/,"").slice(0,50);
+    shaRun(b,async()=>{await SD.create({title:String(n.t).slice(0,120),subject:sub,kind:k,semester:Math.min(8,Math.max(1,+n.sem||1)),link:l,credit:cr});st.admNotes=(st.admNotes||[]).filter(x=>x.id!=n.id);syncAdmin();save()},"Published. Every student can see it now");return}});
+const shaSubmit=async f=>{const v=i=>($(i)?$(i).value:"").trim(),t=clean(v("anT")),l=v("anL");
+  if(t.length<3){toast("Add a title (at least 3 letters)");$("anT").focus();return}
+  if(!shDrive(l)){toast("Paste a Google Drive link that starts with https://drive.google.com or https://docs.google.com");$("anL").focus();return}
+  if(sha.busy)return;sha.busy=true;const b=f.querySelector("button[type=submit]");if(b){b.disabled=true;b.style.opacity=.6;b.textContent="Publishing…"}
+  try{await SD.create({title:t.slice(0,120),subject:v("anS"),kind:v("anK"),semester:+v("anSem")||1,link:l,description:clean(v("anD")).slice(0,300),credit:clean(v("anBy")).slice(0,50)});
+    sha.busy=false;f.reset();toast("Published. Every student can see it in the Study Hub");await shaLoad()}
+  catch(e){sha.busy=false;if(b&&b.isConnected){b.disabled=false;b.style.opacity=1;b.textContent="Publish to Study Hub"}toast(shErr(e)||evErrMsg(e))}};
+
 render();
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{if(ev=="TOKEN_REFRESHED"||ev=="USER_UPDATED")return;const nu=(s&&s.user)||null;
   setTimeout(()=>{if(!nu){if(step!="signin"||user){user=null;prof=null;enr=null;fid="";step="signin";render()}return}
