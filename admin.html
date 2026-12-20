@@ -179,6 +179,10 @@ textarea{min-height:96px;resize:vertical}
 nav a .badge{margin-left:6px}
 nav a.cur .badge{background:#0b0920;color:#ffb8ec}
 </style>
+<style>
+.bdc{display:flex;flex-direction:column}.bdc .lf-acts{margin-top:auto;padding-top:4px}.bdc.res{opacity:.75}
+.card.mk.bdc .mk-body{flex:1}
+</style>
 </head>
 <body class="gated">
 <style>
@@ -330,7 +334,8 @@ users:[
 {id:"u9",name:"Virat K",usn:"1NH26CS999",br:"CSE",sem:1,role:"student",st:"Banned"}]};
 const BASE={events:[...events],comms:[...comms],notes:[...notes],polls:[...polls]};
 let DBEV=[];const evToday=()=>{const x=new Date();return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
-const syncAdmin=()=>{const A=k=>st[k]||[];events.splice(0,events.length,...DBEV,...A("admEvents"),...BASE.events);comms.splice(0,comms.length,...A("admComms"),...BASE.comms);notes.splice(0,notes.length,...A("admNotes"),...BASE.notes);polls.splice(0,polls.length,...A("admPolls"),...BASE.polls)};
+let DBPOLLS=[],PV={};
+const syncAdmin=()=>{const A=k=>st[k]||[];events.splice(0,events.length,...DBEV,...A("admEvents"),...BASE.events);comms.splice(0,comms.length,...A("admComms"),...BASE.comms);notes.splice(0,notes.length,...A("admNotes"),...BASE.notes);polls.splice(0,polls.length,...DBPOLLS,...A("admPolls"),...BASE.polls)};
 syncAdmin();
 let admTab="overview",cmTab="events",modF="All",modOpen=true,admQ="",admRole="All",aePoster="",aePreset="";
 const clean=v=>String(v??"").replace(/[<>"]/g,"").trim().slice(0,300);
@@ -377,7 +382,7 @@ ${fl("Topics (for “For you” picks)",topicChips("aeTop"),"full")}
 <div class="full"><button class="btn" type="submit">Publish event</button></div></div></form>
 ${evAdminList()}`}
 else if(cmTab=="polls"){body=`<form id="admPoF" class="card" novalidate><div class="ctitle"><h3>New poll</h3><span class="pmeta">The newest poll shows on the home page</span></div><div class="fgrid" style="margin-top:12px">${fl("Question *",`<input id="apQ" placeholder="e.g. Which fest event should come back?" required maxlength="120">`,"full")}${[1,2,3,4].map(i=>fl(`Option ${i}${i<3?" *":""}`,`<input id="apO${i}" maxlength="50" placeholder="${i<3?"Required":"Optional"}">`)).join("")}<div class="full"><button class="btn" type="submit">Publish poll</button></div></div></form>
-<div class="card" style="margin-top:20px"><div class="ctitle"><h3>Added by admins</h3></div>${mine("admPolls").map(p=>`<div class="row"><div class="grow"><h3>${esc(p.q)}</h3><div class="mute">${p.o.map(o=>esc(o[0])).join(" · ")}</div></div>${del("admPolls",p.id,p.q)}</div>`).join("")||`<div class="empty">No polls added yet.</div>`}</div>`}
+${pvAdminList()}`}
 else if(cmTab=="comms"){body=`<form id="admCoF" class="card" novalidate><div class="ctitle"><h3>New community</h3></div><div class="fgrid" style="margin-top:12px">${fl("Name *",`<input id="acN" placeholder="e.g. Robotics Club" required maxlength="40">`)}${fl("Short description *",`<input id="acS" placeholder="e.g. Bots, drones and Robowars" required maxlength="60">`)}${fl("Topics",topicChips("acTop"),"full")}<div class="full"><button class="btn" type="submit">Create community</button></div></div></form>
 <div class="card" style="margin-top:20px"><div class="ctitle"><h3>Added by admins</h3></div>${mine("admComms").map(c=>`<div class="row"><div class="grow"><h3>${esc(c.t)}</h3><div class="mute">${esc(c.s)}${c.tg.length?" · "+c.tg.map(esc).join(", "):""}</div></div>${del("admComms",c.id,c.t)}</div>`).join("")||`<div class="empty">No communities added yet.</div>`}</div>`}
 else{body=`<form id="admNoF" class="card" novalidate><div class="ctitle"><h3>Add study material</h3><span class="pmeta">Goes straight to the Study Hub, already approved</span></div><div class="fgrid" style="margin-top:12px">${fl("Title *",`<input id="anT" placeholder="e.g. Maths I: Module 2 notes" required maxlength="90">`,"full")}${fl("Subject",`<select id="anS">${["Physics","Chemistry","Maths","ECE","CAED","Programming","Other"].map(s=>`<option>${s}</option>`).join("")}</select>`)}${fl("Type",`<select id="anK">${["Notes","PYQs","Viva","Lab","Cheat sheet","Guide"].map(s=>`<option>${s}</option>`).join("")}</select>`)}${fl("Semester",`<select id="anSem">${[1,2,3,4,5,6,7,8].map(n=>`<option>${n}</option>`).join("")}</select>`)}${fl("Pages",`<input id="anPg" type="number" min="1" placeholder="e.g. 12">`)}${fl("Shared by",`<input id="anBy" placeholder="e.g. Physics department" maxlength="50">`)}<div class="full"><button class="btn" type="submit">Add to Study Hub</button></div></div></form>
@@ -397,9 +402,9 @@ const fld=(id,label,inp,hint="")=>`<div><label for="${id}" style="display:block;
 const pw=(id,ph,ac)=>`<div style="position:relative"><input id="${id}" type="password" placeholder="${ph}" autocomplete="${ac}" required minlength="8" style="padding-right:76px"><button type="button" data-eye="${id}" class="btn ghost" style="position:absolute;right:4px;top:3px;min-height:36px;padding:0 10px;box-shadow:none;font-size:12px">Show</button></div>`;
 const busy=(f,on,label)=>{const b=$(f)?.querySelector("button.btn:not([data-eye])");if(b){b.disabled=on;b.style.opacity=on?.6:1;if(label)b.textContent=label}};
 const err=(id,m)=>{if($(id+"E"))$(id+"E").textContent=m;return m?1:0};
-const adminView=()=>{evEnsure();const full=myRole()=="admin",T=TT[admTab]||TT.overview;
+const adminView=()=>{evEnsure();pvEnsure();const full=myRole()=="admin",T=TT[admTab]||TT.overview;
 return head(T[0],T[1],full&&(admTab=="overview"||admTab=="content")?`<div class="acts"><button class="btn" data-admgo="Hackathon">+ Add hackathon</button><button class="btn ghost" data-admgo="Workshop">+ Add workshop</button></div>`:"")+`<div class="wrap" style="padding-top:28px">
-${admTab=="overview"?admOverview():admTab=="mod"?lfAdmin()+admMod():admTab=="users"?`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px"><input id="admQ" placeholder="Search by name, USN or branch" aria-label="Search students" value="${esc(admQ)}" style="flex:1;min-width:200px"><select id="admRoleF" aria-label="Filter by role" style="width:auto">${["All",...Object.keys(roleName)].map(r=>`<option value="${r}" ${r==admRole?"selected":""}>${r=="All"?"All roles":roleName[r]}</option>`).join("")}</select></div><div id="admUsers">${admUsersList()}</div></div>`:admContent()}
+${admTab=="overview"?admOverview():admTab=="mod"?lfAdmin()+bdAdmin(APR)+bdAdmin(AMK)+admMod():admTab=="users"?`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px"><input id="admQ" placeholder="Search by name, USN or branch" aria-label="Search students" value="${esc(admQ)}" style="flex:1;min-width:200px"><select id="admRoleF" aria-label="Filter by role" style="width:auto">${["All",...Object.keys(roleName)].map(r=>`<option value="${r}" ${r==admRole?"selected":""}>${r=="All"?"All roles":roleName[r]}</option>`).join("")}</select></div><div id="admUsers">${admUsersList()}</div></div>`:admContent()}
 <p class="mute" style="font-size:13px;margin-top:22px">Design preview: numbers, reports and students here are sample data. Hackathons and events you publish go to every student. Polls, communities and study materials are still saved only in this browser.</p></div>`};
 /* ---- Admin page: sign-in with email, password and an authenticator code ---- */
 const TT={overview:["Overview","Everything happening on UNILOOP at a glance."],mod:["Moderation","Reports from students and new uploads waiting for a decision."],users:["Users","Find students, change roles, and warn or ban accounts."],content:["Content","Publish hackathons, workshops, polls, communities and study materials."]};
@@ -516,7 +521,11 @@ if(ty=="Hackathon"){row.team=v("aeTeam").slice(0,12);row.prize=v("aePrize").slic
 const btn=e.target.querySelector("button[type=submit]");if(evWorking)return;evWorking=true;if(btn){btn.disabled=true;btn.textContent="Publishing…"}
 (async()=>{try{await EV.create(row,aePoster||null);evWorking=false;aePoster="";aePreset="";await evLoad();render(1);toast(`${ty} published. Every student can see it on Discover${row.featured?" and the home page":""}`)}
   catch(err){evWorking=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent="Publish event"}toast(evErrMsg(err))}})();return}
-if(id=="admPoF"){const q=clean($("apQ").value),o=[1,2,3,4].map(i=>clean($("apO"+i).value)).filter(Boolean);if(!q||o.length<2){toast("Add a question and at least two options");return}st.admPolls=[{id:"ap"+Date.now(),q,o:o.map(x=>[x,0])},...(st.admPolls||[])];syncAdmin();save();render(1);toast("Poll published. It's on the home page");return}
+if(id=="admPoF"){const q=clean($("apQ").value),o=[1,2,3,4].map(i=>clean($("apO"+i).value)).filter(Boolean);if(!q||o.length<2){toast("Add a question and at least two options");return}
+if(q.length<5){toast("Make the question a little longer");$("apQ").focus();return}
+const btn=e.target.querySelector("button[type=submit]");if(pvWorking)return;pvWorking=true;if(btn){btn.disabled=true;btn.textContent="Publishing…"}
+(async()=>{try{await PL.create(q.slice(0,140),o.map(x=>x.slice(0,50)));pvWorking=false;await pvLoad();render(1);toast("Poll published. Every student can vote on it now")}
+  catch(err){pvWorking=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent="Publish poll"}toast(evErrMsg(err))}})();return}
 if(id=="admCoF"){const n=clean($("acN").value),d2=clean($("acS").value);if(!n||!d2){toast("Add a name and a short description");return}st.admComms=[{id:"ac"+Date.now(),t:n,s:d2,m:0,tg:[...document.querySelectorAll('input[name=acTop]:checked')].map(x=>x.value)},...(st.admComms||[])];syncAdmin();save();render(1);toast("Community created");return}
 if(id=="admNoF"){const t=clean($("anT").value);if(!t){toast("Add a title");return}st.admNotes=[{id:"an"+Date.now(),t,s:$("anS").value,k:$("anK").value,sem:+$("anSem").value,pg:+$("anPg").value||1,sv:0,l:"0 saves",u:"Shared by "+(clean($("anBy").value)||"UNILOOP admins"),tg:[]},...(st.admNotes||[])];syncAdmin();save();render(1);toast("Added to the Study Hub");return}
 });
@@ -647,6 +656,109 @@ document.addEventListener("click",e=>{if(step!="ok")return;const b=e.target.clos
     evDel="";evRun(b,()=>EV.remove(x),"Event deleted");return}
   if(b.hasAttribute("data-evmove")){evMove(b);return}});
 
+/* ---- Projects, Marketplace and Pulse data ---- */
+const boardSB=(sb,uid,T)=>{const sel="*,profiles(full_name,branch,semester)";
+  const chk=(r,msg)=>{if(r.error)throw r.error;if(msg&&Array.isArray(r.data)&&!r.data.length)throw new Error(msg);return r.data};
+  return {note:"",
+    async list(staff){const me=uid();if(!me&&!staff)return {posts:[],replies:[]};
+      let q=sb.from(T.posts).select(sel).order("created_at",{ascending:false}).limit(staff?300:150);if(!staff)q=q.neq("status","hidden");
+      const posts=chk(await q)||[];
+      if(!staff){const hid=chk(await sb.from(T.posts).select(sel).eq("owner",me).eq("status","hidden"))||[];hid.forEach(p=>{if(!posts.some(x=>x.id==p.id))posts.push(p)})}
+      let replies=[];
+      if(staff)replies=chk(await sb.from(T.replies).select("id,item,status").limit(2000))||[];
+      else{const own=posts.filter(p=>p.owner==me).map(p=>p.id);
+        replies=chk(await sb.from(T.replies).select(sel).or(own.length?`sender.eq.${me},item.in.(${own.join(",")})`:`sender.eq.${me}`).order("created_at"))||[]}
+      const urls={};if(T.bucket){const paths=[...new Set(posts.flatMap(p=>p.photos||[]))];
+        for(let i=0;i<paths.length;i+=100){const r=await sb.storage.from(T.bucket).createSignedUrls(paths.slice(i,i+100),3600);(r.data||[]).forEach(x=>{if(x&&x.signedUrl)urls[x.path]=x.signedUrl})}}
+      posts.forEach(p=>{p.urls=(p.photos||[]).map(x=>urls[x]).filter(Boolean);p.poster=p.profiles||{}});replies.forEach(c=>{c.who=c.profiles||{}});
+      return {posts,replies}},
+    async create(p,dataUrls){const me=uid();if(!me)throw new Error("Sign in with your own account to post");const paths=[];
+      try{if(T.bucket)for(const[i,d]of (dataUrls||[]).entries()){const blob=await (await fetch(d)).blob(),path=`${me}/${Date.now()}-${i}.jpg`;
+          const r=await sb.storage.from(T.bucket).upload(path,blob,{contentType:blob.type||"image/jpeg",upsert:false});if(r.error)throw r.error;paths.push(path)}
+        chk(await sb.from(T.posts).insert(T.bucket?{...p,photos:paths}:p).select("id"),"Couldn't save it")}
+      catch(e){if(paths.length)await sb.storage.from(T.bucket).remove(paths);throw e}},
+    async reply(item,message,phone){chk(await sb.from(T.replies).insert({item,message,phone:phone||null}).select("id"),"Couldn't send it")},
+    async respond(id,status,reply){chk(await sb.from(T.replies).update({status,reply:reply||null}).eq("id",id).select("id"),"Only the person who posted can answer this")},
+    async withdraw(id){chk(await sb.from(T.replies).delete().eq("id",id).select("id"),"Couldn't withdraw it")},
+    async setStatus(id,status){chk(await sb.from(T.posts).update({status}).eq("id",id).select("id"),"You can't change this post")},
+    async remove(p){chk(await sb.from(T.posts).delete().eq("id",p.id).select("id"),"You can't delete this post");
+      if(T.bucket&&(p.photos||[]).length)await sb.storage.from(T.bucket).remove(p.photos)}
+  }};
+const boardLocal=(uid,profOf,K)=>{const load=()=>{let d=null;try{d=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}return d||{posts:[],replies:[]}},
+    put=d=>{try{localStorage.setItem(K,JSON.stringify(d));return true}catch(e){return false}},wait=()=>new Promise(r=>setTimeout(r,150)),now=()=>new Date().toISOString();
+  return {note:"Preview: saved only in this browser. On the live site every student sees the same posts.",
+    async list(staff){await wait();const d=load(),u=uid();return {posts:d.posts.filter(p=>staff||p.status!="hidden"||p.owner==u).map(p=>({...p,urls:p.photos||[]})),
+      replies:staff?d.replies:d.replies.filter(c=>c.sender==u||d.posts.some(p=>p.id==c.item&&p.owner==u))}},
+    async create(p,photos){await wait();const d=load();d.posts.unshift({...p,id:"b"+Date.now()+Math.floor(Math.random()*1e3),photos:photos||[],status:"open",owner:uid(),poster:profOf(),created_at:now()});
+      if(!put(d))throw new Error("The photos are too big to keep in the preview. Try fewer photos.")},
+    async reply(item,message,phone){await wait();const d=load(),u=uid();if(d.replies.some(c=>c.item==item&&c.sender==u))throw new Error("You already sent one for this post");
+      d.replies.push({id:"r"+Date.now(),item,sender:u,who:profOf(),message,phone:phone||null,status:"pending",reply:null,created_at:now()});put(d)},
+    async respond(id,status,reply){await wait();const d=load(),c=d.replies.find(x=>x.id==id);if(c){c.status=status;c.reply=reply||null}put(d)},
+    async withdraw(id){await wait();const d=load();d.replies=d.replies.filter(c=>c.id!=id);put(d)},
+    async setStatus(id,status){await wait();const d=load(),p=d.posts.find(x=>x.id==id);if(p)p.status=status;put(d)},
+    async remove(p){await wait();const d=load();d.posts=d.posts.filter(x=>x.id!=p.id);d.replies=d.replies.filter(c=>c.item!=p.id);put(d)}}};
+const pollSB=(sb,uid)=>({
+  async list(){const me=uid(),[p,r,m]=await Promise.all([sb.from("polls").select("*").order("created_at",{ascending:false}).limit(100),sb.rpc("poll_results"),
+      me?sb.from("poll_votes").select("poll,choice").eq("voter",me):Promise.resolve({data:[]})]);
+    if(p.error)throw p.error;if(r.error)throw r.error;if(m.error)throw m.error;return {polls:p.data||[],results:r.data||[],mine:m.data||[]}},
+  async vote(poll,choice){const{error}=await sb.from("poll_votes").insert({poll,choice});if(error)throw error},
+  async create(question,options){const{data,error}=await sb.from("polls").insert({question,options}).select("id");if(error)throw error;if(!data||!data.length)throw new Error("Couldn't save the poll")},
+  async setStatus(id,status){const{data,error}=await sb.from("polls").update({status}).eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw new Error("You can't change this poll")},
+  async remove(id){const{data,error}=await sb.from("polls").delete().eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw new Error("You can't delete this poll")}});
+const pollLocal=uid=>{const K="uniloop_polls",load=()=>{try{return JSON.parse(localStorage.getItem(K)||"null")||{polls:[],votes:[]}}catch(e){return {polls:[],votes:[]}}},
+    put=d=>{try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}},wait=()=>new Promise(r=>setTimeout(r,120));
+  return {async list(){await wait();const d=load(),u=uid(),res={};d.votes.forEach(v=>{const k=v.poll+"|"+v.choice;res[k]=(res[k]||0)+1});
+      return {polls:d.polls.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at)),results:Object.entries(res).map(([k,n])=>({poll:k.split("|")[0],choice:+k.split("|")[1],votes:n})),mine:d.votes.filter(v=>v.voter==u)}},
+    async vote(poll,choice){await wait();const d=load(),u=uid();if(d.votes.some(v=>v.poll==poll&&v.voter==u))throw new Error("already voted");d.votes.push({poll,choice,voter:u});put(d)},
+    async create(question,options){await wait();const d=load();d.polls.push({id:"q"+Date.now(),question,options,status:"open",created_at:new Date().toISOString()});put(d)},
+    async setStatus(id,status){await wait();const d=load(),p=d.polls.find(x=>x.id==id);if(p)p.status=status;put(d)},
+    async remove(id){await wait();const d=load();d.polls=d.polls.filter(x=>x.id!=id);d.votes=d.votes.filter(v=>v.poll!=id);put(d)}}};
+let pvAt=0,pvBusy=null,pvErr="",PVT={};
+const pvLoad=()=>pvBusy||(pvBusy=(async()=>{try{const d=await PL.list(),cnt={};d.results.forEach(r=>{cnt[r.poll+"|"+r.choice]=+r.votes});PV={};d.mine.forEach(m=>{PV[m.poll]=m.choice});
+    DBPOLLS=d.polls.map(p=>({id:"pl-"+p.id,dbid:p.id,q:esc(p.question),o:p.options.map((o,i)=>[esc(o),(cnt[p.id+"|"+i]||0)-(PV[p.id]===i?1:0)]),db:true,status:p.status,created_at:p.created_at,raw:p}));
+    PVT={};d.results.forEach(r=>{PVT[r.poll]=(PVT[r.poll]||0)+(+r.votes)});pvErr=""}catch(e){pvErr=String((e&&e.message)||e)}pvAt=Date.now();pvBusy=null;syncAdmin()})());
+const pvMine=p=>p.db?PV[p.dbid]:st.votes[p.id];
+/* ---- Admin page: shared polls, and moderation of projects and listings ---- */
+let pvDel="",pvWorking=false;
+const pvEnsure=()=>{if(!pvBusy&&(!pvAt||Date.now()-pvAt>60000))pvLoad().then(()=>{if(step=="ok"&&!typing())render(1)})};
+const pvRun=async(b,fn,ok)=>{if(pvWorking)return;pvWorking=true;if(b){b.disabled=true;b.style.opacity=.6}try{await fn();toast(ok)}catch(e){toast(evErrMsg(e))}pvWorking=false;await pvLoad();if(step=="ok")render(1)};
+const pvAdminList=()=>{const L=st.admPolls||[];
+  return `<div class="card" style="margin-top:20px"><div class="ctitle"><h3>Published polls</h3><span class="pmeta">${pvAt?`${DBPOLLS.length} poll${DBPOLLS.length==1?"":"s"} · every student can vote`:"Loading…"}</span></div>
+${pvErr?`<p style="color:#ff8fb5;margin:8px 0">${esc(pvErr)}</p>`:""}
+${DBPOLLS.map(p=>{const tot=PVT[p.dbid]||0;return `<div class="row"><div class="grow"><h3>${p.q}</h3><div class="mute">${p.raw.options.map((o,i)=>`${esc(o)} (${p.o[i][1]+(PV[p.dbid]===i?1:0)})`).join(" · ")} · ${tot} vote${tot==1?"":"s"}${p.status=="closed"?" · Closed":""}</div></div><div class="acts"><button class="btn ghost" data-pvst="${esc(p.dbid)}:${p.status=="closed"?"open":"closed"}">${p.status=="closed"?"Reopen":"Close"}</button><button class="btn ghost" data-pvdel="${esc(p.dbid)}">${pvDel==p.dbid?"Tap again to delete":"Delete"}</button></div></div>`}).join("")||(pvAt?`<div class="empty">No polls published yet.</div>`:"")}</div>
+${L.length?`<div class="card" style="margin-top:20px;border-color:rgba(255,184,236,.55)"><div class="ctitle"><h3>Only in this browser</h3><span class="pmeta">${L.length} older poll${L.length==1?"":"s"}</span></div><p class="mute" style="font-size:14px;margin:6px 0 10px">You added ${L.length==1?"this":"these"} before polls were shared, so no one else can see or vote on ${L.length==1?"it":"them"}.</p>${L.map(p=>`<div class="row"><div class="grow"><h3>${esc(p.q)}</h3><div class="mute">${p.o.map(o=>esc(o[0])).join(" · ")}</div></div><div class="acts"><button class="btn ghost" data-admdel="admPolls:${esc(p.id)}">Delete</button></div></div>`).join("")}<div style="margin-top:12px"><button class="btn" data-pvmove>Publish ${L.length==1?"it":"all "+L.length} to everyone</button></div></div>`:""}`};
+const pvMove=async b=>{if(pvWorking)return;pvWorking=true;const L=(st.admPolls||[]).slice();let done=0,why="";b.disabled=true;b.textContent="Publishing…";
+  for(const p of L){try{const q=String(p.q||"").slice(0,140),o=(p.o||[]).map(x=>String(x[0]||"").slice(0,50)).filter(Boolean).slice(0,4);if(q.length<5||o.length<2)throw new Error("Too short to publish");
+      await PL.create(q,o);done++;st.admPolls=(st.admPolls||[]).filter(x=>x.id!=p.id);save()}catch(e){why=evErrMsg(e)}}
+  pvWorking=false;syncAdmin();await pvLoad();if(step=="ok")render(1);toast(done?`${done} poll${done==1?" is":"s are"} now open to every student${why?". Some couldn't be moved: "+why:""}`:"Couldn't publish them. "+why)};
+const makeAB=(k,title,data,done,doneLabel)=>({k,title,data,done,doneLabel,posts:[],replies:[],loaded:false,loading:false,again:false,err:"",f:"open",del:"",uid:undefined,busy:false});
+const abLoad=async A=>{if(A.loading){A.again=true;return}A.loading=true;A.again=false;
+  try{const d=await A.data.list(true);A.posts=d.posts;A.replies=d.replies;A.err=""}catch(e){A.err=String((e&&e.message)||e)}
+  A.loading=false;if(A.again){A.again=false;return abLoad(A)}A.loaded=true;if(step=="ok"&&admTab=="mod"&&!typing())render(1)};
+const abOf=k=>k=="pr"?APR:AMK;
+const bdAdmin=A=>{const u=user&&user.id;if(A.uid!==u)Object.assign(A,{posts:[],replies:[],loaded:false,err:"",uid:u});if(!A.loaded&&!A.loading)setTimeout(()=>abLoad(A),0);
+  const F=[["open","Open"],["hidden","Hidden"],[A.done,A.doneLabel],["all","All"]],cnt=s=>A.posts.filter(p=>s=="all"||p.status==s).length,list=A.posts.filter(p=>A.f=="all"||p.status==A.f);
+  return `<div class="card" style="margin-bottom:24px"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:16px">${A.title} <span class="tag" style="margin-left:6px;vertical-align:2px">Live</span></h3><div class="chips" style="margin:0">${F.map(([s,l])=>`<button class="btn ${A.f==s?"":"ghost"}" data-abf="${A.k}:${s}">${l}${A.loaded?` (${cnt(s)})`:""}</button>`).join("")}<button class="btn ghost" data-abreload="${A.k}" aria-label="Refresh ${A.title}">↻</button></div></div>
+${!A.loaded?`<p class="mute">Loading…</p>`:A.err?`<p style="color:#ff8fb5">${esc(A.err)}</p>`:list.length?list.map(p=>{const n=A.replies.filter(c=>c.item==p.id).length,img=(p.urls||[])[0];
+  return `<div class="urow">${img?`<img src="${esc(img)}" alt="" style="width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none">`:""}<div class="grow" style="flex:1;min-width:200px"><b>${esc(p.title)}</b>${A.k=="mk"?` <span class="mute">₹${esc(p.price)}</span>`:""}<div class="mute" style="font-size:13px">${A.k=="pr"?esc((p.skills||[]).join(" · ")):esc(p.category)} · by ${esc((p.poster||{}).full_name||"a student")}${(p.poster||{}).branch?" ("+esc(p.poster.branch)+")":""} · ${lfaAgo(p.created_at)}${n?` · ${n} repl${n==1?"y":"ies"}`:""}</div>${p.details?`<div class="rep-q" style="margin-top:8px">${esc(p.details)}</div>`:""}</div>
+<span class="pill ${p.status=="hidden"?"Banned":p.status==A.done?"Active":""}">${p.status=="hidden"?"Hidden":p.status==A.done?A.doneLabel:"Open"}</span>
+<div class="acts">${p.status=="hidden"?`<button class="btn ghost" data-abhide="${A.k}:${esc(p.id)}:open">Unhide</button>`:`<button class="btn ghost" data-abhide="${A.k}:${esc(p.id)}:hidden">Hide</button>`}<button class="btn ghost" data-abdel="${A.k}:${esc(p.id)}">${A.del==p.id?"Tap again to delete":"Delete"}</button></div></div>`}).join("")
+  :`<p class="mute" style="margin:10px 0 0">${A.posts.length?"Nothing in this list.":"Nothing posted yet."}</p>`}</div>`};
+const abRun=async(A,b,fn,ok)=>{if(A.busy)return;A.busy=true;if(b){b.disabled=true;b.style.opacity=.6}try{await fn();toast(ok)}catch(e){toast(evErrMsg(e))}A.busy=false;await abLoad(A)};
+document.addEventListener("click",e=>{if(step!="ok")return;const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.abf){const[k,s]=d.abf.split(":");abOf(k).f=s;render(1);return}
+  if(d.abreload){const A=abOf(d.abreload);A.loaded=false;render(1);abLoad(A);return}
+  if(d.abhide){const[k,id,s]=d.abhide.split(":"),A=abOf(k);abRun(A,b,()=>A.data.setStatus(id,s),s=="hidden"?"Hidden from students":"Visible again");return}
+  if(d.abdel){const[k,id]=d.abdel.split(":"),A=abOf(k),p=A.posts.find(x=>x.id==id);if(!p)return;
+    if(A.del!=id){A.del=id;b.textContent="Tap again to delete";clearTimeout(A._t);A._t=setTimeout(()=>{if(A.del==id){A.del="";if(b.isConnected)b.textContent="Delete"}},3500);return}
+    A.del="";abRun(A,b,()=>A.data.remove(p),"Deleted");return}
+  if(d.pvst){const[id,s]=d.pvst.split(":");pvRun(b,()=>PL.setStatus(id,s),s=="closed"?"Poll closed. Students can still see the results":"Poll reopened");return}
+  if(d.pvdel){if(pvDel!=d.pvdel){pvDel=d.pvdel;b.textContent="Tap again to delete";setTimeout(()=>{if(pvDel==d.pvdel){pvDel="";if(b.isConnected)b.textContent="Delete"}},3500);return}
+    const id=pvDel;pvDel="";pvRun(b,()=>PL.remove(id),"Poll deleted");return}
+  if(b.hasAttribute("data-pvmove")){pvMove(b);return}});
+const PL=pollSB(sb,()=>user&&user.id);
+const APR=makeAB("pr","Projects",boardSB(sb,()=>user&&user.id,{posts:"projects",replies:"project_requests"}),"closed","Team full");
+const AMK=makeAB("mk","Marketplace listings",boardSB(sb,()=>user&&user.id,{posts:"listings",replies:"listing_messages",bucket:"listing-photos"}),"sold","Sold");
 render();
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{if(ev=="TOKEN_REFRESHED"||ev=="USER_UPDATED")return;const nu=(s&&s.user)||null;
   setTimeout(()=>{if(!nu){if(step!="signin"||user){user=null;prof=null;enr=null;fid="";step="signin";render()}return}
