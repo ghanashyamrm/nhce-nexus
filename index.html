@@ -131,6 +131,53 @@ textarea{min-height:96px;resize:vertical}
 
 .evc{display:flex;flex-direction:column}.evc .card-act{margin-top:auto;padding-top:16px}
 </style>
+<style>
+/* Lost & Found */
+.lf-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 18px}
+.lf-bar .chips{margin:0}
+.lf-bar select{width:auto;min-height:40px;padding:8px 12px}
+.lf-bar input[type=search]{flex:1 1 200px;min-height:40px;padding:8px 14px}
+.lf-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.lfc{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.lfc.res{opacity:.72}
+.lf-img{height:170px}
+.lf-ph{height:170px;display:grid;place-items:center;align-content:center;gap:8px;border-bottom:1px solid var(--line);font:700 12px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:#0b0920}
+.lf-ph.lost{background:linear-gradient(135deg,#ffd1f0,#c4a7ff)}.lf-ph.found{background:linear-gradient(135deg,#b5ffe1,#8fd8ff)}
+.lf-ph svg{width:46px;height:46px}
+.lf-b{padding:16px;display:flex;flex-direction:column;gap:9px;flex:1}
+.lf-b h3{font:700 18px/1.25 "Space Grotesk",sans-serif;text-transform:none;letter-spacing:0}
+.lf-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lf-k{display:inline-block;font:700 11px/1.4 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.04em;padding:3px 10px;border-radius:99px;color:#0b0920;white-space:nowrap}
+.lf-k.lost{background:#ffb8ec}.lf-k.found{background:#b5ffe1}
+.lf-meta,.lf-by{font-size:13px;color:var(--mute)}
+.lf-meta svg{vertical-align:-2px}
+.lf-d{margin:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.lf-drop{font-size:14px;padding:9px 12px;border-radius:12px;background:rgba(181,255,225,.08);border:1px solid rgba(181,255,225,.28)}
+.lf-ph-row{display:flex;gap:8px;flex-wrap:wrap}
+.lf-call{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:99px;font:700 12px "Space Mono",monospace;text-transform:uppercase;text-decoration:none;background:rgba(255,255,255,.06);color:var(--ink)}
+.lf-call:hover{background:rgba(255,255,255,.12)}
+.lf-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.lf-acts:empty{display:none}
+.lf-acts .btn{min-height:40px;font-size:12px}
+.lf-state{flex:1 1 100%;font-size:14px;line-height:1.45;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.lf-state.ok{border-color:rgba(181,255,225,.6)}.lf-state.no{border-color:rgba(255,143,181,.6)}
+.lf-claim{flex:1 1 100%;display:grid;gap:8px}
+.lf-claim .flab{margin:0}
+.lf-claim textarea,.lf-form textarea,.lf-cl textarea{min-height:84px;resize:vertical}
+.lf-form{margin-bottom:24px}
+.lf-kind{display:inline-flex;flex-wrap:wrap;padding:4px;border:1px solid var(--line);border-radius:24px;gap:4px;margin:8px 0 16px;background:rgba(10,8,35,.5)}
+.lf-kind button{min-height:38px;border:0;background:none;color:var(--mute);box-shadow:none}
+.lf-kind button.on{background:var(--holo);color:#0b0920}
+.lf-chk{display:flex;gap:10px;align-items:center;cursor:pointer}.lf-chk input{width:20px;height:20px;flex:none;accent-color:#b26bff}
+.lf-mine{margin-bottom:24px}
+.lf-mp{padding:14px 0;border-top:1px solid rgba(200,190,255,.12)}
+.lf-mp:first-of-type{border-top:0;padding-top:6px}
+.lf-cl{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);display:grid;gap:8px;font-size:14px}
+.lf-cl .rep-q{margin:0}
+.lf-empty{text-align:center;padding:40px 20px}
+nav a .badge{margin-left:6px}
+nav a.cur .badge{background:#0b0920;color:#ffb8ec}
+</style>
 </head>
 
 
@@ -170,7 +217,7 @@ footer b{background:var(--holo);color:#0b0920;border-radius:99px;padding:5px 12p
 
 <script>
 {
-const pages=[["home","Home"],["discover","Discover"],["communities","Communities"],["projects","Projects"],["market","Marketplace"],["study","Study Hub"],["pulse","Pulse"]];
+const pages=[["home","Home"],["discover","Discover"],["communities","Communities"],["projects","Projects"],["market","Marketplace"],["lost","Lost &amp; Found"],["study","Study Hub"],["pulse","Pulse"]];
 const events=[
 {id:"e1",t:"Arduino to ESP32: Hands-on Workshop",d:"Sat, 10 Jan",dd:"10",mm:"Jan",w:"ECE Lab Block B",c:"Workshop",n:64,tg:["Embedded","IoT","Robotics"]},
 {id:"e2",t:"24-hour Campus Hackathon",d:"17–18 Jan",dd:"17",mm:"Jan",w:"Main Auditorium",c:"Hackathon",n:212,tg:["Web dev","App dev","AI / ML","Competitive coding","Startups"]},
@@ -225,7 +272,7 @@ const save=()=>{try{let cur={};try{cur=JSON.parse(localStorage.getItem("nexus")|
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const toast=m=>{const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1800)};
-const heads={discover:"#ff8fe0",communities:"#8fd8ff",projects:"#b26bff",market:"#ffb8ec",study:"#b5ffe1",pulse:"#c4a7ff",profile:"#8fd8ff"};
+const heads={discover:"#ff8fe0",communities:"#8fd8ff",projects:"#b26bff",market:"#ffb8ec",lost:"#b5ffe1",study:"#b5ffe1",pulse:"#c4a7ff",profile:"#8fd8ff"};
 const star=(x,y,sz,c,d=0)=>`<svg class="spark" style="left:${x};top:${y};width:${sz}px;height:${sz}px;animation-delay:${d}s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="${c}"/></svg>`;
 const head=(h,p,act="")=>{const c=heads[location.hash.slice(1)]||"#c4a7ff";return `<section style="position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:48px 0 40px;background:radial-gradient(ellipse 50% 90% at 90% 10%,${c}33,transparent 65%)">${star("88%","22%",34,c)}${star("78%","62%",16,"#fff",1.2)}<div class="wrap" style="position:relative;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between"><div><span class="tag" style="margin-bottom:14px">// UNILOOP.${esc(location.hash.slice(1)||"home").toUpperCase()}</span><h1 style="font-size:clamp(32px,6vw,58px);margin-top:12px">${h}</h1><p style="margin:12px 0 0;max-width:60ch;color:var(--mute)">${p}</p></div>${act}</div></section>`};
 
@@ -257,7 +304,7 @@ const pv=$("mkPrev");if(pv)pv.innerHTML=phPrev();const inp=$("mkPh");if(inp)inp.
 document.addEventListener("change",e=>{if(e.target.id=="mkPh")addPhotos(e.target.files)});
 document.addEventListener("dragover",e=>{const z=e.target.closest&&e.target.closest(".ph-drop");if(z){e.preventDefault();z.classList.add("over")}});
 document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest(".ph-drop");if(z)z.classList.remove("over")});
-document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(".ph-drop");if(z){e.preventDefault();z.classList.remove("over");addPhotos(e.dataTransfer.files)}});
+document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(".ph-drop");if(z){e.preventDefault();z.classList.remove("over");(z.dataset.zone=="lf"?lfAddPhotos:addPhotos)(e.dataTransfer.files)}});
 const pollCard=p=>{const v=st.votes[p.id];const tot=p.o.reduce((a,o,i)=>a+o[1]+(v===i?1:0),0);return `<div class="card"><h3 style="font-size:19px;margin-bottom:12px">${p.q}</h3>${p.o.map((o,i)=>{const n=o[1]+(v===i?1:0),pc=Math.round(n/tot*100);return v===undefined?`<button class="btn ghost" style="width:100%;margin-bottom:8px;text-align:left" data-vote="${p.id}:${i}">${o[0]}</button>`:`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:${v===i?700:500}"><span>${o[0]}${v===i?" ✓":""}</span><span>${pc}%</span></div><div style="height:12px;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:rgba(255,255,255,.05)"><div style="height:100%;width:${pc}%;border-radius:99px;background:${v===i?"var(--holo)":"var(--vio)"}"></div></div></div>`}).join("")}<div class="mute" style="font-size:13px">${tot} votes · anonymous</div></div>`};
 
 const form=(id,fields,label)=>`<form id="${id}" class="card" style="display:none;margin-top:20px;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">${fields}<button class="btn" type="submit">${label}</button></form>`;
@@ -441,11 +488,191 @@ return api};
 const releaseUI=()=>{holdUI=false;if(location.hash!="#welcome")location.hash="home";if(user&&prof)render()};
 const mountSignin=()=>{const h=$("siSlide");if(h)SC(h,{label:"Slide to sign in",doneLabel:"Signed in",errorLabel:"Sign in failed",onConfirm:()=>signin(),onDone:()=>setTimeout(releaseUI,850),onError:()=>{}})};
 
+/* Lost & Found data: Supabase (live site and live admin page) */
+const lfSB=(sb,uid)=>{
+  const chk=(r,msg)=>{if(r.error)throw r.error;if(msg&&Array.isArray(r.data)&&!r.data.length)throw new Error(msg);return r.data};
+  return {
+    note:"",
+    async list(staff){
+      const me=uid();if(!me&&!staff)return {posts:[],claims:[]};
+      let q=sb.from("lost_found").select("*,profiles(full_name,branch,semester)").order("created_at",{ascending:false}).limit(staff?300:150);
+      if(!staff)q=q.neq("status","hidden");
+      const posts=chk(await q)||[];
+      if(!staff){const own=posts.filter(p=>p.owner==me).map(p=>p.id);
+        const hid=chk(await sb.from("lost_found").select("*,profiles(full_name,branch,semester)").eq("owner",me).eq("status","hidden"))||[];
+        hid.forEach(p=>{if(!own.includes(p.id)){posts.push(p);own.push(p.id)}})}
+      let claims=[];
+      if(staff)claims=chk(await sb.from("lf_claims").select("id,item,claimer,status,created_at").order("created_at").limit(1000))||[];
+      else{const own=posts.filter(p=>p.owner==me).map(p=>p.id);
+        claims=chk(await sb.from("lf_claims").select("*,profiles(full_name,branch,semester)").or(own.length?`claimer.eq.${me},item.in.(${own.join(",")})`:`claimer.eq.${me}`).order("created_at"))||[]}
+      const paths=[...new Set(posts.flatMap(p=>p.photos||[]))],urls={};
+      for(let i=0;i<paths.length;i+=100){const r=await sb.storage.from("lost-found").createSignedUrls(paths.slice(i,i+100),3600);(r.data||[]).forEach(x=>{if(x&&x.signedUrl)urls[x.path]=x.signedUrl})}
+      posts.forEach(p=>{p.urls=(p.photos||[]).map(x=>urls[x]).filter(Boolean);p.poster=p.profiles||{}});
+      claims.forEach(c=>{c.who=c.profiles||{}});
+      return {posts,claims}},
+    async create(p,dataUrls){const me=uid();if(!me)throw new Error("Sign in with your own account to post");const paths=[];
+      try{for(const[i,d]of dataUrls.entries()){const blob=await (await fetch(d)).blob();const path=`${me}/${Date.now()}-${i}.jpg`;
+          const r=await sb.storage.from("lost-found").upload(path,blob,{contentType:blob.type||"image/jpeg",upsert:false});if(r.error)throw r.error;paths.push(path)}
+        chk(await sb.from("lost_found").insert({...p,photos:paths}).select("id"),"Couldn't save the post")}
+      catch(e){if(paths.length)await sb.storage.from("lost-found").remove(paths);throw e}},
+    async claim(item,message,phone){chk(await sb.from("lf_claims").insert({item,message,phone:phone||null}).select("id"),"Couldn't send your reply")},
+    async respond(id,status,reply){chk(await sb.from("lf_claims").update({status,reply:reply||null}).eq("id",id).select("id"),"Only the person who posted can answer this")},
+    async withdraw(id){chk(await sb.from("lf_claims").delete().eq("id",id).select("id"),"Couldn't withdraw it")},
+    async setStatus(id,status){chk(await sb.from("lost_found").update({status}).eq("id",id).select("id"),"You can't change this post")},
+    async remove(p){chk(await sb.from("lost_found").delete().eq("id",p.id).select("id"),"You can't delete this post");
+      if((p.photos||[]).length)await sb.storage.from("lost-found").remove(p.photos)}
+  }};
+
+const lfUid=()=>(user&&!isDemo())?user.id:null;
+const LF=lfSB(sb,lfUid);
+Object.defineProperty(LF,"note",{get:()=>isDemo()?"The demo account can't see or post lost & found items. Sign in with your own account.":""});
+/* ---- Lost & Found page ---- */
+const LFCATS=["ID card","Phone","Earphones","Bottle","Calculator","Keys","Wallet","Bag","Books & notes","Clothing","Electronics","Other"];
+const LFDROP=["It's with me","Security desk, main gate","Department office","Library counter","Other place"];
+const lf={posts:[],claims:[],loaded:false,loading:false,err:"",uid:undefined,at:0,f:"all",cat:"All",q:"",showRes:false,form:"",draft:{},claimFor:"",photos:[],del:"",busy:false};
+const lfIdx={};
+const lfReset=()=>{Object.assign(lf,{posts:[],claims:[],loaded:false,loading:false,err:"",at:0,form:"",draft:{},claimFor:"",photos:[],del:""})};
+const lfSync=()=>{const u=lfUid();if(lf.uid!==u){lfReset();lf.uid=u}};
+const lfToday=()=>{const x=new Date();return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
+const lfMinDay=()=>{const x=new Date();x.setDate(x.getDate()-365);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
+const lfDay=s=>{const[y,m,d]=String(s).split("-").map(Number),a=new Date(y,m-1,d),t=new Date();t.setHours(0,0,0,0);const n=Math.round((t-a)/864e5);
+  return n==0?"Today":n==1?"Yesterday":a.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})};
+const lfAgo=ts=>{const m=Math.max(0,Math.round((Date.now()-new Date(ts))/6e4));return m<1?"just now":m<60?m+"m ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"};
+const lfPh=p=>p.slice(0,5)+" "+p.slice(5);
+const lfErr=e=>{const m=String((e&&e.message)||e||"");return /fetch|network/i.test(m)?"Couldn't reach the server. Check your connection and try again.":/row-level security/i.test(m)?"You can't do that on this post.":/duplicate key|already replied/i.test(m)?"You already replied to this post.":m||"Something went wrong. Try again."};
+const lfMine=id=>{const p=lf.posts.find(x=>x.id==id);return !!p&&p.owner==lfUid()};
+const lfBadge=()=>lf.claims.filter(c=>c.status=="pending"&&lfMine(c.item)&&(lf.posts.find(p=>p.id==c.item)||{}).status=="open").length;
+const lfNav=()=>{const a=document.querySelector('#nav a[href="#lost"]');if(a){const n=lfBadge();a.innerHTML="Lost &amp; Found"+(n?`<span class="badge">${n}</span>`:"")}};
+const lfTyping=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!="lfQ"};
+const lfKeep=()=>{if(!$("lfF"))return;const v=i=>$(i)?$(i).value:"";lf.draft={t:v("lfT"),cat:v("lfCat"),d:v("lfD"),pl:v("lfPl"),drop:v("lfDrop"),dropo:v("lfDropO"),det:v("lfDet"),show:$("lfShowPh")?$("lfShowPh").checked:false,ph:v("lfPhone")}};
+const lfRe=()=>{lfKeep();render(1)};
+const lfLoad=async()=>{if(lf.loading){lf.again=true;return}lf.loading=true;lf.again=false;const u=lfUid();let d=null,err="";
+  try{d=await LF.list(false)}catch(e){err=lfErr(e)}
+  lf.loading=false;if(lf.again){lf.again=false;return lfLoad()}if(lfUid()!==u)return;
+  if(d){lf.posts=d.posts;lf.claims=d.claims}lf.err=err;lf.loaded=true;lf.at=Date.now();
+  if(location.hash=="#lost"&&!lfTyping())lfRe();else lfNav()};
+const lfAfter=out=>{lfSync();if(!out&&lf.uid&&!lf.loaded&&!lf.loading)lfLoad();if(!out)lfNav()};
+const lfPin=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
+const lfIcon=k=>k=="lost"?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/><path d="M8.6 8.6a2.7 2.7 0 1 1 3.6 2.6c-.8.3-1.2.9-1.2 1.6"/><path d="M11 15.2h.01"/></svg>`
+  :`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/><path d="m8.5 10.5 2 2 4-4"/></svg>`;
+const lfField=(label,inner,cls="",forId="")=>`<div class="${cls}">${forId?`<label class="flab" for="${forId}">${label}</label>`:`<span class="flab">${label}</span>`}${inner}</div>`;
+const lfPrev=()=>lf.photos.map((u,i)=>`<div><img src="${u}" alt="Photo ${i+1}">${i==0?`<span>Cover</span>`:""}<button type="button" data-lfrmph="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join("");
+const lfForm=()=>{const k=lf.form,lost=k=="lost",D=lf.draft,cat=D.cat||"",idc=cat=="ID card",drop=D.drop||LFDROP[0];
+  return `<form id="lfF" class="card lf-form" novalidate><div class="ctitle"><h3>${lost?"Report a lost item":"Report a found item"}</h3><button type="button" class="btn ghost" data-lfnew="" style="min-height:38px">Cancel</button></div>
+<div class="lf-kind" role="radiogroup" aria-label="Lost or found"><button type="button" role="radio" aria-checked="${lost}" class="${lost?"on":""}" data-lfkind="lost">I lost something</button><button type="button" role="radio" aria-checked="${!lost}" class="${lost?"":"on"}" data-lfkind="found">I found something</button></div>
+<div class="fgrid">
+${lfField("What is it? *",`<input id="lfT" maxlength="80" value="${esc(D.t||"")}" placeholder="${lost?"e.g. Black boAt earphones":"e.g. Casio fx-991ES calculator"}">`,"full","lfT")}
+${lfField("Category *",`<select id="lfCat"><option value="">Choose</option>${LFCATS.map(c=>`<option ${c==cat?"selected":""}>${esc(c)}</option>`).join("")}</select>`,"","lfCat")}
+${lfField(lost?"When did you lose it? *":"When did you find it? *",`<input id="lfD" type="date" min="${lfMinDay()}" max="${lfToday()}" value="${esc(D.d||lfToday())}">`,"","lfD")}
+${lfField(lost?"Where did you lose it? *":"Where did you find it? *",`<input id="lfPl" maxlength="80" value="${esc(D.pl||"")}" placeholder="e.g. Library 2nd floor, ECE Block B, canteen">`,"full","lfPl")}
+${lost?"":lfField("Where is it now?",`<select id="lfDrop">${LFDROP.map(o=>`<option ${o==drop?"selected":""}>${esc(o)}</option>`).join("")}</select><input id="lfDropO" maxlength="100" value="${esc(D.dropo||"")}" placeholder="e.g. Physics lab assistant" style="margin-top:8px" ${drop=="Other place"?"":"hidden"}>`,"full","lfDrop")}
+${lfField("Details",`<textarea id="lfDet" maxlength="400" placeholder="${lost?"Colour, brand, stickers, anything that helps someone recognise it":"Describe it, but keep one detail to yourself so the real owner can prove it's theirs"}">${esc(D.det||"")}</textarea>`,"full","lfDet")}
+<div class="full" id="lfPhBox" ${idc?"hidden":""}><span class="flab">Photos</span><label class="ph-drop" data-zone="lf"><input id="lfPh" class="vh" type="file" accept="image/jpeg,image/png,image/webp" multiple><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Add photos<small>Up to 3 · tap to choose or drop here</small></span></label><div class="ph-prev" id="lfPrev">${lfPrev()}</div></div>
+<p class="full mute" id="lfIdNote" style="margin:0;font-size:14px" ${idc?"":"hidden"}>For ID cards, don't add a photo. Put the name on the card in the title, so its owner can find it.</p>
+<label class="full lf-chk"><input type="checkbox" id="lfShowPh" ${D.show?"checked":""}> Show my phone number on this post</label>
+<div class="full" id="lfPhW" ${D.show?"":"hidden"}><input id="lfPhone" inputmode="tel" maxlength="16" value="${esc(D.ph||"")}" placeholder="10-digit mobile number" aria-label="Phone number"><p class="mute" style="font-size:13px;margin:6px 0 0">Everyone signed in to UNILOOP can see it. Leave this off to get replies here instead.</p></div>
+<div class="full"><button class="btn" type="submit" style="min-height:50px">Post ${lost?"lost":"found"} item</button></div>
+</div></form>`};
+const lfClaimForm=p=>{const lost=p.kind=="lost";return `<form class="lf-claim" id="lfC" data-item="${esc(p.id)}" novalidate>
+<label class="flab" for="lfCm">${lost?"Where you found it and how they can get it back":"Prove it's yours: something only the owner would know"}</label>
+<textarea id="lfCm" maxlength="300" placeholder="${lost?"e.g. Found it in Seminar Hall 2 after the 11am class. It's with me in ECE Block B.":"e.g. The lock screen is a photo of my dog, and there's a crack on the top-left corner."}"></textarea>
+<label class="flab" for="lfCp">Your phone (optional)</label><input id="lfCp" inputmode="tel" maxlength="16" placeholder="10-digit mobile number">
+<div class="lf-acts"><button class="btn" type="submit">Send</button><button class="btn ghost" type="button" data-lfclaim="">Cancel</button></div></form>`};
+const lfCallRow=(ph,title)=>ph?`<div class="lf-ph-row"><a class="lf-call" href="tel:+91${ph}">Call ${lfPh(ph)}</a><a class="lf-call" href="https://wa.me/91${ph}?text=${encodeURIComponent("Hi, about the UNILOOP lost & found post: "+title)}" target="_blank" rel="noopener">WhatsApp</a></div>`:"";
+const lfCard=p=>{const u=lfUid(),own=p.owner==u,lost=p.kind=="lost",res=p.status=="resolved",hid=p.status=="hidden",urls=p.urls||[],i=(lfIdx[p.id]||0)%Math.max(1,urls.length),
+    my=lf.claims.find(c=>c.item==p.id&&c.claimer==u),pend=lf.claims.filter(c=>c.item==p.id&&c.status=="pending").length;
+  const acts=own?`${pend?`<button class="btn" data-lfgo="mine">See replies (${pend})</button>`:""}${hid?"":res?`<button class="btn ghost" data-lfres="${esc(p.id)}:open">Reopen</button>`:`<button class="btn ghost" data-lfres="${esc(p.id)}:resolved">${lost?"I got it back":"Mark as returned"}</button>`}<button class="btn ghost" data-lfdel="${esc(p.id)}">${lf.del==p.id?"Tap again to delete":"Delete"}</button>`
+    :res||hid?"":my?(my.status=="pending"?`<div class="lf-state">Reply sent. Waiting for ${esc((p.poster.full_name||"them").split(" ")[0])} to answer.</div><button class="btn ghost" data-lfwd="${esc(my.id)}">Withdraw</button>`
+      :`<div class="lf-state ${my.status=="accepted"?"ok":"no"}"><b>${my.status=="accepted"?"Accepted.":"Declined."}</b> ${esc(my.reply||(my.status=="accepted"?"They'll be in touch.":""))}</div>`)
+    :lf.claimFor==p.id?lfClaimForm(p):u?`<button class="btn" data-lfclaim="${esc(p.id)}">${lost?"I found it":"This is mine"}</button>`:"";
+  return `<div class="card lfc${res?" res":""}" id="lf-${esc(p.id)}">
+${urls.length?`<button type="button" class="mk-img lf-img" data-lfcyc="${esc(p.id)}" aria-label="${urls.length>1?"Next photo":"Photo"} of ${esc(p.title)}"><img src="${esc(urls[i])}" alt="${esc(p.title)}" loading="lazy">${urls.length>1?`<span class="mk-n">${i+1}/${urls.length}</span>`:""}</button>`
+  :`<div class="lf-ph ${p.kind}">${lfIcon(p.kind)}<span>${esc(p.category)}</span></div>`}
+<div class="lf-b"><div class="lf-tags"><span class="lf-k ${p.kind}">${lost?"Lost":"Found"}</span>${urls.length?`<span class="tag">${esc(p.category)}</span>`:""}${res?`<span class="pill Active">${lost?"Found":"Returned"}</span>`:""}${hid?`<span class="pill Banned">Hidden by admin</span>`:""}</div>
+<h3>${esc(p.title)}</h3><div class="lf-meta">${lfPin} ${esc(p.place)} · ${lfDay(p.happened_on)}</div>
+${p.details?`<p class="lf-d">${esc(p.details)}</p>`:""}
+${!lost&&p.dropoff&&!res?`<div class="lf-drop"><b>Where it is now:</b> ${esc(p.dropoff)}</div>`:""}
+${res||hid?"":lfCallRow(p.phone,p.title)}
+<div class="lf-by">${own?"Posted by you":`By ${esc(p.poster.full_name||"a student")}${p.poster.branch?" · "+esc(p.poster.branch):""}`} · ${lfAgo(p.created_at)}</div>
+<div class="lf-acts">${acts}</div></div></div>`};
+const lfMineBox=(mine,myClaims)=>{const posts=mine.filter(p=>p.status=="open"||lf.claims.some(c=>c.item==p.id&&c.status=="pending"));if(!posts.length&&!myClaims.length)return "";
+  return `<div class="card lf-mine" id="lfMine"><div class="ctitle"><h3>Your posts &amp; replies</h3></div>
+${posts.map(p=>{const cs=lf.claims.filter(c=>c.item==p.id);return `<div class="lf-mp"><div class="lf-tags"><span class="lf-k ${p.kind}">${p.kind=="lost"?"Lost":"Found"}</span><b>${esc(p.title)}</b></div>
+${cs.length?cs.map(c=>`<div class="lf-cl"><div><b>${esc(c.who.full_name||"A student")}</b>${c.who.branch?` · ${esc(c.who.branch)}`:""} <span class="mute" style="font-size:13px">· ${lfAgo(c.created_at)}</span></div><div class="rep-q">${esc(c.message)}</div>${lfCallRow(c.phone,p.title)}
+${c.status=="pending"?`<textarea id="lfR-${esc(c.id)}" maxlength="300" placeholder="Reply (optional), e.g. Come to the ECE office at 2pm" aria-label="Reply to ${esc(c.who.full_name||"student")}"></textarea><div class="lf-acts"><button class="btn" data-lfresp="${esc(c.id)}:accepted">Accept</button><button class="btn ghost" data-lfresp="${esc(c.id)}:declined">Decline</button></div>`
+  :`<div class="lf-state ${c.status=="accepted"?"ok":"no"}"><b>${c.status=="accepted"?"You accepted.":"You declined."}</b> ${esc(c.reply||"")}</div>`}</div>`).join(""):`<p class="mute" style="font-size:14px;margin:8px 0 0">No replies yet.</p>`}</div>`}).join("")}
+${myClaims.length?`<div class="lf-mp"><b>Your replies to other posts</b>${myClaims.map(c=>{const p=lf.posts.find(x=>x.id==c.item)||{title:"A post"};return `<div class="lf-cl"><div><b>${esc(p.title)}</b> <span class="pill ${c.status=="accepted"?"Active":c.status=="declined"?"Banned":""}">${c.status=="pending"?"Waiting":c.status=="accepted"?"Accepted":"Declined"}</span></div><div class="rep-q">${esc(c.message)}</div>${c.reply?`<div><b>Their reply:</b> ${esc(c.reply)}</div>`:""}</div>`}).join("")}</div>`:""}
+</div>`};
+const lfList=()=>{const u=lfUid(),q=lf.q.trim().toLowerCase(),list=lf.posts.filter(p=>(p.status!="hidden"||p.owner==u)&&(lf.f=="all"||p.kind==lf.f)&&(lf.cat=="All"||p.category==lf.cat)&&(lf.showRes||p.status!="resolved")
+    &&(!q||[p.title,p.place,p.details,p.category,p.dropoff,(p.poster||{}).full_name].join(" ").toLowerCase().includes(q)));
+  if(!lf.loaded)return `<div class="lf-empty mute">Loading posts…</div>`;
+  if(lf.err&&!lf.posts.length)return `<div class="card lf-empty"><p style="margin:0 0 12px">${esc(lf.err)}</p><button class="btn" data-lfreload>Try again</button></div>`;
+  if(!list.length)return `<div class="card lf-empty"><h3 style="margin-bottom:8px">${lf.posts.length?"Nothing matches":"No posts yet"}</h3><p class="mute" style="margin:0">${lf.posts.length?"Try another filter or search word.":"Lost or found something? Be the first to post it."}</p></div>`;
+  return `<div class="lf-grid">${list.map(lfCard).join("")}</div>`};
+views.lost=()=>{lfSync();if(lf.uid&&!lf.loading&&(!lf.loaded||Date.now()-lf.at>60000))setTimeout(lfLoad,0);
+  const u=lfUid(),mine=lf.posts.filter(p=>p.owner==u),myClaims=lf.claims.filter(c=>c.claimer==u),n=k=>lf.posts.filter(p=>p.status!="hidden"&&(lf.showRes||p.status!="resolved")&&(k=="all"||p.kind==k)).length;
+  return head("Lost &amp; Found","Lost something on campus, or found something that isn't yours? Post it here so it gets back to its owner.",u?`<div class="acts"><button class="btn" data-lfnew="lost">+ I lost something</button><button class="btn ghost" data-lfnew="found">+ I found something</button></div>`:"")+`<div class="wrap" style="padding-top:28px">
+${LF.note?`<p class="mute" style="font-size:13px;margin:0 0 16px">${esc(LF.note)}</p>`:""}${lf.err&&lf.posts.length?`<p class="mute" style="font-size:13px;margin:0 0 16px">${esc(lf.err)}</p>`:""}
+${lf.form?lfForm():""}
+${lfMineBox(mine,myClaims)}
+<div class="lf-bar"><div class="chips">${[["all","All"],["lost","Lost"],["found","Found"]].map(([k,l])=>`<button class="btn ${lf.f==k?"":"ghost"}" data-lff="${k}" aria-pressed="${lf.f==k}">${l}${lf.loaded?` (${n(k)})`:""}</button>`).join("")}</div>
+<select id="lfCatF" aria-label="Category"><option value="All">All categories</option>${LFCATS.map(c=>`<option ${c==lf.cat?"selected":""}>${esc(c)}</option>`).join("")}</select>
+<input id="lfQ" type="search" placeholder="Search items or places" aria-label="Search lost and found" value="${esc(lf.q)}">
+<label class="lf-chk" style="font-size:14px"><input type="checkbox" id="lfShowRes" ${lf.showRes?"checked":""}> Show returned</label></div>
+<div id="lfList">${lfList()}</div></div>`};
+const lfAddPhotos=async files=>{const list=[...(files||[])];if(!list.length)return;const room=3-lf.photos.length;if(room<=0){toast("You can add up to 3 photos");return}
+  let bad=0;for(const f of list.slice(0,room)){try{lf.photos.push(await shrink(f))}catch(e){bad++}}
+  if(list.length>room)toast("Only 3 photos per post. Extra ones were skipped");else if(bad)toast("Couldn't read that photo. Try a JPG or PNG");
+  const pv=$("lfPrev");if(pv)pv.innerHTML=lfPrev();const inp=$("lfPh");if(inp)inp.value=""};
+const lfRun=async(b,fn,ok)=>{if(lf.busy)return;lf.busy=true;if(b){b.disabled=true;b.style.opacity=.6}
+  try{await fn();if(ok)toast(ok);lf.busy=false;await lfLoad()}catch(e){lf.busy=false;if(b&&b.isConnected){b.disabled=false;b.style.opacity=1}toast(lfErr(e))}};
+const lfPostSubmit=async()=>{const v=i=>($(i)?$(i).value:"").trim(),lost=lf.form=="lost",t=v("lfT"),cat=v("lfCat"),d=v("lfD"),pl=v("lfPl"),det=v("lfDet"),show=$("lfShowPh").checked,ph=v("lfPhone").replace(/\D/g,"");
+  const bad=(m,id)=>{toast(m);const el=$(id);if(el)el.focus();return true};
+  if(t.length<3&&bad("Say what the item is (at least 3 letters)","lfT"))return;
+  if(!cat&&bad("Choose a category","lfCat"))return;
+  if((!d||d>lfToday()||d<lfMinDay())&&bad("Pick a date in the last year","lfD"))return;
+  if(pl.length<2&&bad(lost?"Say where you lost it":"Say where you found it","lfPl"))return;
+  if(show&&!/^[6-9]\d{9}$/.test(ph)&&bad("Enter a 10-digit mobile number, or untick Show my phone number","lfPhone"))return;
+  let drop=null;if(!lost){const s=v("lfDrop");drop=s=="Other place"?v("lfDropO"):s=="It's with me"?"With the finder":s;if(s=="Other place"&&drop.length<2&&bad("Say where the item is now","lfDropO"))return}
+  const photos=cat=="ID card"?[]:lf.photos.slice(0,3),b=$("lfF").querySelector("button[type=submit]");
+  await lfRun(b,async()=>{await LF.create({kind:lf.form,title:t,category:cat,place:pl,happened_on:d,details:det,dropoff:drop,phone:show?ph:null},photos);lf.form="";lf.draft={};lf.photos=[]},
+    lost?"Posted. Students can see your lost item now":"Posted. Thanks for helping!")};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.closest("#app"))return;const d=b.dataset;
+  if(d.lfnew!==undefined){if(d.lfnew&&!lfUid()){toast("Sign in with your own account to post");return}lfKeep();lf.form=d.lfnew;if(!d.lfnew){lf.draft={};lf.photos=[]}render(1);
+    if(d.lfnew)setTimeout(()=>{const f=$("lfF");if(f){f.scrollIntoView({behavior:"smooth",block:"start"});$("lfT").focus({preventScroll:true})}},60);return}
+  if(d.lfkind){lfKeep();lf.form=d.lfkind;render(1);return}
+  if(d.lff){lf.f=d.lff;lfRe();return}
+  if(d.lfcyc!==undefined){const p=lf.posts.find(x=>x.id==d.lfcyc),u=(p&&p.urls)||[];if(u.length>1){const i=lfIdx[p.id]=((lfIdx[p.id]||0)+1)%u.length;b.querySelector("img").src=u[i];const n=b.querySelector(".mk-n");if(n)n.textContent=`${i+1}/${u.length}`}return}
+  if(d.lfrmph!==undefined){lf.photos.splice(+d.lfrmph,1);const pv=$("lfPrev");if(pv)pv.innerHTML=lfPrev();return}
+  if(d.lfclaim!==undefined){lf.claimFor=d.lfclaim;lfRe();if(d.lfclaim)setTimeout(()=>{const t=$("lfCm");if(t)t.focus()},40);return}
+  if(d.lfgo){const m=$("lfMine");if(m)m.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(d.lfwd){lfRun(b,()=>LF.withdraw(d.lfwd),"Reply withdrawn");return}
+  if(d.lfresp){const[id,st2]=d.lfresp.split(":"),r=($("lfR-"+id)||{}).value||"";lfRun(b,()=>LF.respond(id,st2,r.trim().slice(0,300)),st2=="accepted"?"Accepted. They can see your reply now":"Declined");return}
+  if(d.lfres){const[id,st2]=d.lfres.split(":");lfRun(b,()=>LF.setStatus(id,st2),st2=="resolved"?"Marked as done. Nice!":"Reopened");return}
+  if(d.lfdel){const p=lf.posts.find(x=>x.id==d.lfdel);if(!p)return;if(lf.del!=p.id){lf.del=p.id;b.textContent="Tap again to delete";clearTimeout(lf._dt);lf._dt=setTimeout(()=>{if(lf.del==p.id){lf.del="";if(b.isConnected)b.textContent="Delete"}},3500);return}
+    lf.del="";lfRun(b,()=>LF.remove(p),"Post deleted");return}
+  if(b.hasAttribute("data-lfreload")){lf.loaded=false;lfRe();lfLoad();return}});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.id=="lfPh")lfAddPhotos(t.files);
+  else if(t.id=="lfCat"){const idc=t.value=="ID card";$("lfPhBox").hidden=idc;$("lfIdNote").hidden=!idc}
+  else if(t.id=="lfDrop"){$("lfDropO").hidden=t.value!="Other place";if(t.value=="Other place")$("lfDropO").focus()}
+  else if(t.id=="lfShowPh"){$("lfPhW").hidden=!t.checked;if(t.checked)$("lfPhone").focus()}
+  else if(t.id=="lfCatF"){lf.cat=t.value;const L=$("lfList");if(L)L.innerHTML=lfList()}
+  else if(t.id=="lfShowRes"){lf.showRes=t.checked;lfRe()}});
+document.addEventListener("input",e=>{const t=e.target;if(t.id=="lfQ"){lf.q=t.value;const L=$("lfList");if(L)L.innerHTML=lfList()}
+  else if(t.id=="lfPhone"||t.id=="lfCp"){let v=t.value.replace(/\D/g,"");if(v.length>10&&/^(91|0)/.test(v))v=v.replace(/^(91|0)/,"");v=v.slice(0,10);if(v!==t.value)t.value=v}});
+document.addEventListener("submit",e=>{const id=e.target.id;if(id!="lfF"&&id!="lfC")return;e.preventDefault();
+  if(id=="lfF"){lfPostSubmit();return}
+  const m=$("lfCm").value.trim(),ph=$("lfCp").value.replace(/\D/g,""),item=e.target.dataset.item;
+  if(m.length<5){toast("Write a little more so they can check it's really you");$("lfCm").focus();return}
+  if(ph&&!/^[6-9]\d{9}$/.test(ph)){toast("Enter a 10-digit mobile number or leave it empty");$("lfCp").focus();return}
+  lfRun(e.target.querySelector("button[type=submit]"),async()=>{await LF.claim(item,m,ph);lf.claimFor=""},"Sent. You'll see their answer on this page")});
+
 const render=keep=>{if(holdUI)return;const y=scrollY;let r=(location.hash.slice(1))||"home";if(r=="admin"){location.replace("admin.html");return}let v=views[r]?r:"home";if(!ready)v="loading";else if(!user||!prof||recovery)v="signin";else if(v=="signin")v="home";
 if(v=="welcome"&&keep!==1)pick=[...(me().interests||[])];const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
-$("nav").innerHTML=out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}">${p[1]}</a>`).join("");
+$("nav").innerHTML=out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}">${p[1]}${p[0]=="lost"&&lfBadge()?`<span class="badge">${lfBadge()}</span>`:""}</a>`).join("");
 $("meBtn").textContent=out?"Sign in":(me().name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase());$("meBtn").href=out?"#signin":"#profile";$("meBtn").setAttribute("aria-label",out?"Sign in":"My profile");
-$("app").innerHTML=(isDemo()&&!out?`<div class="demo-bar"><span>✦ Demo account</span><span style="font-weight:400">Sample data only. Anything you do stays in this browser.</span><button type="button" data-exitdemo>Exit demo</button></div>`:"")+views[v]();window.scrollTo(0,keep===1?y:0);mountSignin()};
+$("app").innerHTML=(isDemo()&&!out?`<div class="demo-bar"><span>✦ Demo account</span><span style="font-weight:400">Sample data only. Anything you do stays in this browser.</span><button type="button" data-exitdemo>Exit demo</button></div>`:"")+views[v]();window.scrollTo(0,keep===1?y:0);mountSignin();lfAfter(out)};
 addEventListener("hashchange",render);addEventListener("hashchange",()=>{if(location.hash=="#demo"&&!(user&&prof))enterDemo()});
 
 document.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.dataset.tab2){e.preventDefault();tab=a.dataset.tab2;render();return}if(a&&a.hasAttribute("data-forgot")){e.preventDefault();forgot();return}

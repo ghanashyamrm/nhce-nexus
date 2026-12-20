@@ -132,6 +132,53 @@ textarea{min-height:96px;resize:vertical}
 
 .evc{display:flex;flex-direction:column}.evc .card-act{margin-top:auto;padding-top:16px}
 </style>
+<style>
+/* Lost & Found */
+.lf-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 18px}
+.lf-bar .chips{margin:0}
+.lf-bar select{width:auto;min-height:40px;padding:8px 12px}
+.lf-bar input[type=search]{flex:1 1 200px;min-height:40px;padding:8px 14px}
+.lf-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.lfc{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.lfc.res{opacity:.72}
+.lf-img{height:170px}
+.lf-ph{height:170px;display:grid;place-items:center;align-content:center;gap:8px;border-bottom:1px solid var(--line);font:700 12px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:#0b0920}
+.lf-ph.lost{background:linear-gradient(135deg,#ffd1f0,#c4a7ff)}.lf-ph.found{background:linear-gradient(135deg,#b5ffe1,#8fd8ff)}
+.lf-ph svg{width:46px;height:46px}
+.lf-b{padding:16px;display:flex;flex-direction:column;gap:9px;flex:1}
+.lf-b h3{font:700 18px/1.25 "Space Grotesk",sans-serif;text-transform:none;letter-spacing:0}
+.lf-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lf-k{display:inline-block;font:700 11px/1.4 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.04em;padding:3px 10px;border-radius:99px;color:#0b0920;white-space:nowrap}
+.lf-k.lost{background:#ffb8ec}.lf-k.found{background:#b5ffe1}
+.lf-meta,.lf-by{font-size:13px;color:var(--mute)}
+.lf-meta svg{vertical-align:-2px}
+.lf-d{margin:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.lf-drop{font-size:14px;padding:9px 12px;border-radius:12px;background:rgba(181,255,225,.08);border:1px solid rgba(181,255,225,.28)}
+.lf-ph-row{display:flex;gap:8px;flex-wrap:wrap}
+.lf-call{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:99px;font:700 12px "Space Mono",monospace;text-transform:uppercase;text-decoration:none;background:rgba(255,255,255,.06);color:var(--ink)}
+.lf-call:hover{background:rgba(255,255,255,.12)}
+.lf-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.lf-acts:empty{display:none}
+.lf-acts .btn{min-height:40px;font-size:12px}
+.lf-state{flex:1 1 100%;font-size:14px;line-height:1.45;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.lf-state.ok{border-color:rgba(181,255,225,.6)}.lf-state.no{border-color:rgba(255,143,181,.6)}
+.lf-claim{flex:1 1 100%;display:grid;gap:8px}
+.lf-claim .flab{margin:0}
+.lf-claim textarea,.lf-form textarea,.lf-cl textarea{min-height:84px;resize:vertical}
+.lf-form{margin-bottom:24px}
+.lf-kind{display:inline-flex;flex-wrap:wrap;padding:4px;border:1px solid var(--line);border-radius:24px;gap:4px;margin:8px 0 16px;background:rgba(10,8,35,.5)}
+.lf-kind button{min-height:38px;border:0;background:none;color:var(--mute);box-shadow:none}
+.lf-kind button.on{background:var(--holo);color:#0b0920}
+.lf-chk{display:flex;gap:10px;align-items:center;cursor:pointer}.lf-chk input{width:20px;height:20px;flex:none;accent-color:#b26bff}
+.lf-mine{margin-bottom:24px}
+.lf-mp{padding:14px 0;border-top:1px solid rgba(200,190,255,.12)}
+.lf-mp:first-of-type{border-top:0;padding-top:6px}
+.lf-cl{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);display:grid;gap:8px;font-size:14px}
+.lf-cl .rep-q{margin:0}
+.lf-empty{text-align:center;padding:40px 20px}
+nav a .badge{margin-left:6px}
+nav a.cur .badge{background:#0b0920;color:#ffb8ec}
+</style>
 </head>
 <body class="gated">
 <style>
@@ -351,7 +398,7 @@ const busy=(f,on,label)=>{const b=$(f)?.querySelector("button.btn:not([data-eye]
 const err=(id,m)=>{if($(id+"E"))$(id+"E").textContent=m;return m?1:0};
 const adminView=()=>{const full=myRole()=="admin",T=TT[admTab]||TT.overview;
 return head(T[0],T[1],full&&(admTab=="overview"||admTab=="content")?`<div class="acts"><button class="btn" data-admgo="Hackathon">+ Add hackathon</button><button class="btn ghost" data-admgo="Workshop">+ Add workshop</button></div>`:"")+`<div class="wrap" style="padding-top:28px">
-${admTab=="overview"?admOverview():admTab=="mod"?admMod():admTab=="users"?`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px"><input id="admQ" placeholder="Search by name, USN or branch" aria-label="Search students" value="${esc(admQ)}" style="flex:1;min-width:200px"><select id="admRoleF" aria-label="Filter by role" style="width:auto">${["All",...Object.keys(roleName)].map(r=>`<option value="${r}" ${r==admRole?"selected":""}>${r=="All"?"All roles":roleName[r]}</option>`).join("")}</select></div><div id="admUsers">${admUsersList()}</div></div>`:admContent()}
+${admTab=="overview"?admOverview():admTab=="mod"?lfAdmin()+admMod():admTab=="users"?`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px"><input id="admQ" placeholder="Search by name, USN or branch" aria-label="Search students" value="${esc(admQ)}" style="flex:1;min-width:200px"><select id="admRoleF" aria-label="Filter by role" style="width:auto">${["All",...Object.keys(roleName)].map(r=>`<option value="${r}" ${r==admRole?"selected":""}>${r=="All"?"All roles":roleName[r]}</option>`).join("")}</select></div><div id="admUsers">${admUsersList()}</div></div>`:admContent()}
 <p class="mute" style="font-size:13px;margin-top:22px">Design preview: numbers, reports and students here are sample data, and changes are saved only in this browser. Events, polls, communities and notes you publish also show on UNILOOP in this browser.</p></div>`};
 /* ---- Admin page: sign-in with email, password and an authenticator code ---- */
 const TT={overview:["Overview","Everything happening on UNILOOP at a glance."],mod:["Moderation","Reports from students and new uploads waiting for a decision."],users:["Users","Find students, change roles, and warn or ban accounts."],content:["Content","Publish hackathons, workshops, polls, communities and study materials."]};
@@ -467,6 +514,71 @@ if(id=="admPoF"){const q=clean($("apQ").value),o=[1,2,3,4].map(i=>clean($("apO"+
 if(id=="admCoF"){const n=clean($("acN").value),d2=clean($("acS").value);if(!n||!d2){toast("Add a name and a short description");return}st.admComms=[{id:"ac"+Date.now(),t:n,s:d2,m:0,tg:[...document.querySelectorAll('input[name=acTop]:checked')].map(x=>x.value)},...(st.admComms||[])];syncAdmin();save();render(1);toast("Community created");return}
 if(id=="admNoF"){const t=clean($("anT").value);if(!t){toast("Add a title");return}st.admNotes=[{id:"an"+Date.now(),t,s:$("anS").value,k:$("anK").value,sem:+$("anSem").value,pg:+$("anPg").value||1,sv:0,l:"0 saves",u:"Shared by "+(clean($("anBy").value)||"UNILOOP admins"),tg:[]},...(st.admNotes||[])];syncAdmin();save();render(1);toast("Added to the Study Hub");return}
 });
+/* Lost & Found data: Supabase (live site and live admin page) */
+const lfSB=(sb,uid)=>{
+  const chk=(r,msg)=>{if(r.error)throw r.error;if(msg&&Array.isArray(r.data)&&!r.data.length)throw new Error(msg);return r.data};
+  return {
+    note:"",
+    async list(staff){
+      const me=uid();if(!me&&!staff)return {posts:[],claims:[]};
+      let q=sb.from("lost_found").select("*,profiles(full_name,branch,semester)").order("created_at",{ascending:false}).limit(staff?300:150);
+      if(!staff)q=q.neq("status","hidden");
+      const posts=chk(await q)||[];
+      if(!staff){const own=posts.filter(p=>p.owner==me).map(p=>p.id);
+        const hid=chk(await sb.from("lost_found").select("*,profiles(full_name,branch,semester)").eq("owner",me).eq("status","hidden"))||[];
+        hid.forEach(p=>{if(!own.includes(p.id)){posts.push(p);own.push(p.id)}})}
+      let claims=[];
+      if(staff)claims=chk(await sb.from("lf_claims").select("id,item,claimer,status,created_at").order("created_at").limit(1000))||[];
+      else{const own=posts.filter(p=>p.owner==me).map(p=>p.id);
+        claims=chk(await sb.from("lf_claims").select("*,profiles(full_name,branch,semester)").or(own.length?`claimer.eq.${me},item.in.(${own.join(",")})`:`claimer.eq.${me}`).order("created_at"))||[]}
+      const paths=[...new Set(posts.flatMap(p=>p.photos||[]))],urls={};
+      for(let i=0;i<paths.length;i+=100){const r=await sb.storage.from("lost-found").createSignedUrls(paths.slice(i,i+100),3600);(r.data||[]).forEach(x=>{if(x&&x.signedUrl)urls[x.path]=x.signedUrl})}
+      posts.forEach(p=>{p.urls=(p.photos||[]).map(x=>urls[x]).filter(Boolean);p.poster=p.profiles||{}});
+      claims.forEach(c=>{c.who=c.profiles||{}});
+      return {posts,claims}},
+    async create(p,dataUrls){const me=uid();if(!me)throw new Error("Sign in with your own account to post");const paths=[];
+      try{for(const[i,d]of dataUrls.entries()){const blob=await (await fetch(d)).blob();const path=`${me}/${Date.now()}-${i}.jpg`;
+          const r=await sb.storage.from("lost-found").upload(path,blob,{contentType:blob.type||"image/jpeg",upsert:false});if(r.error)throw r.error;paths.push(path)}
+        chk(await sb.from("lost_found").insert({...p,photos:paths}).select("id"),"Couldn't save the post")}
+      catch(e){if(paths.length)await sb.storage.from("lost-found").remove(paths);throw e}},
+    async claim(item,message,phone){chk(await sb.from("lf_claims").insert({item,message,phone:phone||null}).select("id"),"Couldn't send your reply")},
+    async respond(id,status,reply){chk(await sb.from("lf_claims").update({status,reply:reply||null}).eq("id",id).select("id"),"Only the person who posted can answer this")},
+    async withdraw(id){chk(await sb.from("lf_claims").delete().eq("id",id).select("id"),"Couldn't withdraw it")},
+    async setStatus(id,status){chk(await sb.from("lost_found").update({status}).eq("id",id).select("id"),"You can't change this post")},
+    async remove(p){chk(await sb.from("lost_found").delete().eq("id",p.id).select("id"),"You can't delete this post");
+      if((p.photos||[]).length)await sb.storage.from("lost-found").remove(p.photos)}
+  }};
+
+const LF=lfSB(sb,()=>user&&user.id);
+/* ---- Admin page: Lost & Found moderation (real posts) ---- */
+const lfa={posts:[],claims:[],loaded:false,loading:false,again:false,err:"",f:"open",del:"",uid:undefined,busy:false};
+const lfaAgo=ts=>{const m=Math.max(0,Math.round((Date.now()-new Date(ts))/6e4));return m<1?"just now":m<60?m+"m ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"};
+const lfaLoad=async()=>{if(lfa.loading){lfa.again=true;return}lfa.loading=true;lfa.again=false;
+  try{const d=await LF.list(true);lfa.posts=d.posts;lfa.claims=d.claims;lfa.err=""}catch(e){lfa.err=String((e&&e.message)||e)}
+  lfa.loading=false;if(lfa.again){lfa.again=false;return lfaLoad()}lfa.loaded=true;
+  if(step=="ok"&&admTab=="mod"&&!typing())render(1)};
+const lfAdmin=()=>{const u=user&&user.id;if(lfa.uid!==u){Object.assign(lfa,{posts:[],claims:[],loaded:false,err:"",uid:u})}
+  if(!lfa.loaded&&!lfa.loading)setTimeout(lfaLoad,0);
+  const F=[["open","Open"],["hidden","Hidden"],["resolved","Returned"],["all","All"]],cnt=k=>lfa.posts.filter(p=>k=="all"||p.status==k).length,list=lfa.posts.filter(p=>lfa.f=="all"||p.status==lfa.f);
+  return `<div class="card" style="margin-bottom:24px"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:16px">Lost &amp; found posts <span class="tag" style="margin-left:6px;vertical-align:2px">Live</span></h3>
+<div class="chips" style="margin:0">${F.map(([k,l])=>`<button class="btn ${lfa.f==k?"":"ghost"}" data-lfaf="${k}">${l}${lfa.loaded?` (${cnt(k)})`:""}</button>`).join("")}<button class="btn ghost" data-lfareload aria-label="Refresh lost and found posts">↻</button></div></div>
+<p class="mute" style="font-size:13px;margin:0 0 4px">Real posts from students. Hiding takes a post off the site; the student who posted it still sees it, marked hidden.</p>
+${!lfa.loaded?`<p class="mute">Loading…</p>`:lfa.err?`<p style="color:#ff8fb5">${esc(lfa.err)}</p>`:list.length?list.map(p=>{const n=lfa.claims.filter(c=>c.item==p.id).length,img=(p.urls||[])[0];
+  return `<div class="urow">${img?`<img src="${esc(img)}" alt="" style="width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none">`:`<span class="lf-k ${p.kind}" style="flex:none;min-width:66px;text-align:center">${p.kind=="lost"?"Lost":"Found"}</span>`}
+<div class="grow" style="flex:1;min-width:200px"><b>${esc(p.title)}</b>${img?` <span class="lf-k ${p.kind}">${p.kind=="lost"?"Lost":"Found"}</span>`:""}<div class="mute" style="font-size:13px">${esc(p.category)} · ${esc(p.place)} · by ${esc((p.poster||{}).full_name||"a student")}${(p.poster||{}).branch?" ("+esc(p.poster.branch)+")":""} · ${lfaAgo(p.created_at)}${n?` · ${n} repl${n==1?"y":"ies"}`:""}</div>${p.details?`<div class="rep-q" style="margin-top:8px">${esc(p.details)}</div>`:""}</div>
+<span class="pill ${p.status=="hidden"?"Banned":p.status=="resolved"?"Active":""}">${p.status=="hidden"?"Hidden":p.status=="resolved"?"Returned":"Open"}</span>
+<div class="acts">${p.status=="hidden"?`<button class="btn ghost" data-lfahide="${esc(p.id)}:open">Unhide</button>`:`<button class="btn ghost" data-lfahide="${esc(p.id)}:hidden">Hide</button>`}<button class="btn ghost" data-lfadel="${esc(p.id)}">${lfa.del==p.id?"Tap again to delete":"Delete"}</button></div></div>`}).join("")
+  :`<p class="mute" style="margin:10px 0 0">${lfa.posts.length?"Nothing in this list.":"No lost &amp; found posts yet."}</p>`}</div>`};
+const lfaRun=async(b,fn,ok)=>{if(lfa.busy)return;lfa.busy=true;if(b){b.disabled=true;b.style.opacity=.6}
+  try{await fn();toast(ok)}catch(e){toast(String((e&&e.message)||e))}lfa.busy=false;await lfaLoad()};
+document.addEventListener("click",e=>{if(step!="ok")return;const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.lfaf){lfa.f=d.lfaf;render(1);return}
+  if(b.hasAttribute("data-lfareload")){lfa.loaded=false;render(1);lfaLoad();return}
+  if(d.lfahide){const[id,s]=d.lfahide.split(":");lfaRun(b,()=>LF.setStatus(id,s),s=="hidden"?"Hidden from students":"Visible again");return}
+  if(d.lfadel){const p=lfa.posts.find(x=>x.id==d.lfadel);if(!p)return;
+    if(lfa.del!=p.id){lfa.del=p.id;b.textContent="Tap again to delete";clearTimeout(lfa._t);lfa._t=setTimeout(()=>{if(lfa.del==p.id){lfa.del="";if(b.isConnected)b.textContent="Delete"}},3500);return}
+    lfa.del="";lfaRun(b,()=>LF.remove(p),"Post deleted");return}});
+
 render();
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{if(ev=="TOKEN_REFRESHED"||ev=="USER_UPDATED")return;const nu=(s&&s.user)||null;
   setTimeout(()=>{if(!nu){if(step!="signin"||user){user=null;prof=null;enr=null;fid="";step="signin";render()}return}
