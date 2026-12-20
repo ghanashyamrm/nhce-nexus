@@ -329,7 +329,8 @@ users:[
 {id:"u8",name:"Priya N",usn:"1NH23ME012",br:"ME",sem:7,role:"club_admin",st:"Active"},
 {id:"u9",name:"Virat K",usn:"1NH26CS999",br:"CSE",sem:1,role:"student",st:"Banned"}]};
 const BASE={events:[...events],comms:[...comms],notes:[...notes],polls:[...polls]};
-const syncAdmin=()=>{const A=k=>st[k]||[];events.splice(0,events.length,...A("admEvents"),...BASE.events);comms.splice(0,comms.length,...A("admComms"),...BASE.comms);notes.splice(0,notes.length,...A("admNotes"),...BASE.notes);polls.splice(0,polls.length,...A("admPolls"),...BASE.polls)};
+let DBEV=[];const evToday=()=>{const x=new Date();return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
+const syncAdmin=()=>{const A=k=>st[k]||[];events.splice(0,events.length,...DBEV,...A("admEvents"),...BASE.events);comms.splice(0,comms.length,...A("admComms"),...BASE.comms);notes.splice(0,notes.length,...A("admNotes"),...BASE.notes);polls.splice(0,polls.length,...A("admPolls"),...BASE.polls)};
 syncAdmin();
 let admTab="overview",cmTab="events",modF="All",modOpen=true,admQ="",admRole="All",aePoster="",aePreset="";
 const clean=v=>String(v??"").replace(/[<>"]/g,"").trim().slice(0,300);
@@ -348,7 +349,7 @@ const admUsersList=()=>{const full=myRole()=="admin",q=admQ.toLowerCase(),list=a
 return list.length?list.map(x=>`<div class="urow"><span class="av">${esc(x.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span><div class="grow" style="min-width:160px"><b>${esc(x.name)}</b>${x.me?` <span class="tag">You</span>`:""}<div class="mute" style="font-size:13px">${esc(x.usn)} · ${esc(x.br)}${x.sem?` · Sem ${esc(x.sem)}`:""}</div></div>
 <select data-urole="${x.id}" aria-label="Role for ${esc(x.name)}" ${x.me||!full?"disabled":""}>${Object.keys(roleName).map(r=>`<option value="${r}" ${r==x.role?"selected":""}>${roleName[r]}</option>`).join("")}</select>
 <span class="pill ${x.st}">${x.st}</span>${x.me?"":`<div class="acts">${x.st=="Banned"?`<button class="btn ghost" data-ust="${x.id}:Active">Unban</button>`:`<button class="btn ghost" data-ust="${x.id}:Warned">Warn</button><button class="btn danger" data-ust="${x.id}:Banned">Ban</button>`}</div>`}</div>`).join(""):`<div class="empty">No students match.</div>`};
-const admOverview=()=>{const open=admReports().filter(r=>!r.res),up=events.length,mx=Math.max(...ADM.signups),k=[["1,284","Students","+38 this week"],["612","Active this week","48% of students"],["247","Posts this week","+12% vs last week"],[String(market.length+st.items.length),"Listings","6 new today"],[String(open.length),"Open reports",open.filter(r=>r.type=="Approval").length+" waiting approval"],[String(up),"Upcoming events",(st.admEvents||[]).length+" added by admins"]];
+const admOverview=()=>{const open=admReports().filter(r=>!r.res),up=events.length,mx=Math.max(...ADM.signups),k=[["1,284","Students","+38 this week"],["612","Active this week","48% of students"],["247","Posts this week","+12% vs last week"],[String(market.length+st.items.length),"Listings","6 new today"],[String(open.length),"Open reports",open.filter(r=>r.type=="Approval").length+" waiting approval"],[String(up),"Upcoming events",DBEV.length+" published by admins"]];
 const days=ADM.signups.map((v,i)=>{const d=new Date();d.setDate(d.getDate()-(13-i));return [v,d.getDate()]});
 return `<div class="kpis">${k.map(x=>`<div class="card kpi"><b>${x[0]}</b><div style="font-weight:700;margin-top:4px">${x[1]}</div><div class="delta">${x[2]}</div></div>`).join("")}</div>
 <div class="hm-two" style="margin-top:20px"><div class="card"><div class="ctitle"><h3>New sign-ups, last 14 days</h3><span class="pmeta">${ADM.signups.reduce((a,b)=>a+b,0)} total</span></div><div class="vbars">${days.map(([v,d])=>`<div title="${v} sign-ups"><em>${v}</em><i style="height:${Math.round(v/mx*100)}%"></i><span>${d}</span></div>`).join("")}</div></div>
@@ -374,7 +375,7 @@ ${fl("Topics (for “For you” picks)",topicChips("aeTop"),"full")}
 <div class="full"><span class="flab">Poster</span><label class="ph-drop"><input id="aePh" class="vh" type="file" accept="image/jpeg,image/png,image/webp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Add a poster<small>Optional · JPG or PNG</small></span></label><div id="aePrev" class="ph-prev">${aePoster?`<div><img src="${aePoster}" alt="Poster preview"><button type="button" data-rmposter aria-label="Remove poster">×</button></div>`:""}</div></div>
 <label class="full" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="aeFeat" checked style="width:20px;height:20px;accent-color:#b26bff"> Feature it on the home page</label>
 <div class="full"><button class="btn" type="submit">Publish event</button></div></div></form>
-<div class="card" style="margin-top:20px"><div class="ctitle"><h3>Added by admins</h3><span class="pmeta">${mine("admEvents").length} event${mine("admEvents").length==1?"":"s"}</span></div>${mine("admEvents").map(e=>`<div class="row">${dchipOf(e)}<div class="grow"><h3>${esc(e.t)}</h3><div class="mute">${esc(e.c)} · ${esc(e.d)} · ${esc(e.w)}${e.feat?" · Featured":""}</div></div><div class="acts"><button class="btn ghost" data-admfeat="${e.id}">${e.feat?"Unfeature":"Feature"}</button>${del("admEvents",e.id,e.t)}</div></div>`).join("")||`<div class="empty">No events added yet. Your first hackathon goes here.</div>`}</div>`}
+${evAdminList()}`}
 else if(cmTab=="polls"){body=`<form id="admPoF" class="card" novalidate><div class="ctitle"><h3>New poll</h3><span class="pmeta">The newest poll shows on the home page</span></div><div class="fgrid" style="margin-top:12px">${fl("Question *",`<input id="apQ" placeholder="e.g. Which fest event should come back?" required maxlength="120">`,"full")}${[1,2,3,4].map(i=>fl(`Option ${i}${i<3?" *":""}`,`<input id="apO${i}" maxlength="50" placeholder="${i<3?"Required":"Optional"}">`)).join("")}<div class="full"><button class="btn" type="submit">Publish poll</button></div></div></form>
 <div class="card" style="margin-top:20px"><div class="ctitle"><h3>Added by admins</h3></div>${mine("admPolls").map(p=>`<div class="row"><div class="grow"><h3>${esc(p.q)}</h3><div class="mute">${p.o.map(o=>esc(o[0])).join(" · ")}</div></div>${del("admPolls",p.id,p.q)}</div>`).join("")||`<div class="empty">No polls added yet.</div>`}</div>`}
 else if(cmTab=="comms"){body=`<form id="admCoF" class="card" novalidate><div class="ctitle"><h3>New community</h3></div><div class="fgrid" style="margin-top:12px">${fl("Name *",`<input id="acN" placeholder="e.g. Robotics Club" required maxlength="40">`)}${fl("Short description *",`<input id="acS" placeholder="e.g. Bots, drones and Robowars" required maxlength="60">`)}${fl("Topics",topicChips("acTop"),"full")}<div class="full"><button class="btn" type="submit">Create community</button></div></div></form>
@@ -396,10 +397,10 @@ const fld=(id,label,inp,hint="")=>`<div><label for="${id}" style="display:block;
 const pw=(id,ph,ac)=>`<div style="position:relative"><input id="${id}" type="password" placeholder="${ph}" autocomplete="${ac}" required minlength="8" style="padding-right:76px"><button type="button" data-eye="${id}" class="btn ghost" style="position:absolute;right:4px;top:3px;min-height:36px;padding:0 10px;box-shadow:none;font-size:12px">Show</button></div>`;
 const busy=(f,on,label)=>{const b=$(f)?.querySelector("button.btn:not([data-eye])");if(b){b.disabled=on;b.style.opacity=on?.6:1;if(label)b.textContent=label}};
 const err=(id,m)=>{if($(id+"E"))$(id+"E").textContent=m;return m?1:0};
-const adminView=()=>{const full=myRole()=="admin",T=TT[admTab]||TT.overview;
+const adminView=()=>{evEnsure();const full=myRole()=="admin",T=TT[admTab]||TT.overview;
 return head(T[0],T[1],full&&(admTab=="overview"||admTab=="content")?`<div class="acts"><button class="btn" data-admgo="Hackathon">+ Add hackathon</button><button class="btn ghost" data-admgo="Workshop">+ Add workshop</button></div>`:"")+`<div class="wrap" style="padding-top:28px">
 ${admTab=="overview"?admOverview():admTab=="mod"?lfAdmin()+admMod():admTab=="users"?`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px"><input id="admQ" placeholder="Search by name, USN or branch" aria-label="Search students" value="${esc(admQ)}" style="flex:1;min-width:200px"><select id="admRoleF" aria-label="Filter by role" style="width:auto">${["All",...Object.keys(roleName)].map(r=>`<option value="${r}" ${r==admRole?"selected":""}>${r=="All"?"All roles":roleName[r]}</option>`).join("")}</select></div><div id="admUsers">${admUsersList()}</div></div>`:admContent()}
-<p class="mute" style="font-size:13px;margin-top:22px">Design preview: numbers, reports and students here are sample data, and changes are saved only in this browser. Events, polls, communities and notes you publish also show on UNILOOP in this browser.</p></div>`};
+<p class="mute" style="font-size:13px;margin-top:22px">Design preview: numbers, reports and students here are sample data. Hackathons and events you publish go to every student. Polls, communities and study materials are still saved only in this browser.</p></div>`};
 /* ---- Admin page: sign-in with email, password and an authenticator code ---- */
 const TT={overview:["Overview","Everything happening on UNILOOP at a glance."],mod:["Moderation","Reports from students and new uploads waiting for a decision."],users:["Users","Find students, change roles, and warn or ban accounts."],content:["Content","Publish hackathons, workshops, polls, communities and study materials."]};
 const tabsFor=()=>[["overview","Overview"],["mod","Moderation"],...(myRole()=="admin"?[["users","Users"],["content","Content"]]:[])];
@@ -506,10 +507,15 @@ document.addEventListener("submit",e=>{e.preventDefault();const id=e.target.id;
 if(id=="admEvF"){const v=i=>clean($(i).value),ty=$("aeType").value,date=$("aeDate").value,end=$("aeEnd").value;
 if(!v("aeTitle")||!date||!v("aeVenue")){toast("Add a title, start date and venue");(!v("aeTitle")?$("aeTitle"):!date?$("aeDate"):$("aeVenue")).focus();return}
 if(end&&end<date){toast("The end date is before the start date");$("aeEnd").focus();return}
-const D=pd(date),tops=[...document.querySelectorAll('input[name=aeTop]:checked')].map(x=>x.value),lk=v("aeLink");
-const ev={id:"a"+Date.now(),t:v("aeTitle"),c:ty,d:fmtDate(date,end),dd:String(D.getDate()),mm:MON[D.getMonth()],w:v("aeVenue"),n:0,org:v("aeOrg"),time:$("aeTime").value,seats:v("aeSeats"),close:$("aeClose").value,link:/^https:\/\//.test(lk)?lk:"",desc:v("aeDesc"),feat:$("aeFeat").checked,ph:aePoster,tg:tops.length?tops:ty=="Hackathon"?["Web dev","App dev","AI / ML","Competitive coding","Startups"]:[]};
-if(ty=="Hackathon"){ev.team=v("aeTeam");ev.prize=v("aePrize");if(v("aeTrack"))ev.desc=(ev.desc?ev.desc+" ":"")+"Tracks: "+v("aeTrack")+"."}
-st.admEvents=[ev,...(st.admEvents||[])];aePoster="";aePreset="";syncAdmin();const kept=save();render(1);toast(kept?`${ty} published. It's on Discover${ev.feat?" and the home page":""}`:"Published for this visit. The poster was too big to keep");return}
+if(v("aeTitle").length<2||v("aeVenue").length<2){toast("The title and venue need at least 2 letters");return}
+const tops=[...document.querySelectorAll('input[name=aeTop]:checked')].map(x=>x.value),lk=v("aeLink");
+const row={kind:ty,title:v("aeTitle").slice(0,90),organiser:v("aeOrg").slice(0,60),starts_on:date,ends_on:end&&end>date?end:null,start_time:$("aeTime").value||null,venue:v("aeVenue").slice(0,60),
+  seats:Math.min(100000,parseInt($("aeSeats").value)||0)||null,closes_on:$("aeClose").value||null,link:/^https:\/\//.test(lk)?lk.slice(0,200):"",description:v("aeDesc").slice(0,400),
+  topics:tops.length?tops:ty=="Hackathon"?["Web dev","App dev","AI / ML","Competitive coding","Startups"]:[],featured:$("aeFeat").checked,team:"",prize:""};
+if(ty=="Hackathon"){row.team=v("aeTeam").slice(0,12);row.prize=v("aePrize").slice(0,30);if(v("aeTrack"))row.description=((row.description?row.description+" ":"")+"Tracks: "+v("aeTrack")+".").slice(0,400)}
+const btn=e.target.querySelector("button[type=submit]");if(evWorking)return;evWorking=true;if(btn){btn.disabled=true;btn.textContent="Publishing…"}
+(async()=>{try{await EV.create(row,aePoster||null);evWorking=false;aePoster="";aePreset="";await evLoad();render(1);toast(`${ty} published. Every student can see it on Discover${row.featured?" and the home page":""}`)}
+  catch(err){evWorking=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent="Publish event"}toast(evErrMsg(err))}})();return}
 if(id=="admPoF"){const q=clean($("apQ").value),o=[1,2,3,4].map(i=>clean($("apO"+i).value)).filter(Boolean);if(!q||o.length<2){toast("Add a question and at least two options");return}st.admPolls=[{id:"ap"+Date.now(),q,o:o.map(x=>[x,0])},...(st.admPolls||[])];syncAdmin();save();render(1);toast("Poll published. It's on the home page");return}
 if(id=="admCoF"){const n=clean($("acN").value),d2=clean($("acS").value);if(!n||!d2){toast("Add a name and a short description");return}st.admComms=[{id:"ac"+Date.now(),t:n,s:d2,m:0,tg:[...document.querySelectorAll('input[name=acTop]:checked')].map(x=>x.value)},...(st.admComms||[])];syncAdmin();save();render(1);toast("Community created");return}
 if(id=="admNoF"){const t=clean($("anT").value);if(!t){toast("Add a title");return}st.admNotes=[{id:"an"+Date.now(),t,s:$("anS").value,k:$("anK").value,sem:+$("anSem").value,pg:+$("anPg").value||1,sv:0,l:"0 saves",u:"Shared by "+(clean($("anBy").value)||"UNILOOP admins"),tg:[]},...(st.admNotes||[])];syncAdmin();save();render(1);toast("Added to the Study Hub");return}
@@ -578,6 +584,68 @@ document.addEventListener("click",e=>{if(step!="ok")return;const b=e.target.clos
   if(d.lfadel){const p=lfa.posts.find(x=>x.id==d.lfadel);if(!p)return;
     if(lfa.del!=p.id){lfa.del=p.id;b.textContent="Tap again to delete";clearTimeout(lfa._t);lfa._t=setTimeout(()=>{if(lfa.del==p.id){lfa.del="";if(b.isConnected)b.textContent="Delete"}},3500);return}
     lfa.del="";lfaRun(b,()=>LF.remove(p),"Post deleted");return}});
+
+/* ---- Events published by admins: shared with every student ---- */
+const evSB=sb=>({
+  url:p=>p?sb.storage.from("event-posters").getPublicUrl(p).data.publicUrl:"",
+  async list(){const{data,error}=await sb.from("events").select("*").order("starts_on").limit(300);if(error)throw error;return data||[]},
+  async create(row,poster){let path=null;
+    try{if(poster){const blob=await (await fetch(poster)).blob();path=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2,10))+".jpg";
+        const up=await sb.storage.from("event-posters").upload(path,blob,{contentType:blob.type||"image/jpeg",upsert:false});if(up.error)throw up.error}
+      const{data,error}=await sb.from("events").insert({...row,poster:path}).select("id");if(error)throw error;if(!data||!data.length)throw new Error("Couldn't save the event")}
+    catch(e){if(path)await sb.storage.from("event-posters").remove([path]);throw e}},
+  async update(id,patch){const{data,error}=await sb.from("events").update(patch).eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw new Error("You can't change this event")},
+  async remove(e){const{data,error}=await sb.from("events").delete().eq("id",e.dbid).select("id");if(error)throw error;if(!data||!data.length)throw new Error("You can't delete this event");
+    if(e.poster)await sb.storage.from("event-posters").remove([e.poster])}
+});
+const evLocal=()=>{const K="uniloop_events",load=()=>{try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return []}},put=d=>{try{localStorage.setItem(K,JSON.stringify(d));return true}catch(e){return false}},wait=()=>new Promise(r=>setTimeout(r,150));
+  return {url:p=>p||"",
+    async list(){await wait();return load().sort((a,b)=>a.starts_on.localeCompare(b.starts_on))},
+    async create(row,poster){await wait();const d=load();d.push({...row,id:"e"+Date.now()+Math.floor(Math.random()*1e3),poster:poster||null,created_at:new Date().toISOString()});if(!put(d))throw new Error("The poster is too big to keep in the preview. Try a smaller image.")},
+    async update(id,patch){await wait();const d=load(),r=d.find(x=>x.id==id);if(r)Object.assign(r,patch);put(d)},
+    async remove(e){await wait();put(load().filter(x=>x.id!=e.dbid))}}};
+let evAt=0,evBusy=null,evErr="";
+const evFromRow=r=>{const D=pd(r.starts_on);return {id:"ev-"+r.id,dbid:r.id,t:r.title,c:r.kind,d:fmtDate(r.starts_on,r.ends_on||""),dd:String(D.getDate()),mm:MON[D.getMonth()],w:r.venue,n:0,
+  org:r.organiser||"",time:r.start_time?String(r.start_time).slice(0,5):"",seats:r.seats?String(r.seats):"",close:r.closes_on||"",link:r.link||"",desc:r.description||"",feat:!!r.featured,
+  ph:EV.url(r.poster),poster:r.poster||null,tg:r.topics||[],team:r.team||"",prize:r.prize||"",start:r.starts_on,end:r.ends_on||r.starts_on,db:true}};
+const evLoad=()=>evBusy||(evBusy=(async()=>{try{DBEV=(await EV.list()).map(evFromRow);evErr=""}catch(e){evErr=String((e&&e.message)||e)}evAt=Date.now();evBusy=null;syncAdmin()})());
+const EV=evSB(sb);
+/* ---- Admin page: publish, feature and delete shared events ---- */
+let evDel="",evWorking=false;
+const evKinds=["Hackathon","Workshop","Club","Career","Sports","Gaming","Startup"];
+const evEnsure=()=>{if(!evBusy&&(!evAt||Date.now()-evAt>60000))evLoad().then(()=>{if(step=="ok"&&!typing())render(1)})};
+const evErrMsg=e=>{const m=String((e&&e.message)||e||"");return /row-level security|permission denied/i.test(m)?"Only admins who've typed their 6-digit code can do this. Sign out of the admin page and sign in again.":/fetch|network/i.test(m)?"Couldn't reach the server. Check your connection and try again.":m||"Something went wrong. Try again."};
+const evRun=async(b,fn,ok)=>{if(evWorking)return;evWorking=true;if(b){b.disabled=true;b.style.opacity=.6}
+  try{await fn();toast(ok)}catch(e){toast(evErrMsg(e))}evWorking=false;await evLoad();if(step=="ok")render(1)};
+/* an event saved in this browser before events were shared → a table row (it only stored the day and month, so the year comes from when it was added) */
+const evLegacyRow=e=>{const made=new Date(+String(e.id||"").replace(/\D/g,"")||Date.now()),mi=MON.indexOf(e.mm),day=+e.dd;if(mi<0||!day)return null;
+  let y=made.getFullYear();if(new Date(y,mi,day)<new Date(made.getFullYear(),made.getMonth(),made.getDate()-60))y++;
+  const iso=(Y,M,D)=>`${Y}-${String(M+1).padStart(2,"0")}-${String(D).padStart(2,"0")}`,start=iso(y,mi,day);let end=null;
+  const r1=String(e.d||"").match(/^(\d+)–(\d+) ([A-Z][a-z]{2})$/),r2=String(e.d||"").match(/^(\d+) ([A-Z][a-z]{2})–(\d+) ([A-Z][a-z]{2})$/);
+  if(r1)end=iso(y,mi,+r1[2]);else if(r2){const m2=MON.indexOf(r2[4]);if(m2>=0)end=iso(m2<mi?y+1:y,m2,+r2[3])}
+  const s=(v,n)=>String(v||"").slice(0,n);
+  return {kind:evKinds.includes(e.c)?e.c:"Workshop",title:s(e.t,90)||"Event",organiser:s(e.org,60),starts_on:start,ends_on:end&&end>start?end:null,start_time:/^\d\d:\d\d$/.test(e.time||"")?e.time:null,
+    venue:s(e.w,60).length>=2?s(e.w,60):"Campus",seats:Math.min(100000,parseInt(e.seats)||0)||null,closes_on:/^\d{4}-\d\d-\d\d$/.test(e.close||"")?e.close:null,team:s(e.team,12),prize:s(e.prize,30),
+    link:/^https:\/\//.test(e.link||"")?s(e.link,200):"",description:s(e.desc,400),topics:(e.tg||[]).slice(0,12),featured:!!e.feat}};
+const evAdminList=()=>{const L=st.admEvents||[],T=evToday(),list=DBEV.slice().sort((a,b)=>b.start.localeCompare(a.start));
+  return `<div class="card" style="margin-top:20px"><div class="ctitle"><h3>Published events</h3><span class="pmeta">${evAt?`${DBEV.length} event${DBEV.length==1?"":"s"} · every student sees these`:"Loading…"}</span></div>
+${evErr?`<p style="color:#ff8fb5;margin:8px 0">${esc(evErr)}</p>`:""}
+${list.map(e=>`<div class="row">${dchipOf(e)}<div class="grow"><h3>${esc(e.t)}</h3><div class="mute">${esc(e.c)} · ${esc(e.d)} · ${esc(e.w)}${e.feat?" · Featured":""}${e.end<T?" · Finished, no longer on Discover":""}</div></div><div class="acts"><button class="btn ghost" data-evfeat="${esc(e.dbid)}">${e.feat?"Unfeature":"Feature"}</button><button class="btn ghost" data-evdel="${esc(e.dbid)}" aria-label="Delete ${esc(e.t)}">${evDel==e.dbid?"Tap again to delete":"Delete"}</button></div></div>`).join("")||(evAt?`<div class="empty">No events published yet. Your first hackathon goes here.</div>`:"")}</div>
+${L.length?`<div class="card" style="margin-top:20px;border-color:rgba(255,184,236,.55)"><div class="ctitle"><h3>Only in this browser</h3><span class="pmeta">${L.length} older event${L.length==1?"":"s"}</span></div>
+<p class="mute" style="font-size:14px;margin:6px 0 10px">You added ${L.length==1?"this":"these"} before events were shared, so no one else can see ${L.length==1?"it":"them"}. Publish to share with every student, then check the date${L.length==1?"":"s"} in the list above.</p>
+${L.map(e=>`<div class="row">${dchipOf(e)}<div class="grow"><h3>${esc(e.t)}</h3><div class="mute">${esc(e.c)} · ${esc(e.d)} · ${esc(e.w)}</div></div><div class="acts"><button class="btn ghost" data-admdel="admEvents:${esc(e.id)}" aria-label="Delete ${esc(e.t)}">Delete</button></div></div>`).join("")}
+<div style="margin-top:12px"><button class="btn" data-evmove>Publish ${L.length==1?"it":"all "+L.length} to everyone</button></div></div>`:""}`};
+const evMove=async b=>{if(evWorking)return;evWorking=true;const L=(st.admEvents||[]).slice();let done=0,fail=0,why="";b.disabled=true;b.textContent="Publishing…";
+  for(const e of L){const row=evLegacyRow(e);if(!row){fail++;continue}
+    try{await EV.create(row,/^data:image\/(jpeg|png|webp);base64,/.test(e.ph||"")?e.ph:null);done++;st.admEvents=(st.admEvents||[]).filter(x=>x.id!=e.id);save()}catch(err){fail++;why=evErrMsg(err)}}
+  evWorking=false;syncAdmin();await evLoad();if(step=="ok")render(1);
+  toast(done?`${done} event${done==1?" is":"s are"} now visible to every student${fail?`. ${fail} couldn't be moved`:""}`:`Couldn't publish ${L.length==1?"it":"them"}. ${why}`)};
+document.addEventListener("click",e=>{if(step!="ok")return;const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.evfeat){const x=DBEV.find(v=>v.dbid==d.evfeat);if(x)evRun(b,()=>EV.update(x.dbid,{featured:!x.feat}),x.feat?"No longer featured":"Featured on the home page");return}
+  if(d.evdel){const x=DBEV.find(v=>v.dbid==d.evdel);if(!x)return;
+    if(evDel!=x.dbid){evDel=x.dbid;b.textContent="Tap again to delete";clearTimeout(window.__evdt);window.__evdt=setTimeout(()=>{if(evDel==x.dbid){evDel="";if(b.isConnected)b.textContent="Delete"}},3500);return}
+    evDel="";evRun(b,()=>EV.remove(x),"Event deleted");return}
+  if(b.hasAttribute("data-evmove")){evMove(b);return}});
 
 render();
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{if(ev=="TOKEN_REFRESHED"||ev=="USER_UPDATED")return;const nu=(s&&s.user)||null;

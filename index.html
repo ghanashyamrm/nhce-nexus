@@ -277,7 +277,8 @@ const star=(x,y,sz,c,d=0)=>`<svg class="spark" style="left:${x};top:${y};width:$
 const head=(h,p,act="")=>{const c=heads[location.hash.slice(1)]||"#c4a7ff";return `<section style="position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:48px 0 40px;background:radial-gradient(ellipse 50% 90% at 90% 10%,${c}33,transparent 65%)">${star("88%","22%",34,c)}${star("78%","62%",16,"#fff",1.2)}<div class="wrap" style="position:relative;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between"><div><span class="tag" style="margin-bottom:14px">// UNILOOP.${esc(location.hash.slice(1)||"home").toUpperCase()}</span><h1 style="font-size:clamp(32px,6vw,58px);margin-top:12px">${h}</h1><p style="margin:12px 0 0;max-width:60ch;color:var(--mute)">${p}</p></div>${act}</div></section>`};
 
 const BASE={events:[...events],comms:[...comms],notes:[...notes],polls:[...polls]};
-const syncAdmin=()=>{const A=k=>st[k]||[];events.splice(0,events.length,...A("admEvents"),...BASE.events);comms.splice(0,comms.length,...A("admComms"),...BASE.comms);notes.splice(0,notes.length,...A("admNotes"),...BASE.notes);polls.splice(0,polls.length,...A("admPolls"),...BASE.polls)};
+let DBEV=[];const evToday=()=>{const x=new Date();return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
+const syncAdmin=()=>{const A=k=>st[k]||[];events.splice(0,events.length,...DBEV.filter(e=>e.end>=evToday()),...A("admEvents"),...BASE.events);comms.splice(0,comms.length,...A("admComms"),...BASE.comms);notes.splice(0,notes.length,...A("admNotes"),...BASE.notes);polls.splice(0,polls.length,...A("admPolls"),...BASE.polls)};
 syncAdmin();
 addEventListener("storage",e=>{if(e.key!="nexus")return;let n={};try{n=JSON.parse(e.newValue||"{}")}catch(_){}AK.forEach(k=>{if(k in n)st[k]=n[k];else delete st[k]});syncAdmin();const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render(1)});
 const myRole=()=>((typeof prof!="undefined"&&prof)?prof.role:(me()||{}).role)||"student";
@@ -290,7 +291,7 @@ const evCard=e=>{const on=st.rsvp.includes(e.id),link=/^https:\/\//.test(e.link|
 const comCard=c=>{const on=st.joined.includes(c.id);return `<div class="card"><h3 style="font-size:19px">${c.t}</h3><p class="mute" style="margin:6px 0 12px;font-size:15px">${c.s}</p><div class="card-act" style="margin-top:0"><span class="mute" style="font-size:14px;white-space:nowrap">${c.m+(on?1:0)} members</span><button class="btn ${on?"on":"ghost"}" data-join="${c.id}">${on?"Joined":"Join"}</button></div></div>`};
 const prCard=p=>`<div class="card"><h3 style="font-size:19px">${esc(p.t)}</h3><div class="mute" style="font-size:14px;margin:6px 0 10px">${esc(p.by)}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${p.need.map(n=>`<span class="tag">${esc(n)}</span>`).join("")}</div><div class="card-act"><span class="spot">${p.open} spot${p.open>1?"s":""} open</span><button class="btn ghost" data-ask="${esc(p.t)}">I'm interested</button></div></div>`;
 const mkBg={Drawing:"var(--holo)",Calculator:"var(--vio)",Lab:"var(--pink)",Books:"linear-gradient(120deg,#8fd8ff,#b5ffe1)",Electronics:"linear-gradient(120deg,#ffe7a8,#ffb8ec)"};
-const okPh=u=>typeof u=="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(u);
+const okPh=u=>typeof u=="string"&&(/^data:image\/(jpeg|png|webp);base64,/.test(u)||u.startsWith("https://ktoatzaswvgedhjbetqu.supabase.co/storage/v1/object/public/event-posters/"));
 const mkCard=m=>{const ph=(m.ph||[]).filter(okPh);return `<div class="card mk" style="padding:0">${ph.length?`<button class="mk-img" data-cyc="${esc(m.id)}" aria-label="${ph.length>1?"Show next photo of ":"Photo of "}${esc(m.t)}"><img src="${ph[0]}" alt="${esc(m.t)}" loading="lazy"><span class="mk-cat">${esc(m.k)}</span>${ph.length>1?`<span class="mk-n">1/${ph.length}</span>`:""}</button>`:`<div class="mk-ph" style="background:${mkBg[m.k]||"var(--holo)"};color:${m.k=="Calculator"?"#fff":"#0b0920"}">${esc(m.k)}</div>`}<div class="mk-body"><h3 style="font-size:18px">${esc(m.t)}</h3><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:20px">₹${esc(m.p)}</b><span class="mute" style="font-size:13px;text-align:right">${esc(m.by)}</span></div><button class="btn ghost" style="width:100%" data-ask="${esc(m.t)}">Message seller</button></div></div>`};
 let mkPhotos=[];const phIdx={};
 const phPrev=()=>mkPhotos.map((u,i)=>`<div><img src="${u}" alt="Photo ${i+1} of your item">${i==0?`<span>Cover</span>`:""}<button type="button" data-rmph="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join("");
@@ -668,11 +669,37 @@ document.addEventListener("submit",e=>{const id=e.target.id;if(id!="lfF"&&id!="l
   if(ph&&!/^[6-9]\d{9}$/.test(ph)){toast("Enter a 10-digit mobile number or leave it empty");$("lfCp").focus();return}
   lfRun(e.target.querySelector("button[type=submit]"),async()=>{await LF.claim(item,m,ph);lf.claimFor=""},"Sent. You'll see their answer on this page")});
 
+/* ---- Events published by admins: shared with every student ---- */
+const evSB=sb=>({
+  url:p=>p?sb.storage.from("event-posters").getPublicUrl(p).data.publicUrl:"",
+  async list(){const{data,error}=await sb.from("events").select("*").order("starts_on").limit(300);if(error)throw error;return data||[]},
+  async create(row,poster){let path=null;
+    try{if(poster){const blob=await (await fetch(poster)).blob();path=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2,10))+".jpg";
+        const up=await sb.storage.from("event-posters").upload(path,blob,{contentType:blob.type||"image/jpeg",upsert:false});if(up.error)throw up.error}
+      const{data,error}=await sb.from("events").insert({...row,poster:path}).select("id");if(error)throw error;if(!data||!data.length)throw new Error("Couldn't save the event")}
+    catch(e){if(path)await sb.storage.from("event-posters").remove([path]);throw e}},
+  async update(id,patch){const{data,error}=await sb.from("events").update(patch).eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw new Error("You can't change this event")},
+  async remove(e){const{data,error}=await sb.from("events").delete().eq("id",e.dbid).select("id");if(error)throw error;if(!data||!data.length)throw new Error("You can't delete this event");
+    if(e.poster)await sb.storage.from("event-posters").remove([e.poster])}
+});
+const evLocal=()=>{const K="uniloop_events",load=()=>{try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return []}},put=d=>{try{localStorage.setItem(K,JSON.stringify(d));return true}catch(e){return false}},wait=()=>new Promise(r=>setTimeout(r,150));
+  return {url:p=>p||"",
+    async list(){await wait();return load().sort((a,b)=>a.starts_on.localeCompare(b.starts_on))},
+    async create(row,poster){await wait();const d=load();d.push({...row,id:"e"+Date.now()+Math.floor(Math.random()*1e3),poster:poster||null,created_at:new Date().toISOString()});if(!put(d))throw new Error("The poster is too big to keep in the preview. Try a smaller image.")},
+    async update(id,patch){await wait();const d=load(),r=d.find(x=>x.id==id);if(r)Object.assign(r,patch);put(d)},
+    async remove(e){await wait();put(load().filter(x=>x.id!=e.dbid))}}};
+let evAt=0,evBusy=null,evErr="";
+const evFromRow=r=>{const D=pd(r.starts_on);return {id:"ev-"+r.id,dbid:r.id,t:r.title,c:r.kind,d:fmtDate(r.starts_on,r.ends_on||""),dd:String(D.getDate()),mm:MON[D.getMonth()],w:r.venue,n:0,
+  org:r.organiser||"",time:r.start_time?String(r.start_time).slice(0,5):"",seats:r.seats?String(r.seats):"",close:r.closes_on||"",link:r.link||"",desc:r.description||"",feat:!!r.featured,
+  ph:EV.url(r.poster),poster:r.poster||null,tg:r.topics||[],team:r.team||"",prize:r.prize||"",start:r.starts_on,end:r.ends_on||r.starts_on,db:true}};
+const evLoad=()=>evBusy||(evBusy=(async()=>{try{DBEV=(await EV.list()).map(evFromRow);evErr=""}catch(e){evErr=String((e&&e.message)||e)}evAt=Date.now();evBusy=null;syncAdmin()})());
+const EV=evSB(sb);const evCan=()=>!!(user&&!isDemo());
+const evAfter=out=>{if(out||!evCan()||evBusy||Date.now()-evAt<60000)return;evLoad().then(()=>{const h=location.hash||"#home";if(["#home","#discover","#profile"].includes(h)&&!lfTyping())render(1)})};
 const render=keep=>{if(holdUI)return;const y=scrollY;let r=(location.hash.slice(1))||"home";if(r=="admin"){location.replace("admin.html");return}let v=views[r]?r:"home";if(!ready)v="loading";else if(!user||!prof||recovery)v="signin";else if(v=="signin")v="home";
 if(v=="welcome"&&keep!==1)pick=[...(me().interests||[])];const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
 $("nav").innerHTML=out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}">${p[1]}${p[0]=="lost"&&lfBadge()?`<span class="badge">${lfBadge()}</span>`:""}</a>`).join("");
 $("meBtn").textContent=out?"Sign in":(me().name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase());$("meBtn").href=out?"#signin":"#profile";$("meBtn").setAttribute("aria-label",out?"Sign in":"My profile");
-$("app").innerHTML=(isDemo()&&!out?`<div class="demo-bar"><span>✦ Demo account</span><span style="font-weight:400">Sample data only. Anything you do stays in this browser.</span><button type="button" data-exitdemo>Exit demo</button></div>`:"")+views[v]();window.scrollTo(0,keep===1?y:0);mountSignin();lfAfter(out)};
+$("app").innerHTML=(isDemo()&&!out?`<div class="demo-bar"><span>✦ Demo account</span><span style="font-weight:400">Sample data only. Anything you do stays in this browser.</span><button type="button" data-exitdemo>Exit demo</button></div>`:"")+views[v]();window.scrollTo(0,keep===1?y:0);mountSignin();lfAfter(out);evAfter(out)};
 addEventListener("hashchange",render);addEventListener("hashchange",()=>{if(location.hash=="#demo"&&!(user&&prof))enterDemo()});
 
 document.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.dataset.tab2){e.preventDefault();tab=a.dataset.tab2;render();return}if(a&&a.hasAttribute("data-forgot")){e.preventDefault();forgot();return}
