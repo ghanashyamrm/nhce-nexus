@@ -205,17 +205,20 @@ nav a.cur .badge{background:#0b0920;color:#ffb8ec}
 .ovcols{display:flex;align-items:stretch;height:190px;margin-top:10px}
 .ovc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 1px;border-radius:8px;outline:none}
 .ovc em{font:700 11px "Space Mono",monospace;color:var(--ink);font-style:normal;min-height:14px}
-.ovc i{display:block;width:min(100%,22px);background:#c4a7ff;border-radius:4px 4px 0 0}
+.ovc i{display:block;width:min(100%,22px);background:linear-gradient(to top,#8a6cf2,#e04fae);border-radius:4px 4px 0 0}
 .ovc.z i{height:2px!important;background:rgba(200,190,255,.28);border-radius:1px}
 .ovc span{align-self:stretch;text-align:center;border-top:1px solid rgba(200,190,255,.22);padding-top:6px;font:10px "Space Mono",monospace;color:var(--mute)}
 .ovc.now span{color:var(--ink);font-weight:700}
-.ovc:hover i,.ovc:focus-visible i{background:#ddd0ff}
+.ovc:hover i,.ovc:focus-visible i{filter:brightness(1.18)}
 .ovc:focus-visible,.ovh:focus-visible{box-shadow:0 0 0 2px rgba(196,167,255,.6)}
-.ovh{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.6em 3em;gap:10px;align-items:center;margin:8px 0;padding:4px 6px;font-size:14px;border-radius:8px;outline:none}
-.ovh.np{grid-template-columns:7.5em minmax(0,1fr) 2.6em}
+.ovh{display:grid;grid-template-columns:8.6em minmax(0,1fr) 2.6em 3em;gap:10px;align-items:center;margin:8px 0;padding:4px 6px;font-size:14px;border-radius:8px;outline:none}
+.ovh.np{grid-template-columns:8.6em minmax(0,1fr) 2.6em}
 .ovh>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovh.z .ovdot{opacity:.45}
 .ovh .tr{height:10px;background:rgba(255,255,255,.05);border-radius:0 4px 4px 0}
-.ovh .tr i{display:block;height:100%;background:#c4a7ff;border-radius:0 4px 4px 0}
+.ovh .tr i{display:block;height:100%;border-radius:0 4px 4px 0}
+.ovh:hover .tr i,.ovh:focus-visible .tr i{filter:brightness(1.18)}
+.ovdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .ovh.z{color:var(--mute)}
 .ovh b{text-align:right;font-variant-numeric:tabular-nums}
 .ovh small{font:12px "Space Mono",monospace;color:var(--mute);text-align:right}
@@ -890,6 +893,8 @@ const OVD=async()=>{const{data,error}=await sb.rpc("admin_overview");if(error)th
 const ovS={d:null,loading:false,err:"",at:0,uid:undefined};
 const ovLoad=async()=>{if(ovS.loading)return;ovS.loading=true;try{ovS.d=await OVD();ovS.err=""}catch(e){ovS.err=evErrMsg(e)}ovS.loading=false;ovS.at=Date.now();if(step=="ok"&&admTab=="overview"&&!typing())render(1)};
 const ovEnsure=()=>{const u=user&&user.id;if(ovS.uid!==u){ovS.uid=u;ovS.d=null;ovS.at=0;ovS.err=""}if(u&&!ovS.loading&&(!ovS.at||Date.now()-ovS.at>60000))setTimeout(ovLoad,0)};
+const OV_SEC={"Lost & Found":"#e04fae",Marketplace:"#c48f0b",Projects:"#2f9fe0","Study Hub":"#ea7a3a",Events:"#8a6cf2","Pulse polls":"#12b886"};
+const OV_BR={CSE:"#2f9fe0",ECE:"#8a6cf2",ISE:"#e04fae",AIML:"#12b886",ME:"#ea7a3a",EEE:"#c48f0b"},ovBrC=b=>OV_BR[String(b).toUpperCase()]||"#7d78a3";
 const ovN=n=>Number(n||0).toLocaleString("en-IN"),ovPct=(a,b)=>b?Math.round(a/b*100):0,ovS1=(n,w)=>`${ovN(n)} ${w}${n==1?"":"s"}`;
 const ovTable=(cap,head,rows)=>`<details class="ovt"><summary>See the numbers</summary><table><caption class="sr">${cap}</caption><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row">${c}</th>`).join("")}</tr>`).join("")}</tbody></table></details>`;
 const ovDay=s=>{const D=pd(s);return {dn:D.getDate(),full:`${WD[D.getDay()]}, ${D.getDate()} ${MON[D.getMonth()]}`}};
@@ -908,12 +913,12 @@ ${tot?`<div class="ovcols" role="list" aria-label="New sign-ups per day">${S.map
   :`<div class="empty">No new sign-ups in the last 14 days.</div>`}
 ${ovTable("New sign-ups per day",["Day","Sign-ups"],S.map(x=>[ovDay(x.day).full+(x.day==d.today?" (today)":""),x.n]))}</div>`};
 const ovBars=(rows,tot,pct,unit)=>{const mx=Math.max(1,...rows.map(x=>x.n));return rows.map(x=>{const tip=`${esc(x.l)}: ${ovS1(x.n,unit)}${pct?` (${ovPct(x.n,tot)}%)`:""}`;
-  return `<div class="ovh${pct?"":" np"}${x.n?"":" z"}" tabindex="0" data-tip="${tip}" aria-label="${tip}"><span>${esc(x.l)}</span><span class="tr"><i style="width:${x.n?Math.max(2,x.n/mx*100):0}%"></i></span><b>${ovN(x.n)}</b>${pct?`<small>${ovPct(x.n,tot)}%</small>`:""}</div>`}).join("")};
-const ovBranches=d=>{const B=(d.branches||[]).map(x=>({l:x.branch,n:x.n})),tot=B.reduce((a,x)=>a+x.n,0);
+  return `<div class="ovh${pct?"":" np"}${x.n?"":" z"}" tabindex="0" data-tip="${tip}" aria-label="${tip}"><span><i class="ovdot" style="background:${x.c||"#8a6cf2"}"></i>${esc(x.l)}</span><span class="tr"><i style="width:${x.n?Math.max(2,x.n/mx*100):0}%;background:${x.c||"#8a6cf2"}"></i></span><b>${ovN(x.n)}</b>${pct?`<small>${ovPct(x.n,tot)}%</small>`:""}</div>`}).join("")};
+const ovBranches=d=>{const B=(d.branches||[]).map(x=>({l:x.branch,n:x.n,c:ovBrC(x.branch)})),tot=B.reduce((a,x)=>a+x.n,0);
   return `<div class="card"><div class="ctitle"><h3>Students by branch</h3><span class="pmeta">${ovS1(tot,"student")}</span></div>
 ${B.length?ovBars(B.slice(0,8),tot,true,"student"):`<div class="empty">No students yet.</div>`}${B.length>8?`<p class="mute" style="font-size:13px;margin:6px 0 0">${B.length-8} more branches in the table</p>`:""}
 ${ovTable("Students by branch",["Branch","Students","Share"],B.map(x=>[esc(x.l),ovN(x.n),ovPct(x.n,tot)+"%"]))}</div>`};
-const ovSections=d=>{const X=(d.sections_30d||[]).map(x=>({l:x.section,n:x.n})).sort((a,b)=>b.n-a.n),tot=X.reduce((a,x)=>a+x.n,0);
+const ovSections=d=>{const X=(d.sections_30d||[]).map(x=>({l:x.section,n:x.n,c:OV_SEC[x.section]||"#7d78a3"})),tot=X.reduce((a,x)=>a+x.n,0);
   return `<div class="card"><div class="ctitle"><h3>New posts by section</h3><span class="pmeta">last 30 days · ${ovN(tot)}</span></div>
 ${tot?ovBars(X,tot,false,"post"):`<div class="empty">Nothing posted in the last 30 days.</div>`}
 ${ovTable("New posts by section, last 30 days",["Section","Posts"],X.map(x=>[esc(x.l),ovN(x.n)]))}</div>`};
