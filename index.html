@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UNILOOP</title>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-51V55EWHSR"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-51V55EWHSR",{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());window.GA_T={home:"Home",discover:"Discover",communities:"Communities",projects:"Projects",market:"Marketplace",lost:"Lost & Found",study:"Study Hub",pulse:"Pulse",profile:"Profile",signin:"Sign in",welcome:"Welcome"};(function(){var h=(location.hash||"").slice(1),v=GA_T[h]&&h!="signin"&&h!="welcome"?h:"home",p="/"+(v=="home"?"":v);window.gaInit=v;gtag("config","G-51V55EWHSR",{page_location:location.origin+p,page_title:GA_T[v]+" · UNILOOP",allow_google_signals:false,allow_ad_personalization_signals:false})})();</script>
 <meta name="description" content="UNILOOP is a student-run community website for New Horizon College of Engineering (NHCE) students: campus events and hackathons, clubs, project teammates, a student marketplace, lost and found, shared study notes and polls.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -988,8 +988,8 @@ document.addEventListener("submit",async e=>{if(e.target.id!="shF")return;e.prev
   catch(er){toast(shErr(er)||lfErr(er))}SH.busy=false;if(b.isConnected){b.disabled=false;b.style.opacity=1}SH.at=0;await shLoad();render(1)});
 
 const evNone=()=>!evAt&&evCan()?`<p class="mute" style="grid-column:1/-1">Loading events…</p>`:`<div class="card lf-empty" style="grid-column:1/-1"><h3 style="margin-bottom:8px">No upcoming events yet</h3><p class="mute" style="margin:0">Hackathons, workshops and club events show up here as soon as they're announced.</p></div>`;
-const GA_T={home:"Home",discover:"Discover",communities:"Communities",projects:"Projects",market:"Marketplace",lost:"Lost & Found",study:"Study Hub",pulse:"Pulse",profile:"Profile",signin:"Sign in",welcome:"Welcome"};
-let gaLast="";const gaView=v=>{if(v=="loading"||v==gaLast||typeof gtag!="function")return;gaLast=v;const p="/"+(v=="home"?"":v);try{gtag("event","page_view",{page_title:(GA_T[v]||v.charAt(0).toUpperCase()+v.slice(1))+" · UNILOOP",page_location:location.origin+p,page_path:p})}catch(e){}};
+let gaLast=window.gaInit||"home",gaFirst=true,gaTimer=0;
+const gaView=v=>{clearTimeout(gaTimer);gaTimer=setTimeout(()=>{if(v=="loading"||typeof gtag!="function")return;if(gaFirst){gaFirst=false;gaLast=v;return}if(v==gaLast)return;gaLast=v;const p="/"+(v=="home"?"":v),T=window.GA_T||{};try{gtag("event","page_view",{page_title:(T[v]||v.charAt(0).toUpperCase()+v.slice(1))+" · UNILOOP",page_location:location.origin+p})}catch(e){}},800)};
 const render=keep=>{if(holdUI)return;const y=scrollY;let r=(location.hash.slice(1))||"home";if(r=="admin"){location.replace("admin.html");return}let v=views[r]?r:"home";if(!ready)v="loading";else if(!user||!prof||recovery)v="signin";else if(v=="signin")v="home";
 if(v=="welcome"&&keep!==1)pick=[...(me().interests||[])];const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
 $("nav").innerHTML=out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}">${p[1]}${navBadge(p[0])}</a>`).join("");
