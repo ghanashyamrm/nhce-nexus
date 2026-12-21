@@ -331,16 +331,7 @@ reports:[
 {id:"r3",type:"Notes",where:"Study Hub",reason:"Copyright",x:"Full scanned textbook: Engineering Physics (publisher PDF)",by:"Sneha R",n:2,ago:"3h"},
 {id:"r4",type:"Post",where:"Code Club",reason:"Spam",x:"Earn ₹5,000 a day from home! Click the link in my bio.",by:"New account",n:9,ago:"4h"},
 {id:"r7",type:"User",where:"Profile",reason:"Fake profile",x:"Profile uses a celebrity photo and a USN that doesn't match the name.",by:"Virat K",n:3,ago:"1d"}],
-users:[
-{id:"u1",name:"Meghana S",usn:"1NH25EC042",br:"ECE",sem:3,role:"club_admin",st:"Active"},
-{id:"u2",name:"Rohan K",usn:"1NH24CS117",br:"CSE",sem:5,role:"moderator",st:"Active"},
-{id:"u3",name:"Aditya P",usn:"1NH25IS008",br:"ISE",sem:3,role:"student",st:"Active"},
-{id:"u4",name:"Kiran M",usn:"1NH24EE031",br:"EEE",sem:5,role:"student",st:"Active"},
-{id:"u5",name:"Sneha R",usn:"1NH26AI019",br:"AIML",sem:1,role:"student",st:"Warned"},
-{id:"u6",name:"Arjun P",usn:"1NH25CS201",br:"CSE",sem:3,role:"student",st:"Warned"},
-{id:"u7",name:"Varun S",usn:"1NH26EC077",br:"ECE",sem:1,role:"student",st:"Active"},
-{id:"u8",name:"Priya N",usn:"1NH23ME012",br:"ME",sem:7,role:"club_admin",st:"Active"},
-{id:"u9",name:"Virat K",usn:"1NH26CS999",br:"CSE",sem:1,role:"student",st:"Banned"}]};
+users:[]};
 const BASE={events:[...events],comms:[...comms],notes:[...notes],polls:[...polls]};
 let DBEV=[];const evToday=()=>{const x=new Date();return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
 let DBPOLLS=[],PV={};
@@ -414,7 +405,7 @@ const err=(id,m)=>{if($(id+"E"))$(id+"E").textContent=m;return m?1:0};
 const adminView=()=>{evEnsure();pvEnsure();const full=myRole()=="admin",T=TT[admTab]||TT.overview;
 return head(T[0],T[1],full&&(admTab=="overview"||admTab=="content")?`<div class="acts"><button class="btn" data-admgo="Hackathon">+ Add hackathon</button><button class="btn ghost" data-admgo="Workshop">+ Add workshop</button></div>`:"")+`<div class="wrap" style="padding-top:28px">
 ${admTab=="overview"?admOverview():admTab=="mod"?shaAdmin()+lfAdmin()+bdAdmin(APR)+bdAdmin(AMK)+admMod():admTab=="users"?`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px"><input id="admQ" placeholder="Search by name, USN or branch" aria-label="Search students" value="${esc(admQ)}" style="flex:1;min-width:200px"><select id="admRoleF" aria-label="Filter by role" style="width:auto">${["All",...Object.keys(roleName)].map(r=>`<option value="${r}" ${r==admRole?"selected":""}>${r=="All"?"All roles":roleName[r]}</option>`).join("")}</select></div><div id="admUsers">${admUsersList()}</div></div>`:admContent()}
-<p class="mute" style="font-size:13px;margin-top:22px">Design preview: numbers, reports and students here are sample data. Hackathons, events, polls and study materials you publish go to every student. Communities are still saved only in this browser.</p></div>`};
+<p class="mute" style="font-size:13px;margin-top:22px">Design preview: numbers and reports here are sample data. Hackathons, events, polls and study materials you publish go to every student. Communities are still saved only in this browser.</p></div>`};
 /* ---- Admin page: sign-in with email, password and an authenticator code ---- */
 const TT={overview:["Overview","Everything happening on UNILOOP at a glance."],mod:["Moderation","Reports from students and new uploads waiting for a decision."],users:["Users","Find students, change roles, and warn or ban accounts."],content:["Content","Publish hackathons, workshops, polls, communities and study materials."]};
 const tabsFor=()=>[["overview","Overview"],["mod","Moderation"],...(myRole()=="admin"?[["users","Users"],["content","Content"]]:[])];
