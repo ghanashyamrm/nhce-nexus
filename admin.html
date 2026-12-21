@@ -200,6 +200,36 @@ nav a.cur .badge{background:#0b0920;color:#ffb8ec}
 .sh-rej{margin-top:10px;display:grid;gap:8px}
 .sh-rej .acts{display:flex;gap:8px;flex-wrap:wrap}
 </style>
+<style>
+/* Admin Overview graphs: one series each, single colour, thin marks */
+.ovcols{display:flex;align-items:stretch;height:190px;margin-top:10px}
+.ovc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 1px;border-radius:8px;outline:none}
+.ovc em{font:700 11px "Space Mono",monospace;color:var(--ink);font-style:normal;min-height:14px}
+.ovc i{display:block;width:min(100%,22px);background:#c4a7ff;border-radius:4px 4px 0 0}
+.ovc.z i{height:2px!important;background:rgba(200,190,255,.28);border-radius:1px}
+.ovc span{align-self:stretch;text-align:center;border-top:1px solid rgba(200,190,255,.22);padding-top:6px;font:10px "Space Mono",monospace;color:var(--mute)}
+.ovc.now span{color:var(--ink);font-weight:700}
+.ovc:hover i,.ovc:focus-visible i{background:#ddd0ff}
+.ovc:focus-visible,.ovh:focus-visible{box-shadow:0 0 0 2px rgba(196,167,255,.6)}
+.ovh{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.6em 3em;gap:10px;align-items:center;margin:8px 0;padding:4px 6px;font-size:14px;border-radius:8px;outline:none}
+.ovh.np{grid-template-columns:7.5em minmax(0,1fr) 2.6em}
+.ovh>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovh .tr{height:10px;background:rgba(255,255,255,.05);border-radius:0 4px 4px 0}
+.ovh .tr i{display:block;height:100%;background:#c4a7ff;border-radius:0 4px 4px 0}
+.ovh.z{color:var(--mute)}
+.ovh b{text-align:right;font-variant-numeric:tabular-nums}
+.ovh small{font:12px "Space Mono",monospace;color:var(--mute);text-align:right}
+.ovh:hover{background:rgba(255,255,255,.04)}
+.ovt{margin-top:12px;font-size:13px}
+.ovt summary{cursor:pointer;color:var(--mute);font:12px "Space Mono",monospace;width:max-content}
+.ovt table{width:100%;border-collapse:collapse;margin-top:8px}
+.ovt th,.ovt td{text-align:left;padding:6px 8px;border-top:1px solid rgba(200,190,255,.12);font-weight:400}
+.ovt td{text-align:right;font-variant-numeric:tabular-nums}
+.ovt thead th{color:var(--mute);font:11px "Space Mono",monospace;text-transform:uppercase}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#ovTip{position:fixed;z-index:60;display:none;pointer-events:none;background:#15112f;border:1px solid var(--line);color:var(--ink);font:13px "Space Grotesk",sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:260px}
+div.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+</style>
 </head>
 <body class="gated">
 <style>
@@ -404,8 +434,8 @@ const busy=(f,on,label)=>{const b=$(f)?.querySelector("button.btn:not([data-eye]
 const err=(id,m)=>{if($(id+"E"))$(id+"E").textContent=m;return m?1:0};
 const adminView=()=>{evEnsure();pvEnsure();const full=myRole()=="admin",T=TT[admTab]||TT.overview;
 return head(T[0],T[1],full&&(admTab=="overview"||admTab=="content")?`<div class="acts"><button class="btn" data-admgo="Hackathon">+ Add hackathon</button><button class="btn ghost" data-admgo="Workshop">+ Add workshop</button></div>`:"")+`<div class="wrap" style="padding-top:28px">
-${admTab=="overview"?admOverview():admTab=="mod"?shaAdmin()+lfAdmin()+bdAdmin(APR)+bdAdmin(AMK)+admMod():admTab=="users"?`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px"><input id="admQ" placeholder="Search by name, USN or branch" aria-label="Search students" value="${esc(admQ)}" style="flex:1;min-width:200px"><select id="admRoleF" aria-label="Filter by role" style="width:auto">${["All",...Object.keys(roleName)].map(r=>`<option value="${r}" ${r==admRole?"selected":""}>${r=="All"?"All roles":roleName[r]}</option>`).join("")}</select></div><div id="admUsers">${admUsersList()}</div></div>`:admContent()}
-<p class="mute" style="font-size:13px;margin-top:22px">Design preview: numbers and reports here are sample data. Hackathons, events, polls and study materials you publish go to every student. Communities are still saved only in this browser.</p></div>`};
+${admTab=="overview"?ovView():admTab=="mod"?shaAdmin()+lfAdmin()+bdAdmin(APR)+bdAdmin(AMK)+admMod():admTab=="users"?`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px"><input id="admQ" placeholder="Search by name, USN or branch" aria-label="Search students" value="${esc(admQ)}" style="flex:1;min-width:200px"><select id="admRoleF" aria-label="Filter by role" style="width:auto">${["All",...Object.keys(roleName)].map(r=>`<option value="${r}" ${r==admRole?"selected":""}>${r=="All"?"All roles":roleName[r]}</option>`).join("")}</select></div><div id="admUsers">${admUsersList()}</div></div>`:admContent()}
+<p class="mute" style="font-size:13px;margin-top:22px">The reports list at the bottom of Moderation is sample data. Hackathons, events, polls and study materials you publish go to every student. Communities are still saved only in this browser.</p></div>`};
 /* ---- Admin page: sign-in with email, password and an authenticator code ---- */
 const TT={overview:["Overview","Everything happening on UNILOOP at a glance."],mod:["Moderation","Reports from students and new uploads waiting for a decision."],users:["Users","Find students, change roles, and warn or ban accounts."],content:["Content","Publish hackathons, workshops, polls, communities and study materials."]};
 const tabsFor=()=>[["overview","Overview"],["mod","Moderation"],...(myRole()=="admin"?[["users","Users"],["content","Content"]]:[])];
@@ -853,6 +883,58 @@ const shaSubmit=async f=>{const v=i=>($(i)?$(i).value:"").trim(),t=clean(v("anT"
   try{await SD.create({title:t.slice(0,120),subject:v("anS"),kind:v("anK"),semester:+v("anSem")||1,link:l,description:clean(v("anD")).slice(0,300),credit:clean(v("anBy")).slice(0,50)});
     sha.busy=false;f.reset();toast("Published. Every student can see it in the Study Hub");await shaLoad()}
   catch(e){sha.busy=false;if(b&&b.isConnected){b.disabled=false;b.style.opacity=1;b.textContent="Publish to Study Hub"}toast(shErr(e)||evErrMsg(e))}};
+
+const OVNOTE="Live numbers from the database";
+const OVD=async()=>{const{data,error}=await sb.rpc("admin_overview");if(error)throw error;return data};
+/* ---- Admin page: Overview with real numbers (KPIs, graphs, activity) ---- */
+const ovS={d:null,loading:false,err:"",at:0,uid:undefined};
+const ovLoad=async()=>{if(ovS.loading)return;ovS.loading=true;try{ovS.d=await OVD();ovS.err=""}catch(e){ovS.err=evErrMsg(e)}ovS.loading=false;ovS.at=Date.now();if(step=="ok"&&admTab=="overview"&&!typing())render(1)};
+const ovEnsure=()=>{const u=user&&user.id;if(ovS.uid!==u){ovS.uid=u;ovS.d=null;ovS.at=0;ovS.err=""}if(u&&!ovS.loading&&(!ovS.at||Date.now()-ovS.at>60000))setTimeout(ovLoad,0)};
+const ovN=n=>Number(n||0).toLocaleString("en-IN"),ovPct=(a,b)=>b?Math.round(a/b*100):0,ovS1=(n,w)=>`${ovN(n)} ${w}${n==1?"":"s"}`;
+const ovTable=(cap,head,rows)=>`<details class="ovt"><summary>See the numbers</summary><table><caption class="sr">${cap}</caption><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row">${c}</th>`).join("")}</tr>`).join("")}</tbody></table></details>`;
+const ovDay=s=>{const D=pd(s);return {dn:D.getDate(),full:`${WD[D.getDay()]}, ${D.getDate()} ${MON[D.getMonth()]}`}};
+const ovKpis=d=>{const g=k=>d?ovN(d[k]):"…",w=d?d.study_waiting+d.study_reported:0,k=[
+  [g("students"),"Students",d?`+${ovN(d.new_7d)} this week`:""],
+  [g("active_7d"),"Signed in this week",d?`${ovPct(d.active_7d,d.students)}% of students`:""],
+  [g("posts_7d"),"Posts this week",d?`${ovN(d.posts_prev_7d)} the week before`:""],
+  [g("listings_open"),"Listings for sale",d?`${ovN(d.listings_today)} new today`:""],
+  [d?ovN(w):"…","Waiting for review",d?`${ovS1(d.study_waiting,"link")} · ${ovN(d.study_reported)} reported`:""],
+  [g("events_upcoming"),"Upcoming events",d?`${ovN(d.events_featured)} featured`:""]];
+  return `<div class="kpis">${k.map(x=>`<div class="card kpi"><b>${x[0]}</b><div style="font-weight:700;margin-top:4px">${x[1]}</div><div class="delta">${x[2]}</div></div>`).join("")}</div>`};
+const ovSignups=d=>{const S=d.signups||[],tot=S.reduce((a,x)=>a+x.n,0),mx=Math.max(1,...S.map(x=>x.n)),nz=S.filter(x=>x.n>0),top=S.reduce((a,x)=>x.n>a.n?x:a,S[0]||{n:0}),lab=x=>x.n>0&&(nz.length<=5||x===top);
+  return `<div class="card"><div class="ctitle"><h3>New sign-ups, last 14 days</h3><span class="pmeta">${ovN(tot)} total</span></div>
+${tot?`<div class="ovcols" role="list" aria-label="New sign-ups per day">${S.map(x=>{const D=ovDay(x.day),t=x.day==d.today,tip=`${D.full}${t?" (today)":""}: ${ovS1(x.n,"sign-up")}`;
+  return `<div class="ovc${t?" now":""}${x.n?"":" z"}" role="listitem" tabindex="0" data-tip="${tip}" aria-label="${tip}"><em>${lab(x)?x.n:""}</em><i style="height:${x.n?Math.max(6,Math.round(x.n/mx*100)):0}%"></i><span>${D.dn}</span></div>`}).join("")}</div>`
+  :`<div class="empty">No new sign-ups in the last 14 days.</div>`}
+${ovTable("New sign-ups per day",["Day","Sign-ups"],S.map(x=>[ovDay(x.day).full+(x.day==d.today?" (today)":""),x.n]))}</div>`};
+const ovBars=(rows,tot,pct,unit)=>{const mx=Math.max(1,...rows.map(x=>x.n));return rows.map(x=>{const tip=`${esc(x.l)}: ${ovS1(x.n,unit)}${pct?` (${ovPct(x.n,tot)}%)`:""}`;
+  return `<div class="ovh${pct?"":" np"}${x.n?"":" z"}" tabindex="0" data-tip="${tip}" aria-label="${tip}"><span>${esc(x.l)}</span><span class="tr"><i style="width:${x.n?Math.max(2,x.n/mx*100):0}%"></i></span><b>${ovN(x.n)}</b>${pct?`<small>${ovPct(x.n,tot)}%</small>`:""}</div>`}).join("")};
+const ovBranches=d=>{const B=(d.branches||[]).map(x=>({l:x.branch,n:x.n})),tot=B.reduce((a,x)=>a+x.n,0);
+  return `<div class="card"><div class="ctitle"><h3>Students by branch</h3><span class="pmeta">${ovS1(tot,"student")}</span></div>
+${B.length?ovBars(B.slice(0,8),tot,true,"student"):`<div class="empty">No students yet.</div>`}${B.length>8?`<p class="mute" style="font-size:13px;margin:6px 0 0">${B.length-8} more branches in the table</p>`:""}
+${ovTable("Students by branch",["Branch","Students","Share"],B.map(x=>[esc(x.l),ovN(x.n),ovPct(x.n,tot)+"%"]))}</div>`};
+const ovSections=d=>{const X=(d.sections_30d||[]).map(x=>({l:x.section,n:x.n})).sort((a,b)=>b.n-a.n),tot=X.reduce((a,x)=>a+x.n,0);
+  return `<div class="card"><div class="ctitle"><h3>New posts by section</h3><span class="pmeta">last 30 days · ${ovN(tot)}</span></div>
+${tot?ovBars(X,tot,false,"post"):`<div class="empty">Nothing posted in the last 30 days.</div>`}
+${ovTable("New posts by section, last 30 days",["Section","Posts"],X.map(x=>[esc(x.l),ovN(x.n)]))}</div>`};
+const ovAttention=()=>{shaEnsure();const rep=new Set(sha.reports.map(r=>r.material)),L=[...sha.items.filter(m=>m.status=="pending").map(m=>["Study link",m,"waiting for approval"]),...sha.items.filter(m=>m.status=="approved"&&rep.has(m.id)).map(m=>["Broken link",m,"reported by students"])];
+  return `<div class="card"><div class="ctitle"><h3>Needs your attention</h3><button class="btn ghost" data-admtab="mod" style="min-height:36px;font-size:11px">Open queue</button></div>
+${!sha.loaded?`<p class="mute">Loading…</p>`:L.slice(0,4).map(([t,m,why])=>`<div class="row"><span class="tag" style="flex:none">${t}</span><div class="grow"><h3>${esc(m.title)}</h3><div class="mute">${esc((m.poster||{}).full_name||"A student")} · ${why} · ${lfaAgo(m.created_at)}</div></div></div>`).join("")||`<div class="empty">All clear. Nothing waiting.</div>`}
+${L.length>4?`<p class="mute" style="font-size:13px;margin:10px 0 0">${L.length-4} more in Moderation</p>`:""}</div>`};
+const ovRecent=d=>`<div class="card"><div class="ctitle"><h3>Recent activity</h3><span class="pmeta">across UNILOOP</span></div>${d?(d.recent||[]).map(a=>`<div class="row"><span class="av" style="width:34px;height:34px;font-size:11px;flex:none">${esc(String(a.who||"?").split(" ").filter(Boolean).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span><div class="grow"><div style="font-size:14px;overflow-wrap:anywhere"><b>${esc(a.who||"Someone")}</b> ${esc(a.what)}</div></div><span class="pmeta" style="flex:none">${lfaAgo(a.at)}</span></div>`).join("")||`<div class="empty">Nothing yet.</div>`:`<p class="mute">Loading…</p>`}</div>`;
+const ovView=()=>{ovEnsure();const d=ovS.d;
+  return `${ovS.err?`<p style="color:#ff8fb5;margin:0 0 14px">Couldn't load the numbers: ${esc(ovS.err)} <button class="btn ghost" data-ovre style="min-height:34px">Try again</button></p>`:""}${ovKpis(d)}
+<div class="hm-two" style="margin-top:20px">${d?ovSignups(d)+ovBranches(d):`<div class="card"><p class="mute">Loading charts…</p></div><div class="card"><p class="mute">Loading charts…</p></div>`}</div>
+<div class="hm-two" style="margin-top:20px">${d?ovSections(d):`<div class="card"><p class="mute">Loading charts…</p></div>`}${ovAttention()}</div>
+<div style="margin-top:20px">${ovRecent(d)}</div>
+<p class="mute" style="font-size:13px;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center">${OVNOTE}${ovS.at?` · updated ${lfaAgo(new Date(ovS.at).toISOString())}`:""}<button class="btn ghost" data-ovre style="min-height:32px;padding:0 12px;font-size:11px">Refresh</button></p>`};
+const ovTip=()=>{let t=document.getElementById("ovTip");if(!t){t=document.createElement("div");t.id="ovTip";t.setAttribute("role","tooltip");document.body.appendChild(t)}return t};
+const ovShow=el=>{const t=ovTip(),r=el.getBoundingClientRect();t.textContent=el.dataset.tip;t.style.display="block";const w=t.offsetWidth;t.style.left=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2))+"px";t.style.top=Math.max(8,r.top-t.offsetHeight-8)+"px"};
+const ovHide=()=>{const t=document.getElementById("ovTip");if(t)t.style.display="none"};
+document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");el?ovShow(el):ovHide()});
+document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");el?ovShow(el):ovHide()});
+document.addEventListener("focusout",ovHide);addEventListener("scroll",ovHide,{passive:true});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.hasAttribute("data-ovre")&&step=="ok")ovLoad()});
 
 render();
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{if(ev=="TOKEN_REFRESHED"||ev=="USER_UPDATED")return;const nu=(s&&s.user)||null;
