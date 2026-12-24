@@ -255,6 +255,16 @@ button.acm-x:hover{background:rgba(255,255,255,.07);color:var(--ink);filter:none
 @media(max-width:330px){.acm-id{display:none}.acm-trig{padding:5px 9px 5px 5px}}
 @media(prefers-reduced-motion:reduce){.acm-menu,.acm[data-open] .acm-menu{transition:none}}
 </style>
+<style>
+/* Interests: add your own */
+.int-add{margin-top:26px;max-width:560px}
+.int-lab{display:block;margin-bottom:8px;color:var(--mute);font:700 12px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.int-row{display:flex;gap:10px}
+.int-row input{flex:1}
+.int-row .btn{flex:none}
+.int-err{min-height:18px;margin-top:6px;color:#ff8fb5;font-size:13px;font-weight:700}
+.btn.ghost.int-own{border-style:dashed}
+</style>
 </head>
 
 
@@ -387,7 +397,7 @@ today=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month
 mine=events.filter(e=>st.rsvp.includes(e.id)),
 feed=[...st.posts.map(x=>({c:"you",a:"You",ago:"now",x,lk:0,rp:0})).reverse(),...cposts.filter(p=>st.joined.includes(p.c))].slice(0,4),
 saved=(shSync(),[...(st.saved||[]),...[...SH.saves].map(x=>"sm-"+x)]),
-pool=[...events.map(o=>({o,k:"Event"})),...comms.filter(c=>!st.joined.includes(c.id)).map(o=>({o,k:"Community"})),...projects.map(o=>({o,k:"Project"})),...shAll().map(o=>({o,k:"Notes"}))].map(x=>({...x,why:(x.o.tg||[]).filter(t=>ints.includes(t))})),
+pool=[...events.map(o=>({o,k:"Event"})),...comms.filter(c=>!st.joined.includes(c.id)).map(o=>({o,k:"Community"})),...projects.map(o=>({o,k:"Project"})),...shAll().map(o=>({o,k:"Notes"}))].map(x=>({...x,why:(x.o.tg||[]).filter(t=>ints.some(i=>intKey(i)==intKey(t)))})),
 fy=(pool.some(x=>x.why.length)?pool.filter(x=>x.why.length).sort((a,b)=>b.why.length-a.why.length):pool).slice(0,8),
 sf=st.sf||"All",shA=shAll(),subjects=["All",...new Set(shA.map(n=>n.s))],studyList=shA.filter(n=>sf=="All"||n.s==sf).slice(0,4),
 fp=polls.find(p=>pvMine(p)===undefined&&p.status!="closed")||polls[0],
@@ -446,6 +456,20 @@ const USN=/^1NH\d{2}[A-Z]{2}\d{3}(-[A-Z])?$/i;
 const branches=["CSE","ISE","ECE","EEE","ME","CIV","AIML","DS","CSE (Cyber Security)"];
 const allInterests=["Embedded","IoT","Web dev","App dev","AI / ML","Robotics","Automotive","Photography","Music","Gaming","Startups","Design","Competitive coding","Sports"];
 let tab="in",pick=[];
+let intExtra=[],intInit=false;const INT_MAX=20,INT_OWN=10;
+const intKey=s=>String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"");
+const addInterest=()=>{const t=$("intT");if(!t)return;let v=t.value.replace(/\s+/g," ").trim();const say=m=>{$("intTE").textContent=m;t.focus()};
+ if(v.length<2)return say("Type at least 2 characters");
+ if(v.length>30)return say("Keep it to 30 characters or fewer");
+ if(!/^[\p{L}\p{N}][\p{L}\p{N} &+#.\/'-]*$/u.test(v))return say("Use letters, numbers and & + # . / - only");
+ if(v==v.toLowerCase())v=v.charAt(0).toUpperCase()+v.slice(1);
+ const k=intKey(v),have=[...allInterests,...intExtra].find(x=>intKey(x)==k);
+ if(have&&pick.includes(have))return say(`${have} is already in your list`);
+ if(pick.length>=INT_MAX)return say(`You can pick up to ${INT_MAX} interests`);
+ if(!have&&intExtra.length>=INT_OWN)return say(`You can add up to ${INT_OWN} of your own`);
+ if(!have)intExtra.push(v);pick.push(have||v);render(1);toast(have?`${have} selected`:`Added “${v}”`);
+ setTimeout(()=>{const n=$("intT");if(n)n.focus()},0)};
+
 const back=()=>location.origin+location.pathname;
 const fld=(id,label,inp,hint="")=>`<div><label for="${id}" style="display:block;font:700 12px 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:6px">${label}</label>${inp}<div id="${id}E" style="color:#ff8fb5;font-size:13px;min-height:18px;margin-top:4px;font-weight:700">${hint}</div></div>`;
 const EYE_ON=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,EYE_OFF=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.6M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>`;
@@ -474,8 +498,8 @@ ${fld("suPw2","Confirm password",pw("suPw2","Type it again","new-password"))}
 <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:4px"><input type="checkbox" id="suOk" style="width:20px;height:20px;flex:none;accent-color:#b26bff"> I'm a current NHCE student and I'll follow the community rules.</label><div id="suOkE" style="color:#ff8fb5;font-size:13px;min-height:18px;font-weight:700"></div>
 <button class="btn" style="width:100%;min-height:52px;font-size:16px;margin-top:6px">Create account →</button></form>`}`);
 views.loading=()=>`<div class="wrap" style="padding:120px 20px;text-align:center"><h2 style="font-size:28px">Loading…</h2></div>`;
-views.welcome=()=>`<section style="position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:48px 0;background:radial-gradient(ellipse 50% 90% at 85% 20%,rgba(178,107,255,.35),transparent 65%)">${star("86%","25%",32,"#ffb8ec")}<div class="wrap"><h1 style="font-size:clamp(34px,6vw,56px)">Hi ${esc((me()?.name||"").split(" ")[0])}, what are you into?</h1><p style="margin:12px 0 0;color:var(--mute)">Pick at least 3. We'll use them to suggest events, communities and teammates.</p></div></section>
-<div class="wrap" style="padding-top:28px"><div style="display:flex;flex-wrap:wrap;gap:12px">${allInterests.map(x=>`<button class="btn ${pick.includes(x)?"on":"ghost"}" data-pick="${x}">${pick.includes(x)?"✓ ":""}${x}</button>`).join("")}</div>
+views.welcome=()=>`<section style="position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:48px 0;background:radial-gradient(ellipse 50% 90% at 85% 20%,rgba(178,107,255,.35),transparent 65%)">${star("86%","25%",32,"#ffb8ec")}<div class="wrap"><h1 style="font-size:clamp(34px,6vw,56px)">Hi ${esc((me()?.name||"").split(" ")[0])}, what are you into?</h1><p style="margin:12px 0 0;color:var(--mute)">Pick at least 3, or add your own. We'll use them to suggest events, communities and teammates.</p></div></section>
+<div class="wrap" style="padding-top:28px"><div style="display:flex;flex-wrap:wrap;gap:12px">${[...allInterests,...intExtra].map(x=>{const on=pick.includes(x),own=!allInterests.includes(x);return `<button class="btn ${on?"on":"ghost"}${own?" int-own":""}" data-pick="${esc(x)}"${own?' title="Added by you"':""}>${on?"✓ ":""}${esc(x)}</button>`}).join("")}</div><form id="intF" class="int-add" autocomplete="off" novalidate><label class="int-lab" for="intT">Can't find yours? Add your own</label><div class="int-row"><input id="intT" maxlength="30" placeholder="e.g. Chess or Drones" aria-describedby="intTE" enterkeyhint="done"><button class="btn">+ Add</button></div><div id="intTE" class="int-err" role="status"></div></form>
 <div style="margin-top:28px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" data-done ${pick.length<3?"disabled style='opacity:.5;cursor:not-allowed'":""}>Continue →</button><span class="mute">${pick.length} selected</span></div></div>`;
 const strength=v=>{let s=0;if(v.length>=8)s++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++;if(/\d/.test(v))s++;if(/[^A-Za-z0-9]/.test(v)||v.length>=12)s++;return s};
 document.addEventListener("input",e=>{if(e.target.id=="suPw"){const s=strength(e.target.value),c=["#ff8fb5","#ff8fb5","#f0a93c","#7b61ff","#3aa655"][s];$("suBar").style.width=s*25+"%";$("suBar").style.background=c;$("suTxt").textContent=e.target.value?["Too weak","Weak","Okay","Good","Strong"][s]:""}
@@ -1102,7 +1126,7 @@ const acmHoldStop=early=>{if(!acmHold)return;const{b,t}=acmHold;clearTimeout(t);
  addEventListener("blur",()=>acmHoldStop(false))})();
 
 const render=keep=>{if(holdUI)return;const y=scrollY;let r=(location.hash.slice(1))||"home";if(r=="admin"){location.replace("admin.html");return}let v=views[r]?r:"home";if(!ready)v="loading";else if(!user||!prof||recovery)v="signin";else if(v=="signin")v="home";
-if(v=="welcome"&&keep!==1)pick=[...(me().interests||[])];const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
+if(v=="welcome"){if(keep!==1||!intInit){pick=[...(me().interests||[])];intExtra=pick.filter(x=>!allInterests.includes(x));intInit=true}}else intInit=false;const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
 $("nav").innerHTML=out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}">${p[1]}${navBadge(p[0])}</a>`).join("");
 acmRender(out);
 $("app").innerHTML=(isDemo()&&!out?`<div class="demo-bar"><span>✦ Demo account</span><span style="font-weight:400">Sample data only. Anything you do stays in this browser.</span><button type="button" data-exitdemo>Exit demo</button></div>`:"")+views[v]();window.scrollTo(0,keep===1?y:0);mountSignin();lfAfter(out);evAfter(out);pvAfter(out);bdAfter(out);shAfter(out);gaView(v)};
@@ -1116,7 +1140,7 @@ if(d.cyc){const it=st.items.find(x=>x.id==d.cyc),ph=((it&&it.ph)||[]).filter(okP
 if(b.hasAttribute("data-demo")){enterDemo();return}if(b.hasAttribute("data-exitdemo")){exitDemo();return}
 if(d.tab){tab=d.tab;note="";render();return}
 if(d.eye){const i=$(d.eye);if(!i)return;const sh=i.type=="password",L=sh?"Hide password":"Show password";i.type=sh?"text":"password";b.innerHTML=sh?EYE_OFF:EYE_ON;b.setAttribute("aria-label",L);b.title=L;b.setAttribute("aria-pressed",String(sh));return}
-if(d.pick){const i=pick.indexOf(d.pick);i<0?pick.push(d.pick):pick.splice(i,1);render(1);return}
+if(d.pick){const i=pick.indexOf(d.pick);if(i<0&&pick.length>=INT_MAX){toast(`You can pick up to ${INT_MAX} interests`);return}i<0?pick.push(d.pick):pick.splice(i,1);render(1);return}
 if(b.hasAttribute("data-done")){if(pick.length<3)return;if(demo){prof.interests=[...pick];location.hash="home";toast("You're all set!");return}b.disabled=true;sb.from("profiles").update({interests:pick}).eq("id",user.id).select().single().then(({data,error})=>{if(error){b.disabled=false;toast("Couldn't save. Try again.");return}prof=data;location.hash="home";toast("You're all set!")});return}
 if(b.hasAttribute("data-out")){if(demo){exitDemo();return}sb.auth.signOut().then(()=>{tab="in";location.hash="home";toast("Signed out")});return}
 if(d.rsvp){const i=st.rsvp.indexOf(d.rsvp);i<0?st.rsvp.push(d.rsvp):st.rsvp.splice(i,1);save();render(1);toast(i<0?"You're going! Reminder set.":"RSVP removed")}
@@ -1132,7 +1156,7 @@ else if(d.f!==undefined){const box=$("list"),r=location.hash.slice(1);document.q
 const all=r=="market"?mkAll():events,key=r=="market"?"k":"c",fn=r=="market"?(x=>x.db?mkCardDB(x):mkCard(x)):evCard;
 box.innerHTML=all.filter(x=>d.f=="All"||x[key]==d.f).map(fn).join("")||(r=="market"?"":evNone())}});
 
-document.addEventListener("submit",e=>{e.preventDefault();const id=e.target.id;
+document.addEventListener("submit",e=>{e.preventDefault();const id=e.target.id;if(id=="intF"){addInterest();return}
 if(id=="siF"){$("siSlide")?._sc?.commit(true);return}if(id=="rsF"){resetPw();return}if(id=="suF"){signup();return}
 if(id=="search"){const q=$("q").value.trim().toLowerCase();if(!q)return;const hits=[...events.map(x=>[x.t,"discover","Event"]),...comms.map(x=>[x.t,"communities","Community"]),...[...BP.list().map(prObj),...projects].map(x=>[x.t,"projects","Project"]),...mkAll().map(x=>[x.t,"market","Marketplace"]),...shAll().map(x=>[x.t,"study","Study Hub"])].filter(h=>h[0].toLowerCase().includes(q));
 $("results").innerHTML=`<div class="card" style="margin-top:24px"><b>${hits.length} result${hits.length==1?"":"s"} for “${esc(q)}”</b>${hits.map(h=>`<div style="margin-top:8px"><span class="tag">${h[2]}</span> <a href="#${h[1]}">${esc(h[0])}</a></div>`).join("")}</div>`}
