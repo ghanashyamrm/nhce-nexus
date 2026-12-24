@@ -210,6 +210,51 @@ button.eyebtn:active{transform:translateY(-50%) scale(.92)}
 button.eyebtn[aria-pressed="true"]{color:#8fd8ff}
 input::-ms-reveal,input::-ms-clear{display:none}
 </style>
+<style>
+/* Account menu (profile dropdown, after Kokonut UI's profile-dropdown) */
+.acm{position:relative;flex:none}
+body.out .acm{display:none}
+.acm-trig{display:flex;align-items:center;gap:10px;max-width:250px;min-height:50px;padding:5px 12px 5px 5px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:600 14px "Space Grotesk",sans-serif;text-transform:none;letter-spacing:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.acm-trig:hover{background:rgba(255,255,255,.09);filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 22px rgba(160,130,255,.35)}
+.acm-trig:active{transform:scale(.98)}
+.acm-av{flex:none;display:grid;place-items:center;width:38px;height:38px;border:2px solid transparent;border-radius:50%;background:var(--vio) padding-box,var(--holo) border-box;color:#fff;font:700 12px "Space Mono",monospace;letter-spacing:.02em;box-shadow:0 0 16px rgba(140,90,255,.45)}
+.acm-id{display:grid;text-align:left;line-height:1.2}
+.acm-id b,.acm-id small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acm-id b{font-weight:700}
+.acm-id small{font:400 11px "Space Mono",monospace;color:var(--mute)}
+.acm-chev{flex:none;width:16px;height:16px;color:var(--mute)}
+.acm-menu{position:absolute;top:0;right:0;z-index:20;width:min(320px,calc(100vw - 24px));padding:8px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,#1d1640,#0d0b22);box-shadow:0 24px 60px rgba(4,2,20,.65),0 0 40px rgba(140,90,255,.22),inset 0 1px 0 rgba(255,255,255,.12);clip-path:inset(0 0 calc(100% - var(--th,50px)) calc(100% - var(--tw,220px)) round 26px);opacity:0;visibility:hidden;transition:clip-path .3s cubic-bezier(.2,.8,.2,1),opacity .16s ease .12s,visibility 0s linear .3s}
+.acm-menu::before{content:"";position:absolute;top:0;left:28px;right:28px;height:1px;background:var(--holo);opacity:.75}
+.acm[data-open] .acm-menu{clip-path:inset(0 round 24px);opacity:1;visibility:visible;transition:clip-path .36s cubic-bezier(.2,.8,.2,1),opacity .1s ease,visibility 0s}
+.acm-head{display:flex;align-items:center;gap:12px;padding:2px 2px 10px 4px}
+.acm-head .acm-av{width:46px;height:46px;font-size:14px}
+.acm-hid{flex:1;display:grid;line-height:1.25}
+.acm-hid b{font:700 15px "Space Grotesk",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acm-hid span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.acm-x{flex:none;display:grid;place-items:center;width:38px;height:38px;min-height:0;padding:0;border:0;border-radius:12px;background:transparent;color:var(--mute);box-shadow:none}
+button.acm-x:hover{background:rgba(255,255,255,.07);color:var(--ink);filter:none;box-shadow:none}
+.acm-x svg{width:18px;height:18px}
+.acm-tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 10px}
+.acm-role{border-radius:99px;padding:3px 10px;background:var(--holo);color:#0b0920;font:700 11px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.05em}
+.acm-tag{border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--mute);font:400 11px "Space Mono",monospace}
+.acm-sep{height:1px;margin:4px 6px;background:var(--line)}
+.acm-it{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:14px;background:transparent;color:var(--ink);font:500 14px "Space Grotesk",sans-serif;text-align:left;text-decoration:none;text-transform:none;letter-spacing:0;box-shadow:none;cursor:pointer}
+.acm-it:hover,.acm-it:focus{background:rgba(255,255,255,.075);filter:none;box-shadow:none;outline:none}
+.acm-it:focus-visible{outline:2px solid #8fd8ff;outline-offset:-2px}
+.acm-it:active{transform:none}
+.acm-it>svg{flex:none;width:18px;height:18px;color:#c4a7ff}
+.acm-v{margin-left:auto;display:flex;align-items:center;color:var(--mute);font:400 12px "Space Mono",monospace}
+.acm-v svg{width:15px;height:15px}
+.acm-it>*:not(.acm-fill){position:relative}
+.acm-out{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.acm-out>svg{color:#ff8fb5}
+.acm-fill{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,143,181,.26),rgba(255,184,236,.42));transform:scaleX(0);transform-origin:left;pointer-events:none}
+.acm-out.hint .acm-ol{color:#ffb8ec}
+.acm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:760px){.acm-id small{display:none}.acm-trig{max-width:min(200px,calc(100vw - 185px));min-height:46px}.acm-av{width:34px;height:34px}}
+@media(max-width:330px){.acm-id{display:none}.acm-trig{padding:5px 9px 5px 5px}}
+@media(prefers-reduced-motion:reduce){.acm-menu,.acm[data-open] .acm-menu{transition:none}}
+</style>
 </head>
 
 
@@ -229,7 +274,7 @@ nav a.cur{background:var(--cur);color:var(--curi)}
 <header><div class="bar">
 <a class="logo" href="#home">&lt;/&gt; UNILOOP</a>
 <nav id="nav"></nav>
-<a class="me" id="meBtn" href="#profile">Profile</a>
+<div class="acm" id="acm"><button type="button" class="acm-trig" id="meBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="acmMenu" aria-label="Account menu"><span class="acm-av" id="acmAv" aria-hidden="true"></span><span class="acm-id" aria-hidden="true"><b id="acmName">Profile</b><small id="acmSub"></small></span><svg class="acm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></button><div class="acm-menu" id="acmMenu" inert></div></div>
 </div></header>
 
 <main id="app"></main>
@@ -1000,10 +1045,66 @@ const evNone=()=>!evAt&&evCan()?`<p class="mute" style="grid-column:1/-1">Loadin
 let gaLast=window.gaInit||"home",gaFirst=true,gaTimer=0;
 const gaTitle=v=>{const T=window.GA_T||{},w=["home","signin","welcome"].includes(v)?"UNILOOP":(T[v]||v)+" · UNILOOP";if(document.title!=w)document.title=w};
 const gaView=v=>{if(v!="loading"&&!["home","signin","welcome"].includes(v))gaTitle(v);clearTimeout(gaTimer);gaTimer=setTimeout(()=>{if(v=="loading")return;gaTitle(v);if(typeof gtag!="function")return;if(gaFirst){gaFirst=false;gaLast=v;return}if(v==gaLast)return;gaLast=v;const p="/"+(v=="home"?"":v),T=window.GA_T||{};try{gtag("event","page_view",{page_title:(T[v]||v.charAt(0).toUpperCase()+v.slice(1))+" · UNILOOP",page_location:location.origin+p})}catch(e){}},800)};
+/* Account menu */
+const ACM_SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
+const ACM_I={user:ACM_SV+'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+ spark:ACM_SV+'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg>',
+ shield:ACM_SV+'<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+ ext:ACM_SV+'<path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>',
+ out:ACM_SV+'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>',
+ up:ACM_SV+'<path d="M6 15l6-6 6 6"/></svg>'};
+const ACM_HOLD=1200;let acmSig="",acmOpen=false,acmHold=null;
+const acmItems=()=>[...($("acmList")?.querySelectorAll('[role="menuitem"]')||[])];
+const acmSetOpen=(o,focus)=>{const a=$("acm"),t=$("meBtn"),p=$("acmMenu");if(!a||o==acmOpen)return;acmOpen=o;
+ if(o){const r=t.getBoundingClientRect();p.style.setProperty("--tw",r.width+"px");p.style.setProperty("--th",r.height+"px")}
+ a.toggleAttribute("data-open",o);t.setAttribute("aria-expanded",String(o));p.inert=!o;
+ if(o){const it=acmItems(),f=focus=="last"?it[it.length-1]:it[0];setTimeout(()=>{if(acmOpen&&f)f.focus({preventScroll:true})},40)}
+ else{acmHoldStop(true);if(focus!==false&&p.contains(document.activeElement))t.focus({preventScroll:true})}};
+const acmRender=out=>{const t=$("meBtn");if(!t)return;if(out){acmSetOpen(false,false);acmSig="";return}
+ const u=me()||{},name=String(u.name||"Your profile").trim()||"Your profile",ini=name.split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"?",
+  role=myRole(),adm=canAdmin(),n=(u.interests||[]).length,R={admin:"Admin",moderator:"Moderator"}[role]||"Student",
+  tags=[u.branch,u.sem?"Sem "+u.sem:"",u.sec?"Sec "+u.sec:"",u.usn].filter(Boolean);
+ const sig=JSON.stringify([name,u.usn,u.email,u.branch,u.sem,u.sec,role,n,adm]);if(sig==acmSig)return;acmSig=sig;
+ $("acmAv").textContent=ini;$("acmName").textContent=name;$("acmSub").textContent=u.usn||u.email||"";t.setAttribute("aria-label","Account menu: "+name);
+ const it=(tag,attrs,ic,label,val)=>`<${tag} role="menuitem" tabindex="-1" class="acm-it" ${attrs}>${ic}<span>${label}</span>${val!=null?`<span class="acm-v">${val}</span>`:""}</${tag}>`;
+ $("acmMenu").innerHTML=`<div class="acm-head"><span class="acm-av" aria-hidden="true">${esc(ini)}</span><div class="acm-hid"><b>${esc(name)}</b><span>${esc(u.email||"")}</span></div><button type="button" class="acm-x" data-acmx aria-label="Close account menu">${ACM_I.up}</button></div>`
+  +`<div class="acm-tags"><span class="acm-role">${R}</span>${tags.map(x=>`<span class="acm-tag">${esc(x)}</span>`).join("")}</div>`
+  +`<div role="menu" id="acmList" aria-label="Account"><div class="acm-sep" role="separator"></div>`
+  +it("a",'href="#profile"',ACM_I.user,"My profile")
+  +it("a",'href="#welcome"',ACM_I.spark,"Interests",n)
+  +(adm?it("button",'type="button" data-admin',ACM_I.shield,"Admin console",ACM_I.ext):"")
+  +`<div class="acm-sep" role="separator"></div><button type="button" role="menuitem" tabindex="-1" class="acm-it acm-out" data-acmout aria-describedby="acmOutHint"><span class="acm-fill" aria-hidden="true"></span>${ACM_I.out}<span class="acm-ol">Sign out</span><span class="acm-v">Hold</span></button></div>`
+  +`<span id="acmOutHint" class="acm-sr">Press and hold to sign out. You can also sign out from your profile page.</span>`;
+ if(acmOpen){const f=acmItems()[0];f&&f.focus({preventScroll:true})}};
+const acmHoldStart=b=>{if(acmHold)return;const f=b.querySelector(".acm-fill"),l=b.querySelector(".acm-ol");clearTimeout(b._h);b.classList.remove("hint");l.textContent="Sign out";
+ f.style.transition=`transform ${ACM_HOLD}ms linear`;f.style.transform="scaleX(1)";
+ acmHold={b,t:setTimeout(()=>{acmHold=null;l.textContent="Signing out…";const x=document.createElement("button");x.type="button";x.hidden=true;x.setAttribute("data-out","");document.body.appendChild(x);x.click();x.remove();setTimeout(()=>acmSetOpen(false,false),60)},ACM_HOLD)}};
+const acmHoldStop=early=>{if(!acmHold)return;const{b,t}=acmHold;clearTimeout(t);acmHold=null;const f=b.querySelector(".acm-fill");f.style.transition="transform .25s ease-out";f.style.transform="scaleX(0)";
+ if(early&&acmOpen){const l=b.querySelector(".acm-ol");l.textContent="Keep holding";b.classList.add("hint");clearTimeout(b._h);b._h=setTimeout(()=>{l.textContent="Sign out";b.classList.remove("hint")},1400)}};
+(()=>{const t=$("meBtn"),P=$("acmMenu");if(!t||!P)return;
+ t.addEventListener("click",()=>acmSetOpen(!acmOpen));
+ t.addEventListener("keydown",e=>{if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(!acmOpen)acmSetOpen(true,e.key=="ArrowUp"?"last":"first")}});
+ P.addEventListener("keydown",e=>{const ob=e.target.closest&&e.target.closest("[data-acmout]");
+  if(ob&&(e.key=="Enter"||e.key==" ")){e.preventDefault();if(!e.repeat)acmHoldStart(ob);return}
+  const it=acmItems(),i=it.indexOf(document.activeElement);
+  if(e.key=="Escape"){e.preventDefault();acmSetOpen(false)}
+  else if(e.key=="Tab"){acmSetOpen(false)}
+  else if((e.key=="ArrowDown"||e.key=="ArrowUp")&&it.length){e.preventDefault();it[e.key=="ArrowDown"?(i+1)%it.length:(i<=0?it.length-1:i-1)].focus()}
+  else if((e.key=="Home"||e.key=="End")&&it.length){e.preventDefault();it[e.key=="Home"?0:it.length-1].focus()}});
+ P.addEventListener("keyup",e=>{if(e.target.closest&&e.target.closest("[data-acmout]")&&(e.key=="Enter"||e.key==" "))acmHoldStop(true)});
+ P.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-acmout]");if(!b||e.button!==0)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.focus({preventScroll:true});acmHoldStart(b)});
+ ["pointerup","pointercancel"].forEach(ev=>P.addEventListener(ev,()=>acmHoldStop(true)));
+ P.addEventListener("focusout",e=>{if(acmHold&&e.target==acmHold.b)acmHoldStop(true)});
+ P.addEventListener("contextmenu",e=>{if(e.target.closest("[data-acmout]"))e.preventDefault()});
+ P.addEventListener("click",e=>{if(e.target.closest("[data-acmx]")){acmSetOpen(false);return}if(e.target.closest('a[role="menuitem"],[data-admin]'))acmSetOpen(false,false)});
+ document.addEventListener("pointerdown",e=>{if(acmOpen&&!e.target.closest("#acm"))acmSetOpen(false,false)});
+ addEventListener("hashchange",()=>acmSetOpen(false,false));
+ addEventListener("blur",()=>acmHoldStop(false))})();
+
 const render=keep=>{if(holdUI)return;const y=scrollY;let r=(location.hash.slice(1))||"home";if(r=="admin"){location.replace("admin.html");return}let v=views[r]?r:"home";if(!ready)v="loading";else if(!user||!prof||recovery)v="signin";else if(v=="signin")v="home";
 if(v=="welcome"&&keep!==1)pick=[...(me().interests||[])];const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
 $("nav").innerHTML=out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}">${p[1]}${navBadge(p[0])}</a>`).join("");
-$("meBtn").textContent=out?"Sign in":(me().name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase());$("meBtn").href=out?"#signin":"#profile";$("meBtn").setAttribute("aria-label",out?"Sign in":"My profile");
+acmRender(out);
 $("app").innerHTML=(isDemo()&&!out?`<div class="demo-bar"><span>✦ Demo account</span><span style="font-weight:400">Sample data only. Anything you do stays in this browser.</span><button type="button" data-exitdemo>Exit demo</button></div>`:"")+views[v]();window.scrollTo(0,keep===1?y:0);mountSignin();lfAfter(out);evAfter(out);pvAfter(out);bdAfter(out);shAfter(out);gaView(v)};
 addEventListener("hashchange",render);addEventListener("hashchange",()=>{if(location.hash=="#demo"&&!(user&&prof))enterDemo()});
 
