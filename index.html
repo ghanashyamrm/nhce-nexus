@@ -202,6 +202,14 @@ nav a.cur .badge{background:#0b0920;color:#ffb8ec}
 .sh-rej{margin-top:10px;display:grid;gap:8px}
 .sh-rej .acts{display:flex;gap:8px;flex-wrap:wrap}
 </style>
+<style>
+/* Password eye button */
+button.eyebtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;border:0;border-radius:12px;background:transparent;color:#a9a5d6;box-shadow:none;text-transform:none;cursor:pointer;transition:color .15s,background .15s}
+button.eyebtn:hover{color:var(--ink);background:rgba(255,255,255,.07);box-shadow:none;filter:none}
+button.eyebtn:active{transform:translateY(-50%) scale(.92)}
+button.eyebtn[aria-pressed="true"]{color:#8fd8ff}
+input::-ms-reveal,input::-ms-clear{display:none}
+</style>
 </head>
 
 
@@ -395,7 +403,8 @@ const allInterests=["Embedded","IoT","Web dev","App dev","AI / ML","Robotics","A
 let tab="in",pick=[];
 const back=()=>location.origin+location.pathname;
 const fld=(id,label,inp,hint="")=>`<div><label for="${id}" style="display:block;font:700 12px 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:6px">${label}</label>${inp}<div id="${id}E" style="color:#ff8fb5;font-size:13px;min-height:18px;margin-top:4px;font-weight:700">${hint}</div></div>`;
-const pw=(id,ph,ac)=>`<div style="position:relative"><input id="${id}" type="password" placeholder="${ph}" autocomplete="${ac}" required minlength="8" style="padding-right:76px"><button type="button" data-eye="${id}" class="btn ghost" style="position:absolute;right:4px;top:3px;min-height:36px;padding:0 10px;box-shadow:none;font-size:12px">Show</button></div>`;
+const EYE_ON=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,EYE_OFF=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.6M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>`;
+const pw=(id,ph,ac)=>`<div style="position:relative"><input id="${id}" type="password" placeholder="${ph}" autocomplete="${ac}" required minlength="8" style="padding-right:52px"><button type="button" data-eye="${id}" class="eyebtn" aria-label="Show password" title="Show password" aria-pressed="false">${EYE_ON}</button></div>`;
 const busy=(f,on,label)=>{const b=$(f)?.querySelector("button.btn:not([data-eye])");if(b){b.disabled=on;b.style.opacity=on?.6:1;if(label)b.textContent=label}};
 const panel=inner=>`<section style="min-height:100vh;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));border-bottom:1px solid var(--line)">
 <style>.side{position:relative;overflow:hidden;background:radial-gradient(circle at 25% 15%,rgba(255,184,236,.28),transparent 50%),radial-gradient(circle at 85% 85%,rgba(143,216,255,.25),transparent 50%);color:var(--ink);padding:48px clamp(20px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:22px;border-right:1px solid var(--line)}.stk{display:grid;gap:14px;max-width:440px}.stk div{border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 34px rgba(109,76,255,.28);backdrop-filter:blur(12px);padding:14px 16px;font-weight:700;display:flex;justify-content:space-between;gap:10px}.tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:99px;padding:4px;gap:4px;margin-bottom:24px;background:rgba(10,8,35,.5)}.tabs button{border:0;box-shadow:none;min-height:44px;background:transparent;color:var(--mute)}.tabs button.on{background:var(--holo);color:#0b0920}@media(max-width:820px){.side{order:2;border-right:0;border-top:1px solid var(--line)}.side .stk{display:none}}.two{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}.meter{height:8px;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;width:0;transition:.2s}.note{border:1px solid var(--line);border-radius:14px;background:var(--lime);color:#0b0920;padding:12px 14px;font-weight:700;margin-bottom:18px}</style>
@@ -1005,7 +1014,7 @@ if(d.rmph!==undefined){mkPhotos.splice(+d.rmph,1);const pv=$("mkPrev");if(pv)pv.
 if(d.cyc){const it=st.items.find(x=>x.id==d.cyc),ph=((it&&it.ph)||[]).filter(okPh);if(ph.length>1){const i=phIdx[d.cyc]=((phIdx[d.cyc]||0)+1)%ph.length;b.querySelector("img").src=ph[i];const n=b.querySelector(".mk-n");if(n)n.textContent=`${i+1}/${ph.length}`}return}
 if(b.hasAttribute("data-demo")){enterDemo();return}if(b.hasAttribute("data-exitdemo")){exitDemo();return}
 if(d.tab){tab=d.tab;note="";render();return}
-if(d.eye){const i=$(d.eye),sh=i.type=="password";i.type=sh?"text":"password";b.textContent=sh?"Hide":"Show";return}
+if(d.eye){const i=$(d.eye);if(!i)return;const sh=i.type=="password",L=sh?"Hide password":"Show password";i.type=sh?"text":"password";b.innerHTML=sh?EYE_OFF:EYE_ON;b.setAttribute("aria-label",L);b.title=L;b.setAttribute("aria-pressed",String(sh));return}
 if(d.pick){const i=pick.indexOf(d.pick);i<0?pick.push(d.pick):pick.splice(i,1);render(1);return}
 if(b.hasAttribute("data-done")){if(pick.length<3)return;if(demo){prof.interests=[...pick];location.hash="home";toast("You're all set!");return}b.disabled=true;sb.from("profiles").update({interests:pick}).eq("id",user.id).select().single().then(({data,error})=>{if(error){b.disabled=false;toast("Couldn't save. Try again.");return}prof=data;location.hash="home";toast("You're all set!")});return}
 if(b.hasAttribute("data-out")){if(demo){exitDemo();return}sb.auth.signOut().then(()=>{tab="in";location.hash="home";toast("Signed out")});return}

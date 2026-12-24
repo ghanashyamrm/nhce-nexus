@@ -233,6 +233,14 @@ nav a.cur .badge{background:#0b0920;color:#ffb8ec}
 #ovTip{position:fixed;z-index:60;display:none;pointer-events:none;background:#15112f;border:1px solid var(--line);color:var(--ink);font:13px "Space Grotesk",sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:260px}
 div.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
 </style>
+<style>
+/* Password eye button */
+button.eyebtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;border:0;border-radius:12px;background:transparent;color:#a9a5d6;box-shadow:none;text-transform:none;cursor:pointer;transition:color .15s,background .15s}
+button.eyebtn:hover{color:var(--ink);background:rgba(255,255,255,.07);box-shadow:none;filter:none}
+button.eyebtn:active{transform:translateY(-50%) scale(.92)}
+button.eyebtn[aria-pressed="true"]{color:#8fd8ff}
+input::-ms-reveal,input::-ms-clear{display:none}
+</style>
 </head>
 <body class="gated">
 <style>
@@ -432,7 +440,8 @@ img.onload=()=>{const m=900,sc=Math.min(1,m/Math.max(img.naturalWidth,img.natura
 img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("decode"))};img.src=url});
 const allInterests=["Embedded","IoT","Web dev","App dev","AI / ML","Robotics","Automotive","Photography","Music","Gaming","Startups","Design","Competitive coding","Sports"];
 const fld=(id,label,inp,hint="")=>`<div><label for="${id}" style="display:block;font:700 12px 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:6px">${label}</label>${inp}<div id="${id}E" style="color:#ff8fb5;font-size:13px;min-height:18px;margin-top:4px;font-weight:700">${hint}</div></div>`;
-const pw=(id,ph,ac)=>`<div style="position:relative"><input id="${id}" type="password" placeholder="${ph}" autocomplete="${ac}" required minlength="8" style="padding-right:76px"><button type="button" data-eye="${id}" class="btn ghost" style="position:absolute;right:4px;top:3px;min-height:36px;padding:0 10px;box-shadow:none;font-size:12px">Show</button></div>`;
+const EYE_ON=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,EYE_OFF=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.6M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>`;
+const pw=(id,ph,ac)=>`<div style="position:relative"><input id="${id}" type="password" placeholder="${ph}" autocomplete="${ac}" required minlength="8" style="padding-right:52px"><button type="button" data-eye="${id}" class="eyebtn" aria-label="Show password" title="Show password" aria-pressed="false">${EYE_ON}</button></div>`;
 const busy=(f,on,label)=>{const b=$(f)?.querySelector("button.btn:not([data-eye])");if(b){b.disabled=on;b.style.opacity=on?.6:1;if(label)b.textContent=label}};
 const err=(id,m)=>{if($(id+"E"))$(id+"E").textContent=m;return m?1:0};
 const adminView=()=>{evEnsure();pvEnsure();const full=myRole()=="admin",T=TT[admTab]||TT.overview;
@@ -526,7 +535,7 @@ document.addEventListener("click",e=>{
   if(b.hasAttribute("data-home")){location.href="./";return}
   if(b.hasAttribute("data-retry")){step="loading";render();regate();return}
   if(b.hasAttribute("data-copykey")){const k=(enr&&enr.totp&&enr.totp.secret)||"";(navigator.clipboard?navigator.clipboard.writeText(k):Promise.reject()).then(()=>toast("Key copied"),()=>toast("Couldn't copy. Select the key and copy it"));return}
-  if(d.eye){const i=$(d.eye),sh=i.type=="password";i.type=sh?"text":"password";b.textContent=sh?"Hide":"Show";return}
+  if(d.eye){const i=$(d.eye);if(!i)return;const sh=i.type=="password",L=sh?"Hide password":"Show password";i.type=sh?"text":"password";b.innerHTML=sh?EYE_OFF:EYE_ON;b.setAttribute("aria-label",L);b.title=L;b.setAttribute("aria-pressed",String(sh));return}
   if(step!="ok")return;
   if(d.admtab){location.hash=d.admtab;return}
   if(d.admgo){cmTab="events";aePreset=d.admgo;goForm=true;if(location.hash!="#content")location.hash="content";else render(1);return}
