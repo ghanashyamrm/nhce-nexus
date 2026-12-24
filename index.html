@@ -278,31 +278,26 @@ button.acm-x:hover{background:rgba(255,255,255,.07);color:var(--ink);filter:none
 .avp-ticks{display:block;width:100%;height:100%;stroke:rgba(200,190,255,.4);stroke-width:1.2;stroke-linecap:round}
 .avp-ticks .big{stroke:rgba(200,190,255,.75);stroke-width:1.6}
 .avp-mark{position:absolute;top:-3px;left:50%;width:0;height:0;margin-left:-6px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:10px solid #ffb8ec;filter:drop-shadow(0 0 6px rgba(255,184,236,.75))}
-.avp-coin{position:relative;width:132px;height:132px;min-height:0;padding:0;border:4px solid transparent;border-radius:50%;background:linear-gradient(#1d1640,#1d1640) padding-box,var(--holo) border-box;box-shadow:0 9px 0 -1px #2a2052,0 9px 0 3px rgba(196,167,255,.35),0 18px 34px rgba(80,50,200,.45),0 0 30px rgba(196,167,255,.3);cursor:grab;touch-action:pan-y;text-transform:none;-webkit-user-select:none;user-select:none}
-.avp-coin:hover{filter:none;box-shadow:0 9px 0 -1px #2a2052,0 9px 0 3px rgba(196,167,255,.45),0 18px 34px rgba(80,50,200,.5),0 0 40px rgba(196,167,255,.45)}
-.avp-coin:active{cursor:grabbing;transform:none}
+.avp-coin{position:relative;width:132px;height:132px;min-height:0;padding:0;border:4px solid transparent;border-radius:50%;background:linear-gradient(#1d1640,#1d1640) padding-box,var(--holo) border-box;box-shadow:0 9px 0 -1px #2a2052,0 9px 0 3px rgba(196,167,255,.35),0 18px 34px rgba(80,50,200,.45),0 0 30px rgba(196,167,255,.3);-webkit-user-select:none;user-select:none}
 .avp-face{display:block;width:100%;height:100%;overflow:hidden;border-radius:50%;pointer-events:none}
 .avp-face svg,.avp-slot svg{display:block;width:100%;height:100%}
 .avp-face .av-eyes{transform-box:fill-box;transform-origin:center;transform:translate(var(--ex,0px),var(--ey,0px)) scaleY(var(--bl,1));transition:transform .12s ease-out}
 .avp-cap{display:grid;gap:2px;margin-top:8px}
 .avp-cap b{max-width:260px;overflow:hidden;font:700 15px "Space Grotesk",sans-serif;white-space:nowrap;text-overflow:ellipsis}
 .avp-cap span{color:var(--mute);font:400 12px "Space Mono",monospace;letter-spacing:.06em}
-.avp-row{display:flex;align-items:center;gap:10px;margin-top:16px}
+.avp-row{display:flex;justify-content:center;margin-top:16px}
 .avp-slots{display:grid;grid-template-columns:repeat(5,40px);gap:8px}
 button.avp-slot{display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;overflow:hidden;border:2px solid transparent;border-radius:50%;background:rgba(255,255,255,.06);box-shadow:none}
 button.avp-slot:hover{border-color:rgba(200,190,255,.55);filter:none;box-shadow:none}
 button.avp-slot.on{border:2px dashed rgba(200,190,255,.6);background:transparent}
 .avp-dot{width:8px;height:8px;border-radius:50%;background:var(--holo);box-shadow:0 0 10px rgba(196,167,255,.85)}
-button.avp-dice{display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.07);color:var(--ink);box-shadow:none}
-button.avp-dice:hover{background:rgba(255,255,255,.12);filter:none;box-shadow:0 0 18px rgba(160,130,255,.35)}
-.avp-dice svg{width:22px;height:22px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .avp-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
 .avp-acts .btn[disabled]{opacity:.55;cursor:default}
-.avp-coin:focus-visible,button.avp-slot:focus-visible,button.avp-dice:focus-visible{outline:2px solid #8fd8ff;outline-offset:3px}
+button.avp-slot:focus-visible{outline:2px solid #8fd8ff;outline-offset:3px}
 .acm-av svg{display:block;width:100%;height:100%;border-radius:50%}
 .acm-av.has-av{background:var(--holo) border-box;overflow:hidden}
 @media(max-width:400px){.avp-slots{grid-template-columns:repeat(5,36px);gap:6px}button.avp-slot{width:36px;height:36px}}
-@media(prefers-reduced-motion:reduce){.avp-bezel,.avp-dice svg,.avp-face .av-eyes{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.avp-bezel,.avp-face .av-eyes{transition:none!important}}
 </style>
 </head>
 
@@ -1229,58 +1224,45 @@ function svg(seed,opt={}){const f=typeof seed=="object"?seed:face(seed),cx=50,cy
 return {face,svg,LONG,SHORT}})();
 
 
-/* Avatar picker */
-const AV_PRESETS=[184,177,146,142,254,108,719,40,185,294],AV_MAX=100000,AV_RE=/^a1:(\d{1,5})$/;
+/* Avatar picker: students choose one of the preset faces */
+const AV_PRESETS=[184,177,146,142,254,108,719,40,185,294],AV_RE=/^a1:(\d{1,5})$/;
 const avNum=v=>{const m=AV_RE.exec(v||"");return m?+m[1]:null};
-const avNo=n=>"No. "+String(n).padStart(3,"0");
-const avRand=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]%AV_MAX}catch(e){return Math.floor(Math.random()*AV_MAX)}};
+const avLabel=n=>{const i=AV_PRESETS.indexOf(n);return i<0?"Your current avatar":`Option ${i+1} of ${AV_PRESETS.length}`};
 const avRM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-const AV_DICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4.5"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>';
 const AV_TICKS=(()=>{let t="";for(let i=0;i<60;i++){const a=i*Math.PI/30,big=i%5==0,r1=big?76:80,r2=85,p=x=>x.toFixed(1);t+=`<line${big?' class="big"':""} x1="${p(88+Math.sin(a)*r1)}" y1="${p(88-Math.cos(a)*r1)}" x2="${p(88+Math.sin(a)*r2)}" y2="${p(88-Math.cos(a)*r2)}"/>`}return `<svg class="avp-ticks" viewBox="0 0 176 176" aria-hidden="true" focusable="false">${t}</svg>`})();
-let avCur=null,avBusy=false,avSaving=false,avAngle=0,avDiceA=0;
+let avCur=null,avWant=null,avBusy=false,avSaving=false,avAngle=0;
 const avSaved=()=>avNum((me()||{}).avatar);
 const avCard=()=>{const s=avSaved();if(avCur==null)avCur=s??AV_PRESETS[0];const f=AVF.face(avCur),u=me()||{},sel=AV_PRESETS.indexOf(avCur),dirty=avCur!==s;
- return `<div class="card avp" id="avp"><h3>Pick your avatar</h3><p class="mute avp-sub">Spin it or pick one. It shows in your account menu.</p>`
+ return `<div class="card avp" id="avp"><h3>Pick your avatar</h3><p class="mute avp-sub">Choose one of these faces. It shows in your account menu.</p>`
  +`<div class="avp-stage"><div class="avp-bezel" id="avpBezel" style="transform:rotate(${avAngle}deg)">${AV_TICKS}</div><i class="avp-mark" aria-hidden="true"></i>`
- +`<button type="button" class="avp-coin" id="avpCoin" aria-label="Avatar: ${esc(f.desc)}. Press for the next face, or use the arrow keys."><span class="avp-face" id="avpFace">${AVF.svg(avCur)}</span></button></div>`
- +`<div class="avp-cap"><b>${esc(u.name||"")}</b><span id="avpNo">${avNo(avCur)}</span></div>`
- +`<div class="avp-row"><div class="avp-slots" role="radiogroup" aria-label="Avatar options">${AV_PRESETS.map((n,i)=>`<button type="button" role="radio" class="avp-slot${i==sel?" on":""}" data-avslot="${i}" aria-checked="${i==sel}" tabindex="${i==(sel<0?0:sel)?0:-1}" aria-label="Option ${i+1}: ${esc(AVF.face(n).desc)}">${i==sel?'<i class="avp-dot"></i>':AVF.svg(n)}</button>`).join("")}</div>`
- +`<button type="button" class="avp-dice" data-avshuffle aria-label="Shuffle avatar" title="Shuffle">${AV_DICE.replace("<svg",`<svg style="transform:rotate(${avDiceA}deg)"`)}</button></div>`
+ +`<div class="avp-coin" id="avpCoin" role="img" aria-label="Your avatar: ${esc(f.desc)}"><span class="avp-face" id="avpFace">${AVF.svg(avCur)}</span></div></div>`
+ +`<div class="avp-cap"><b>${esc(u.name||"")}</b><span id="avpNo">${avLabel(avCur)}</span></div>`
+ +`<div class="avp-row"><div class="avp-slots" role="radiogroup" aria-label="Avatar options">${AV_PRESETS.map((n,i)=>`<button type="button" role="radio" class="avp-slot${i==sel?" on":""}" data-avslot="${i}" aria-checked="${i==sel}" tabindex="${i==(sel<0?0:sel)?0:-1}" aria-label="Option ${i+1}: ${esc(AVF.face(n).desc)}">${i==sel?'<i class="avp-dot"></i>':AVF.svg(n)}</button>`).join("")}</div></div>`
  +`<div class="avp-acts"><button type="button" class="btn" data-avsave ${dirty?"":"disabled"}>${dirty?"Save avatar":"Saved"}</button>${s!=null?'<button type="button" class="btn ghost" data-avclear>Use initials</button>':""}</div>`
  +`<p class="acm-sr" aria-live="polite" id="avpLive"></p></div>`};
 const avSync=()=>{const p=$("avp");if(!p)return;const s=avSaved(),sel=AV_PRESETS.indexOf(avCur),dirty=avCur!==s,f=AVF.face(avCur),foc=document.activeElement;
  p.querySelectorAll("[data-avslot]").forEach(b=>{const i=+b.dataset.avslot,on=i==sel;if(b.classList.contains("on")!==on){b.classList.toggle("on",on);b.innerHTML=on?'<i class="avp-dot"></i>':AVF.svg(AV_PRESETS[i])}b.setAttribute("aria-checked",String(on))});
  const slots=[...p.querySelectorAll("[data-avslot]")],keep=slots.includes(foc)?foc:slots[sel<0?0:sel];slots.forEach(b=>b.tabIndex=b===keep?0:-1);
  const sv=p.querySelector("[data-avsave]");if(sv){sv.disabled=!dirty;sv.textContent=dirty?"Save avatar":"Saved"}
- $("avpNo").textContent=avNo(avCur);$("avpCoin").setAttribute("aria-label",`Avatar: ${f.desc}. Press for the next face, or use the arrow keys.`);$("avpLive").textContent="Avatar: "+f.desc};
+ $("avpNo").textContent=avLabel(avCur);$("avpCoin").setAttribute("aria-label","Your avatar: "+f.desc);$("avpLive").textContent="Avatar: "+f.desc};
 const avFlip=async(n,speed=1,dir=1)=>{const c=$("avpFace"),bz=$("avpBezel");if(!c)return;avAngle+=dir*12;
  if(bz){bz.style.transition=avRM()?"none":`transform ${Math.round(420*speed)}ms cubic-bezier(.2,.8,.2,1)`;bz.style.transform=`rotate(${avAngle}deg)`}
  if(avRM()||!c.animate){c.innerHTML=AVF.svg(n);return}const h=Math.round(140*speed);
  await c.animate([{transform:"rotateY(0deg)"},{transform:`rotateY(${dir*90}deg)`}],{duration:h,easing:"ease-in"}).finished.catch(()=>{});
  c.innerHTML=AVF.svg(n);
  await c.animate([{transform:`rotateY(${-dir*90}deg)`},{transform:"rotateY(0deg)"}],{duration:Math.round(h*1.5),easing:"cubic-bezier(.2,.9,.3,1.15)"}).finished.catch(()=>{})};
-const avGo=async(n,spins=1,dir=1)=>{if(avBusy||n===avCur&&spins<2)return;avBusy=true;
- try{if(spins>1){const d=document.querySelector("#avp [data-avshuffle] svg");avDiceA+=360;if(d)d.style.transform=`rotate(${avDiceA}deg)`}
-  for(let k=1;k<spins;k++)await avFlip(avRand(),.4+.12*k,dir);avCur=n;await avFlip(n,1,dir);avSync()}finally{avBusy=false}};
-const avStep=d=>avGo(((avCur??0)+d+AV_MAX)%AV_MAX,1,d<0?-1:1);
+const avGo=async(n,dir=1)=>{avWant=n;if(avBusy)return;avBusy=true;
+ try{while(avWant!==avCur){const t=avWant;avCur=t;avSync();await avFlip(t,1,dir)}}finally{avBusy=false}};
 const avSave=async v=>{if(avSaving)return;avSaving=true;const b=document.querySelector(v?"#avp [data-avsave]":"#avp [data-avclear]");if(b){b.disabled=true;b.textContent=v?"Saving…":"Removing…"}
  try{await avPersist(v);if(!v)avCur=null;toast(v?"Avatar saved":"Back to your initials");render(1)}
  catch(e){toast("Couldn't save your avatar. Try again.");if(b){b.disabled=false;b.textContent=v?"Save avatar":"Use initials"}}finally{avSaving=false}};
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#avp [data-avslot],#avp [data-avshuffle],#avp [data-avsave],#avp [data-avclear],#avpCoin");if(!t)return;
- if(t.id=="avpCoin"){if(e.detail===0)avStep(1);return}
- if(t.dataset.avslot!=null){const i=+t.dataset.avslot,n=AV_PRESETS[i];avGo(n,1,i>AV_PRESETS.indexOf(avCur)?1:-1)}
- else if(t.hasAttribute("data-avshuffle"))avGo(avRand(),5)
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#avp [data-avslot],#avp [data-avsave],#avp [data-avclear]");if(!t)return;
+ if(t.dataset.avslot!=null){const i=+t.dataset.avslot;avGo(AV_PRESETS[i],i>AV_PRESETS.indexOf(avCur)?1:-1)}
  else if(t.hasAttribute("data-avsave"))avSave("a1:"+avCur)
  else if(t.hasAttribute("data-avclear"))avSave(null)});
-let avDrag=null;
-document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest("#avpCoin");if(!c||e.button!==0)return;avDrag={x:e.clientX,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(_){}});
-document.addEventListener("pointerup",e=>{if(!avDrag||e.pointerId!==avDrag.id)return;const dx=e.clientX-avDrag.x;avDrag=null;avStep(dx>28?-1:1)});
-document.addEventListener("pointercancel",()=>{avDrag=null});
-document.addEventListener("keydown",e=>{const t=e.target;if(!t||!t.closest)return;
- if(t.id=="avpCoin"&&(e.key=="ArrowRight"||e.key=="ArrowLeft")){e.preventDefault();avStep(e.key=="ArrowRight"?1:-1);return}
- if(!t.closest("#avp .avp-slots"))return;const sl=[...document.querySelectorAll("#avp [data-avslot]")],i=sl.indexOf(t);if(i<0)return;
+document.addEventListener("keydown",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#avp .avp-slots"))return;const sl=[...document.querySelectorAll("#avp [data-avslot]")],i=sl.indexOf(t);if(i<0)return;
  let j=null;if(e.key=="ArrowRight"||e.key=="ArrowDown")j=(i+1)%sl.length;else if(e.key=="ArrowLeft"||e.key=="ArrowUp")j=(i-1+sl.length)%sl.length;else if(e.key=="Home")j=0;else if(e.key=="End")j=sl.length-1;
- if(j==null)return;e.preventDefault();sl.forEach((b,k)=>b.tabIndex=k==j?0:-1);sl[j].focus();avGo(AV_PRESETS[j],1,j>i?1:-1)});
+ if(j==null)return;e.preventDefault();sl.forEach((b,k)=>b.tabIndex=k==j?0:-1);sl[j].focus();avGo(AV_PRESETS[j],j>i?1:-1)});
 document.addEventListener("pointermove",e=>{if(avRM())return;const c=$("avpCoin"),g=c&&c.querySelector(".av-eyes");if(!g)return;const r=c.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/260);
  g.style.setProperty("--ex",(dx/d*1.4*k).toFixed(2)+"px");g.style.setProperty("--ey",(dy/d*1.1*k).toFixed(2)+"px")},{passive:true});
 (function avBlink(){setTimeout(()=>{const g=document.querySelector("#avpFace .av-eyes");if(g&&!avRM()&&document.visibilityState=="visible"){g.style.setProperty("--bl",".08");setTimeout(()=>g.style.setProperty("--bl","1"),130)}avBlink()},2400+Math.random()*3600)})();
