@@ -1599,5 +1599,14 @@ ready=true;render(1)},0)});
 sb.auth.getSession().then(async({data})=>{if(data.session&&st.remember===false&&!ss){await sb.auth.signOut();return}})}
 }
 </script>
+<style>
+/* Smoother scrolling */
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 50% at 85% 0%,rgba(178,107,255,.28),transparent 60%),radial-gradient(ellipse 50% 40% at 0% 40%,rgba(80,140,255,.18),transparent 60%),radial-gradient(ellipse 50% 40% at 70% 100%,rgba(255,120,220,.14),transparent 60%),linear-gradient(var(--grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/32px 32px,var(--bg);transform:translateZ(0)}
+:root{--card:rgba(24,21,52,.74)}
+.card,.btn.ghost,.hm-band{-webkit-backdrop-filter:none;backdrop-filter:none}
+.spark{will-change:transform,opacity}
+.scroller{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+</style>
 </body>
 </html>
