@@ -1225,7 +1225,7 @@ return {face,svg,LONG,SHORT}})();
 
 
 /* Avatar picker: students choose one of the preset faces */
-const AV_PRESETS=[184,177,146,142,254,108,719,40,185,294],AV_RE=/^a1:(\d{1,5})$/;
+const AV_PRESETS=[184,177,146,142,254,108,719,40,185,294,37,24,435,8821,12033,150,172,601,2278,1619],AV_RE=/^a1:(\d{1,5})$/;
 const avNum=v=>{const m=AV_RE.exec(v||"");return m?+m[1]:null};
 const avLabel=n=>{const i=AV_PRESETS.indexOf(n);return i<0?"Your current avatar":`Option ${i+1} of ${AV_PRESETS.length}`};
 const avRM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
