@@ -265,6 +265,45 @@ button.acm-x:hover{background:rgba(255,255,255,.07);color:var(--ink);filter:none
 .int-err{min-height:18px;margin-top:6px;color:#ff8fb5;font-size:13px;font-weight:700}
 .btn.ghost.int-own{border-style:dashed}
 </style>
+<style>
+/* Avatar picker (after Kokonut UI's avatar-picker) */
+.prof-cols{display:grid;gap:16px;grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}
+.prof-cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-content:start}
+@media(max-width:820px){.prof-cols{grid-template-columns:minmax(0,1fr)}}
+.avp{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 20px}
+.avp h3,.avp-sub{align-self:stretch;text-align:left}
+.avp-sub{margin:4px 0 4px;font-size:14px}
+.avp-stage{position:relative;display:grid;place-items:center;width:176px;height:176px;margin:16px auto 8px;perspective:640px}
+.avp-bezel{position:absolute;inset:0;border:1px solid var(--line);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.02) 58%,rgba(255,255,255,.07))}
+.avp-ticks{display:block;width:100%;height:100%;stroke:rgba(200,190,255,.4);stroke-width:1.2;stroke-linecap:round}
+.avp-ticks .big{stroke:rgba(200,190,255,.75);stroke-width:1.6}
+.avp-mark{position:absolute;top:-3px;left:50%;width:0;height:0;margin-left:-6px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:10px solid #ffb8ec;filter:drop-shadow(0 0 6px rgba(255,184,236,.75))}
+.avp-coin{position:relative;width:132px;height:132px;min-height:0;padding:0;border:4px solid transparent;border-radius:50%;background:linear-gradient(#1d1640,#1d1640) padding-box,var(--holo) border-box;box-shadow:0 9px 0 -1px #2a2052,0 9px 0 3px rgba(196,167,255,.35),0 18px 34px rgba(80,50,200,.45),0 0 30px rgba(196,167,255,.3);cursor:grab;touch-action:pan-y;text-transform:none;-webkit-user-select:none;user-select:none}
+.avp-coin:hover{filter:none;box-shadow:0 9px 0 -1px #2a2052,0 9px 0 3px rgba(196,167,255,.45),0 18px 34px rgba(80,50,200,.5),0 0 40px rgba(196,167,255,.45)}
+.avp-coin:active{cursor:grabbing;transform:none}
+.avp-face{display:block;width:100%;height:100%;overflow:hidden;border-radius:50%;pointer-events:none}
+.avp-face svg,.avp-slot svg{display:block;width:100%;height:100%}
+.avp-face .av-eyes{transform-box:fill-box;transform-origin:center;transform:translate(var(--ex,0px),var(--ey,0px)) scaleY(var(--bl,1));transition:transform .12s ease-out}
+.avp-cap{display:grid;gap:2px;margin-top:8px}
+.avp-cap b{max-width:260px;overflow:hidden;font:700 15px "Space Grotesk",sans-serif;white-space:nowrap;text-overflow:ellipsis}
+.avp-cap span{color:var(--mute);font:400 12px "Space Mono",monospace;letter-spacing:.06em}
+.avp-row{display:flex;align-items:center;gap:10px;margin-top:16px}
+.avp-slots{display:grid;grid-template-columns:repeat(5,40px);gap:8px}
+button.avp-slot{display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;overflow:hidden;border:2px solid transparent;border-radius:50%;background:rgba(255,255,255,.06);box-shadow:none}
+button.avp-slot:hover{border-color:rgba(200,190,255,.55);filter:none;box-shadow:none}
+button.avp-slot.on{border:2px dashed rgba(200,190,255,.6);background:transparent}
+.avp-dot{width:8px;height:8px;border-radius:50%;background:var(--holo);box-shadow:0 0 10px rgba(196,167,255,.85)}
+button.avp-dice{display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.07);color:var(--ink);box-shadow:none}
+button.avp-dice:hover{background:rgba(255,255,255,.12);filter:none;box-shadow:0 0 18px rgba(160,130,255,.35)}
+.avp-dice svg{width:22px;height:22px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.avp-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+.avp-acts .btn[disabled]{opacity:.55;cursor:default}
+.avp-coin:focus-visible,button.avp-slot:focus-visible,button.avp-dice:focus-visible{outline:2px solid #8fd8ff;outline-offset:3px}
+.acm-av svg{display:block;width:100%;height:100%;border-radius:50%}
+.acm-av.has-av{background:var(--holo) border-box;overflow:hidden}
+@media(max-width:400px){.avp-slots{grid-template-columns:repeat(5,36px);gap:6px}button.avp-slot{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){.avp-bezel,.avp-dice svg,.avp-face .av-eyes{transition:none!important}}
+</style>
 </head>
 
 
@@ -440,7 +479,7 @@ projects:()=>head("Project Match","Post an idea, list the skills you need, and f
 market:()=>head("Campus Marketplace","Buy, sell or swap textbooks, drawing kits, calculators and components with other NHCE students.",`<button class="btn" data-open="mkF">+ List an item</button>`)+`<div class="wrap">${form("mkF",`<input id="mkT" placeholder="Item name" required aria-label="Item name"><input id="mkP" type="number" min="0" placeholder="Price in ₹" required aria-label="Price"><select id="mkK" aria-label="Category"><option>Books</option><option>Drawing</option><option>Calculator</option><option>Lab</option><option>Electronics</option></select><div style="grid-column:1/-1"><label class="ph-drop"><input id="mkPh" class="vh" type="file" accept="image/jpeg,image/png,image/webp" multiple><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Add photos<small>Up to 3 · tap to choose or drop here · first one is the cover</small></span></label><div id="mkPrev" class="ph-prev">${phPrev()}</div></div>`,"List item")}${filters(market,"k")}<div class="grid" id="list">${[...st.items].reverse().concat(market).map(mkCard).join("")}</div><p class="mute" style="font-size:13px;margin-top:18px">Sample listings. Meet on campus to exchange.</p></div>`,
 study:()=>head("Study Hub","Notes, viva questions and practice material shared by students. Uploads are checked by moderators.")+`<div class="wrap" style="padding-top:28px"><div style="display:grid;gap:12px">${notes.map(n=>`<div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><span class="tag">${n.s}</span><h3 style="font-size:18px;margin:8px 0 4px">${n.t}</h3><div class="mute" style="font-size:14px">${n.u} · ${n.l}</div></div><button class="btn ${(st.saved||[]).includes(n.id)?"on":"ghost"}" data-save="${n.id}">${(st.saved||[]).includes(n.id)?"Saved ✓":"Save"}</button></div>`).join("")}</div><p class="mute" style="font-size:13px;margin-top:18px">Sample resources.</p></div>`,
 pulse:()=>head("Campus Pulse","Anonymous polls and suggestions. Every post is moderated to keep it friendly.")+`<div class="wrap" style="padding-top:28px"><div class="grid">${polls.map(pollCard).join("")}</div></div>`,
-profile:()=>{const u=me()||{};return head(esc(u.name||"Your profile"),`${esc(u.branch||"")} · Semester ${esc(u.sem||"")}${u.sec?" · Section "+esc(u.sec):""} · ${esc(u.usn||"")}`,`<div class="acts">${canAdmin()?`<button class="btn ghost" data-admin>Admin console ↗</button>`:""}<button class="btn ghost" data-out>Sign out</button></div>`)+`<div class="wrap" style="padding-top:28px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))"><div class="card"><h3>Interests</h3><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${(u.interests||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")||'<span class="mute">None yet</span>'}</div><a href="#welcome" style="display:inline-block;margin-top:12px;font-weight:700;font-size:14px">Edit interests</a></div><div class="card"><h3>Account</h3><p style="margin:10px 0 0;font-size:14px">${esc(u.email||"")}<br><span class="mute">Member since ${esc(u.joined||"")}</span></p></div><div class="card"><h3>Activity</h3><p class="mute" style="margin:10px 0 0">Going to ${events.filter(e=>st.rsvp.includes(e.id)).length} event${events.filter(e=>st.rsvp.includes(e.id)).length==1?"":"s"} · ${st.joined.length} communities · ${BP.mineN()} projects posted</p></div></div>`}};
+profile:()=>{const u=me()||{};return head(esc(u.name||"Your profile"),`${esc(u.branch||"")} · Semester ${esc(u.sem||"")}${u.sec?" · Section "+esc(u.sec):""} · ${esc(u.usn||"")}`,`<div class="acts">${canAdmin()?`<button class="btn ghost" data-admin>Admin console ↗</button>`:""}<button class="btn ghost" data-out>Sign out</button></div>`)+`<div class="wrap prof-cols" style="padding-top:28px">${avCard()}<div class="prof-cards"><div class="card"><h3>Interests</h3><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${(u.interests||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")||'<span class="mute">None yet</span>'}</div><a href="#welcome" style="display:inline-block;margin-top:12px;font-weight:700;font-size:14px">Edit interests</a></div><div class="card"><h3>Account</h3><p style="margin:10px 0 0;font-size:14px">${esc(u.email||"")}<br><span class="mute">Member since ${esc(u.joined||"")}</span></p></div><div class="card"><h3>Activity</h3><p class="mute" style="margin:10px 0 0">Going to ${events.filter(e=>st.rsvp.includes(e.id)).length} event${events.filter(e=>st.rsvp.includes(e.id)).length==1?"":"s"} · ${st.joined.length} communities · ${BP.mineN()} projects posted</p></div></div></div>`}};
 
 const SB_URL="https://ktoatzaswvgedhjbetqu.supabase.co",SB_KEY="sb_publishable_BMSxx2nY6xzTefkn4XlklA_UvO0m0my";
 const sb=window.supabase?supabase.createClient(SB_URL,SB_KEY):null;
@@ -450,7 +489,7 @@ const isDemo=()=>demo;
 const startDemo=()=>{demo=true;user={id:"demo",email:"demo@uniloop.app"};prof={...DEMO_PROF};ready=true};
 const enterDemo=()=>{startDemo();try{sessionStorage.setItem("uniloop_demo","1")}catch(e){}note="";location.hash="home";render();toast("Welcome! You're exploring the demo account")};
 const exitDemo=()=>{demo=false;user=null;prof=null;try{sessionStorage.removeItem("uniloop_demo")}catch(e){}tab="in";location.hash="home";render();toast("You left the demo")};
-const me=()=>prof&&user?{name:prof.full_name,usn:prof.usn,branch:prof.branch,sem:prof.semester,sec:prof.section||"",email:user.email,interests:prof.interests||[],joined:new Date(prof.created_at).toLocaleDateString()}:null;
+const me=()=>prof&&user?{name:prof.full_name,usn:prof.usn,branch:prof.branch,sem:prof.semester,sec:prof.section||"",email:user.email,interests:prof.interests||[],avatar:prof.avatar||null,joined:new Date(prof.created_at).toLocaleDateString()}:null;
 const loadProf=async()=>{if(!user){prof=null;return}const{data,error}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();prof=error?null:data};
 const USN=/^1NH\d{2}[A-Z]{2}\d{3}(-[A-Z])?$/i;
 const branches=["CSE","ISE","ECE","EEE","ME","CIV","AIML","DS","CSE (Cyber Security)"];
@@ -1088,10 +1127,10 @@ const acmRender=out=>{const t=$("meBtn");if(!t)return;if(out){acmSetOpen(false,f
  const u=me()||{},name=String(u.name||"Your profile").trim()||"Your profile",ini=name.split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"?",
   role=myRole(),adm=canAdmin(),n=(u.interests||[]).length,R={admin:"Admin",moderator:"Moderator"}[role]||"Student",
   tags=[u.branch,u.sem?"Sem "+u.sem:"",u.sec?"Sec "+u.sec:"",u.usn].filter(Boolean);
- const sig=JSON.stringify([name,u.usn,u.email,u.branch,u.sem,u.sec,role,n,adm]);if(sig==acmSig)return;acmSig=sig;
- $("acmAv").textContent=ini;$("acmName").textContent=name;$("acmSub").textContent=u.usn||u.email||"";t.setAttribute("aria-label","Account menu: "+name);
+ const avn=avNum(u.avatar),avh=avn!=null?AVF.svg(avn):esc(ini);const sig=JSON.stringify([name,u.usn,u.email,u.branch,u.sem,u.sec,role,n,adm,avn]);if(sig==acmSig)return;acmSig=sig;
+ $("acmAv").innerHTML=avh;$("acmAv").classList.toggle("has-av",avn!=null);$("acmName").textContent=name;$("acmSub").textContent=u.usn||u.email||"";t.setAttribute("aria-label","Account menu: "+name);
  const it=(tag,attrs,ic,label,val)=>`<${tag} role="menuitem" tabindex="-1" class="acm-it" ${attrs}>${ic}<span>${label}</span>${val!=null?`<span class="acm-v">${val}</span>`:""}</${tag}>`;
- $("acmMenu").innerHTML=`<div class="acm-head"><span class="acm-av" aria-hidden="true">${esc(ini)}</span><div class="acm-hid"><b>${esc(name)}</b><span>${esc(u.email||"")}</span></div><button type="button" class="acm-x" data-acmx aria-label="Close account menu">${ACM_I.up}</button></div>`
+ $("acmMenu").innerHTML=`<div class="acm-head"><span class="acm-av${avn!=null?" has-av":""}" aria-hidden="true">${avh}</span><div class="acm-hid"><b>${esc(name)}</b><span>${esc(u.email||"")}</span></div><button type="button" class="acm-x" data-acmx aria-label="Close account menu">${ACM_I.up}</button></div>`
   +`<div class="acm-tags"><span class="acm-role">${R}</span>${tags.map(x=>`<span class="acm-tag">${esc(x)}</span>`).join("")}</div>`
   +`<div role="menu" id="acmList" aria-label="Account"><div class="acm-sep" role="separator"></div>`
   +it("a",'href="#profile"',ACM_I.user,"My profile")
@@ -1125,8 +1164,129 @@ const acmHoldStop=early=>{if(!acmHold)return;const{b,t}=acmHold;clearTimeout(t);
  addEventListener("hashchange",()=>acmSetOpen(false,false));
  addEventListener("blur",()=>acmHoldStop(false))})();
 
+/* UNILOOP avatar faces: one seed -> one illustrated face (SVG). */
+const AVF=(()=>{
+const BG={pink:"#ffc8ee",lilac:"#d6c6ff",sky:"#aee3ff",mint:"#c2f5de",butter:"#ffe9ae",peach:"#ffd3bd"};
+const SKIN=["#f8dcc7","#edc19f","#d6a077","#b77d54","#8e5a38","#653a22"];
+const HAIR=["#16101b","#16101b","#2d1c14","#462a1a","#73411f","#c49a5c"],FUN=["#7b61ff","#e04fae"];
+const SHIRT=["#6d4cff","#9b5cf6","#2f9fe0","#12a87c","#e04fae","#ea7a3a"];
+const LONG=["long","ponytail","bun","braid","bob","curls"],SHORT=["crew","side","curly","spiky","buzz","wavy"];
+const LABEL={long:"long hair",ponytail:"ponytail",bun:"hair in a bun",braid:"side braid",bob:"bob cut",curls:"long curly hair",crew:"short hair",side:"side-parted hair",curly:"short curly hair",spiky:"spiky hair",buzz:"buzz cut",wavy:"wavy hair"};
+const MOUTH={calm:"a calm look",smile:"a slight smile",wide:"a wide smile",open:"an open smile"};
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const n1=x=>Math.round(x*10)/10;
+function face(seed){const r=rng(hash("uniloop-av:"+seed)),pick=a=>a[Math.floor(r()*a.length)],rand=(a,b)=>a+r()*(b-a);
+ const long=r()<.5,hair=pick(long?LONG:SHORT),bgName=pick(Object.keys(BG)),skin=pick(SKIN),fun=r()<.06,hc=fun?pick(FUN):pick(HAIR),shirt=pick(SHIRT),
+  hw=rand(15,17),hh=rand(18.2,20),square=r()<.3,eyeY=rand(48.4,50.4),gap=rand(6.6,7.8),eyeR=rand(1.9,2.4),mouth=pick(Object.keys(MOUTH)),
+  brow=rand(-.12,.75),glasses=r()<.25,earOk=!["long","bob","curls"].includes(hair),ear=earOk&&(long?r()<.6:r()<.08),beard=!long&&r()<.2?pick(["stubble","beard"]):null,lash=long&&r()<.65,blush=r()<.8;
+ return {seed:String(seed),long,hair,bgName,bg:BG[bgName],skin,hc,shirt,hw,hh,square,eyeY,gap,eyeR,mouth,brow,glasses,ear,beard,lash,blush,
+  desc:`${LABEL[hair].charAt(0).toUpperCase()+LABEL[hair].slice(1)}${glasses?", glasses":""}${ear?", earrings":""}${beard=="beard"?", a beard":""}, ${MOUTH[mouth]}, on ${bgName}`}}
+function svg(seed,opt={}){const f=typeof seed=="object"?seed:face(seed),cx=50,cy=47,{hw,hh,hc,skin}=f,L=cx-hw,R=cx+hw,T=cy-hh,B=cy+hh,H=T+hh*.42,up=T-hh/3,ink="#18151f",
+ brc=f.hc==FUN[0]||f.hc==FUN[1]?"#2a1f2e":hc,P=(d,fill,x="")=>`<path d="${d}" fill="${fill}"${x}/>`;let back="",front="",locks="";
+ const dome=(pad,low)=>`M${n1(L-pad)} ${n1(low)} C${n1(L-pad)} ${n1(up-pad)} ${n1(R+pad)} ${n1(up-pad)} ${n1(R+pad)} ${n1(low)}`;
+ const capIn=(top)=>` C${n1(R)} ${n1(top)} ${n1(L)} ${n1(top)} ${n1(L-1.5)} ${n1(cy-1)}Z`;
+ switch(f.hair){
+  case"long":back=P(dome(4,cy)+` L${n1(R+4)} 84 Q${n1(R+4)} 88 ${n1(R)} 88 L${n1(L)} 88 Q${n1(L-4)} 88 ${n1(L-4)} 84Z`,hc);
+   front=P(`M${n1(L-2.5)} ${n1(cy+9)} C${n1(L-2.5)} ${n1(up-2)} ${n1(R+2.5)} ${n1(up-2)} ${n1(R+2.5)} ${n1(cy+9)} L${n1(R-1)} ${n1(cy+9)} C${n1(R-.5)} ${n1(T+9)} ${n1(cx+3)} ${n1(T+3)} ${cx} ${n1(T+5.5)} C${n1(cx-3)} ${n1(T+3)} ${n1(L+.5)} ${n1(T+9)} ${n1(L+1)} ${n1(cy+9)}Z`,hc);
+   locks=P(`M${n1(L-3.5)} ${n1(cy+4)} C${n1(L-5)} 72 ${n1(L-5)} 82 ${n1(L-1)} 92 L${n1(L+6)} 92 C${n1(L+3)} 82 ${n1(L+2)} 72 ${n1(L+2.5)} ${n1(cy+4)}Z`,hc)+P(`M${n1(R+3.5)} ${n1(cy+4)} C${n1(R+5)} 72 ${n1(R+5)} 82 ${n1(R+1)} 92 L${n1(R-6)} 92 C${n1(R-3)} 82 ${n1(R-2)} 72 ${n1(R-2.5)} ${n1(cy+4)}Z`,hc);break;
+  case"curls":{let c="";for(let i=0;i<14;i++){const a=Math.PI*(.95+i*1.1/13),x=cx+Math.cos(a)*(hw+3.5),y=cy-2+Math.sin(a)*(hh+2.5);c+=`<circle cx="${n1(x)}" cy="${n1(y)}" r="5.2" fill="${hc}"/>`}
+   for(const s of[-1,1])for(let i=0;i<5;i++)c+=`<circle cx="${n1(cx+s*(hw+2.5-i*.3))}" cy="${n1(cy+3+i*7.5)}" r="${n1(5-i*.2)}" fill="${hc}"/>`;back=c;
+   let fr="";for(let i=0;i<6;i++)fr+=`<circle cx="${n1(L+2+i*(hw*2-4)/5)}" cy="${n1(H-1+(i%2)*1.5)}" r="4.2" fill="${hc}"/>`;front=P(dome(1.5,cy-2)+capIn(T+6),hc)+fr;break}
+  case"ponytail":back=P(`M${n1(R-3)} ${n1(T+4)} C${n1(R+9)} ${n1(T+2)} ${n1(R+10.5)} ${n1(cy+8)} ${n1(R+5)} ${n1(cy+22)} C${n1(R+4.4)} ${n1(cy+14)} ${n1(R+2)} ${n1(cy+6)} ${n1(R-1.5)} ${n1(cy-1)}Z`,hc)+P(dome(1.5,cy),hc)+`<circle cx="${n1(R+1.6)}" cy="${n1(T+7.5)}" r="2.3" fill="${f.shirt}"/>`;
+   front=P(dome(1.6,cy-1)+capIn(T+3),hc);break;
+  case"bun":back=`<circle cx="${cx}" cy="${n1(T-3.5)}" r="8" fill="${hc}"/>`+P(dome(1.5,cy),hc);front=P(dome(1.6,cy-1)+capIn(T+3),hc);break;
+  case"braid":{back=P(dome(1.5,cy),hc);let b="";for(let i=0;i<6;i++)b+=`<ellipse cx="${n1(L-1-i*.6)}" cy="${n1(cy+5+i*6.6)}" rx="4" ry="4.4" fill="${hc}" stroke="rgba(0,0,0,.18)" stroke-width=".6"/>`;locks=b+`<circle cx="${n1(L-4.6)}" cy="${n1(cy+43)}" r="1.8" fill="${f.shirt}"/>`;
+   front=P(`M${n1(L-2)} ${n1(cy+1)} C${n1(L-2)} ${n1(up-2)} ${n1(R+2)} ${n1(up-2)} ${n1(R+2)} ${n1(cy+1)} L${n1(R-1)} ${n1(cy+1)} C${n1(R-.5)} ${n1(T+8)} ${n1(cx+3)} ${n1(T+3)} ${cx} ${n1(T+5.5)} C${n1(cx-3)} ${n1(T+3)} ${n1(L+.5)} ${n1(T+8)} ${n1(L+1)} ${n1(cy+1)}Z`,hc);break}
+  case"bob":back=P(dome(4,cy)+` L${n1(R+4)} ${n1(cy+11)} Q${n1(R+4.6)} ${n1(cy+15.8)} ${n1(R)} ${n1(cy+15)} L${n1(L)} ${n1(cy+15)} Q${n1(L-4.6)} ${n1(cy+15.8)} ${n1(L-4)} ${n1(cy+11)}Z`,hc);
+   front=P(`M${n1(L-3)} ${n1(cy+11)} L${n1(L-3)} ${n1(cy)} C${n1(L-3)} ${n1(up-2.5)} ${n1(R+3)} ${n1(up-2.5)} ${n1(R+3)} ${n1(cy)} L${n1(R+3)} ${n1(cy+11)} L${n1(R-.6)} ${n1(cy+11)} L${n1(R-.6)} ${n1(H+7)} Q${n1(cx+3)} ${n1(H-2.5)} ${n1(L+1)} ${n1(H+4)} L${n1(L+1)} ${n1(cy+11)}Z`,hc);break;
+  case"crew":front=P(dome(1.5,cy-1)+capIn(T+5),hc);break;
+  case"buzz":front=P(`M${n1(L-.6)} ${n1(cy-2)} C${n1(L-.8)} ${n1(up+1)} ${n1(R+.8)} ${n1(up+1)} ${n1(R+.6)} ${n1(cy-2)} C${n1(R)} ${n1(T+2)} ${n1(L)} ${n1(T+2)} ${n1(L-.6)} ${n1(cy-2)}Z`,hc,' opacity=".92"');break;
+  case"side":front=P(dome(1.8,cy-1)+` C${n1(R)} ${n1(T+4)} ${n1(cx+4)} ${n1(T+2)} ${n1(cx-2)} ${n1(T+5)} C${n1(cx-6)} ${n1(T+7)} ${n1(L+2)} ${n1(H+3)} ${n1(L-1.8)} ${n1(cy+1)}Z`,hc);break;
+  case"spiky":{let d=`M${n1(L-1.5)} ${n1(cy-1)}`;for(let i=0;i<=8;i++){const a=Math.PI*(1.04+i*.92/8),rr=(i%2?hh+5.5:hh+1.5);d+=` L${n1(cx+Math.cos(a)*(hw+(i%2?4:1)))} ${n1(cy-2+Math.sin(a)*rr)}`}front=P(d+` L${n1(R+1.5)} ${n1(cy-1)}`+capIn(T+5),hc);break}
+  case"curly":{let c="";for(let i=0;i<9;i++){const a=Math.PI*(1.02+i*.96/8);c+=`<circle cx="${n1(cx+Math.cos(a)*(hw+.5))}" cy="${n1(cy-3+Math.sin(a)*(hh+.5))}" r="4.6" fill="${hc}"/>`}front=P(dome(1,cy-2)+capIn(T+5),hc)+c;break}
+  case"wavy":{let d=dome(2,cy+1)+` L${n1(R-.5)} ${n1(cy+1)}`;const n=5;for(let i=0;i<n;i++){const x0=R-.5-(i)*(hw*2-1)/n,x1=R-.5-(i+1)*(hw*2-1)/n;d+=` Q${n1((x0+x1)/2)} ${n1(H+(i%2?6:1))} ${n1(x1)} ${n1(H+3)}`}front=P(d+` L${n1(L-2)} ${n1(cy+1)}Z`,hc);break}}
+ const head=f.square?`M${n1(L)} ${cy} C${n1(L)} ${n1(up)} ${n1(R)} ${n1(up)} ${n1(R)} ${cy} C${n1(R)} ${n1(cy+hh*.8)} ${n1(cx+hw*.55)} ${n1(B)} ${cx} ${n1(B)} C${n1(cx-hw*.55)} ${n1(B)} ${n1(L)} ${n1(cy+hh*.8)} ${n1(L)} ${cy}Z`
+  :`M${n1(L)} ${cy} C${n1(L)} ${n1(up)} ${n1(R)} ${n1(up)} ${n1(R)} ${cy} C${n1(R)} ${n1(cy+hh*.72)} ${n1(cx+hw*.38)} ${n1(B)} ${cx} ${n1(B)} C${n1(cx-hw*.38)} ${n1(B)} ${n1(L)} ${n1(cy+hh*.72)} ${n1(L)} ${cy}Z`;
+ const ey=f.eyeY,ex=[cx-f.gap,cx+f.gap],my=ey+10.2;let eyes="",extra="";
+ for(const [i,x] of ex.entries()){const s=i?1:-1;eyes+=`<circle cx="${n1(x)}" cy="${n1(ey)}" r="${n1(f.eyeR)}" fill="${ink}"/><circle cx="${n1(x-.6)}" cy="${n1(ey-.7)}" r=".7" fill="#fff"/>`;
+  if(f.lash)eyes+=`<path d="M${n1(x+s*f.eyeR*.7)} ${n1(ey-f.eyeR*.7)} L${n1(x+s*(f.eyeR+1.5))} ${n1(ey-f.eyeR-.9)}" stroke="${ink}" stroke-width="1" stroke-linecap="round"/>`;
+  extra+=`<path d="M${n1(x-2.6)} ${n1(ey-5.4+(i?-f.brow:f.brow)*.5)} L${n1(x+2.6)} ${n1(ey-5.4-(i?-f.brow:f.brow)*.5)}" stroke="${brc}" stroke-width="1.4" stroke-linecap="round"/>`}
+ const mouth={calm:`<path d="M46.2 ${n1(my)} q3.8 1.4 7.6 0" stroke="${ink}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
+  smile:`<path d="M45.6 ${n1(my-.6)} q4.4 3.4 8.8 0" stroke="${ink}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
+  wide:`<path d="M44.2 ${n1(my-1)} q5.8 4.8 11.6 0" stroke="${ink}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+  open:`<path d="M45 ${n1(my-1.2)} q5 7.4 10 0z" fill="#3a1d2c"/><ellipse cx="50" cy="${n1(my+2)}" rx="2.4" ry="1.1" fill="#ff8fb5"/>`}[f.mouth];
+ const earY=ey+2.6,ears=`<circle cx="${n1(L+.4)}" cy="${n1(earY)}" r="4" fill="${skin}"/><circle cx="${n1(R-.4)}" cy="${n1(earY)}" r="4" fill="${skin}"/>`,
+  rings=f.ear?`<circle cx="${n1(L-.4)}" cy="${n1(earY+4.6)}" r="1.5" fill="none" stroke="#f2c14e" stroke-width="1.1"/><circle cx="${n1(R+.4)}" cy="${n1(earY+4.6)}" r="1.5" fill="none" stroke="#f2c14e" stroke-width="1.1"/>`:"";
+ const beard=f.beard?P(`M${n1(L+.8)} ${n1(cy+2)} C${n1(L+1.5)} ${n1(B+2)} ${n1(R-1.5)} ${n1(B+2)} ${n1(R-.8)} ${n1(cy+2)} C${n1(R-3)} ${n1(B-5)} ${n1(L+3)} ${n1(B-5)} ${n1(L+.8)} ${n1(cy+2)}Z`,hc,f.beard=="beard"?' opacity=".92"':' opacity=".22"')+(f.beard=="beard"?P(`M44.6 ${n1(my-2.2)} Q50 ${n1(my-5)} 55.4 ${n1(my-2.2)} Q50 ${n1(my-3.4)} 44.6 ${n1(my-2.2)}Z`,hc):""):"";
+ const glasses=f.glasses?`<g fill="rgba(255,255,255,.2)" stroke="#231b3b" stroke-width="1.3">${ex.map(x=>`<rect x="${n1(x-4.6)}" y="${n1(ey-3.7)}" width="9.2" height="7.4" rx="2.6"/>`).join("")}</g><path d="M${n1(ex[0]+4.6)} ${n1(ey-.6)} q${n1(f.gap-4.6)} -1.6 ${n1(2*(f.gap-4.6))} 0 M${n1(ex[0]-4.6)} ${n1(ey-1)} L${n1(L+.5)} ${n1(ey-2)} M${n1(ex[1]+4.6)} ${n1(ey-1)} L${n1(R-.5)} ${n1(ey-2)}" stroke="#231b3b" stroke-width="1.3" fill="none"/>`:"";
+ const cheeks=f.blush?ex.map((x,i)=>`<circle cx="${n1(x+(i?2.6:-2.6))}" cy="${n1(ey+5.2)}" r="2.7" fill="#ff7fb0" opacity=".33"/>`).join(""):"";
+ const id=opt.id?` id="${opt.id}"`:"";
+ return `<svg viewBox="12 13 76 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"${id}><rect x="0" y="0" width="100" height="100" fill="${f.bg}"/>${back}`
+  +P("M13 101 C15 85 30 77.5 50 77.5 C70 77.5 85 85 87 101Z",f.shirt)+`<path d="M44 77.6 L50 84 L56 77.6" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/>`
+  +`<rect x="44.4" y="58" width="11.2" height="21" rx="4" fill="${skin}"/><rect x="44.4" y="58" width="11.2" height="21" rx="4" fill="rgba(60,20,30,.1)"/>`+locks+ears+rings
+  +P(head,skin)+beard+front+cheeks+extra+`<g class="av-eyes">${eyes}</g>`+`<path d="M50 ${n1(ey+3)} q-1.7 4.3 .7 4.7" stroke="rgba(60,20,30,.3)" stroke-width="1.1" fill="none" stroke-linecap="round"/>`+mouth+glasses+`</svg>`}
+return {face,svg,LONG,SHORT}})();
+
+
+/* Avatar picker */
+const AV_PRESETS=[184,177,146,142,254,108,719,40,185,294],AV_MAX=100000,AV_RE=/^a1:(\d{1,5})$/;
+const avNum=v=>{const m=AV_RE.exec(v||"");return m?+m[1]:null};
+const avNo=n=>"No. "+String(n).padStart(3,"0");
+const avRand=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]%AV_MAX}catch(e){return Math.floor(Math.random()*AV_MAX)}};
+const avRM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const AV_DICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4.5"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>';
+const AV_TICKS=(()=>{let t="";for(let i=0;i<60;i++){const a=i*Math.PI/30,big=i%5==0,r1=big?76:80,r2=85,p=x=>x.toFixed(1);t+=`<line${big?' class="big"':""} x1="${p(88+Math.sin(a)*r1)}" y1="${p(88-Math.cos(a)*r1)}" x2="${p(88+Math.sin(a)*r2)}" y2="${p(88-Math.cos(a)*r2)}"/>`}return `<svg class="avp-ticks" viewBox="0 0 176 176" aria-hidden="true" focusable="false">${t}</svg>`})();
+let avCur=null,avBusy=false,avSaving=false,avAngle=0,avDiceA=0;
+const avSaved=()=>avNum((me()||{}).avatar);
+const avCard=()=>{const s=avSaved();if(avCur==null)avCur=s??AV_PRESETS[0];const f=AVF.face(avCur),u=me()||{},sel=AV_PRESETS.indexOf(avCur),dirty=avCur!==s;
+ return `<div class="card avp" id="avp"><h3>Pick your avatar</h3><p class="mute avp-sub">Spin it or pick one. It shows in your account menu.</p>`
+ +`<div class="avp-stage"><div class="avp-bezel" id="avpBezel" style="transform:rotate(${avAngle}deg)">${AV_TICKS}</div><i class="avp-mark" aria-hidden="true"></i>`
+ +`<button type="button" class="avp-coin" id="avpCoin" aria-label="Avatar: ${esc(f.desc)}. Press for the next face, or use the arrow keys."><span class="avp-face" id="avpFace">${AVF.svg(avCur)}</span></button></div>`
+ +`<div class="avp-cap"><b>${esc(u.name||"")}</b><span id="avpNo">${avNo(avCur)}</span></div>`
+ +`<div class="avp-row"><div class="avp-slots" role="radiogroup" aria-label="Avatar options">${AV_PRESETS.map((n,i)=>`<button type="button" role="radio" class="avp-slot${i==sel?" on":""}" data-avslot="${i}" aria-checked="${i==sel}" tabindex="${i==(sel<0?0:sel)?0:-1}" aria-label="Option ${i+1}: ${esc(AVF.face(n).desc)}">${i==sel?'<i class="avp-dot"></i>':AVF.svg(n)}</button>`).join("")}</div>`
+ +`<button type="button" class="avp-dice" data-avshuffle aria-label="Shuffle avatar" title="Shuffle">${AV_DICE.replace("<svg",`<svg style="transform:rotate(${avDiceA}deg)"`)}</button></div>`
+ +`<div class="avp-acts"><button type="button" class="btn" data-avsave ${dirty?"":"disabled"}>${dirty?"Save avatar":"Saved"}</button>${s!=null?'<button type="button" class="btn ghost" data-avclear>Use initials</button>':""}</div>`
+ +`<p class="acm-sr" aria-live="polite" id="avpLive"></p></div>`};
+const avSync=()=>{const p=$("avp");if(!p)return;const s=avSaved(),sel=AV_PRESETS.indexOf(avCur),dirty=avCur!==s,f=AVF.face(avCur),foc=document.activeElement;
+ p.querySelectorAll("[data-avslot]").forEach(b=>{const i=+b.dataset.avslot,on=i==sel;if(b.classList.contains("on")!==on){b.classList.toggle("on",on);b.innerHTML=on?'<i class="avp-dot"></i>':AVF.svg(AV_PRESETS[i])}b.setAttribute("aria-checked",String(on))});
+ const slots=[...p.querySelectorAll("[data-avslot]")],keep=slots.includes(foc)?foc:slots[sel<0?0:sel];slots.forEach(b=>b.tabIndex=b===keep?0:-1);
+ const sv=p.querySelector("[data-avsave]");if(sv){sv.disabled=!dirty;sv.textContent=dirty?"Save avatar":"Saved"}
+ $("avpNo").textContent=avNo(avCur);$("avpCoin").setAttribute("aria-label",`Avatar: ${f.desc}. Press for the next face, or use the arrow keys.`);$("avpLive").textContent="Avatar: "+f.desc};
+const avFlip=async(n,speed=1,dir=1)=>{const c=$("avpFace"),bz=$("avpBezel");if(!c)return;avAngle+=dir*12;
+ if(bz){bz.style.transition=avRM()?"none":`transform ${Math.round(420*speed)}ms cubic-bezier(.2,.8,.2,1)`;bz.style.transform=`rotate(${avAngle}deg)`}
+ if(avRM()||!c.animate){c.innerHTML=AVF.svg(n);return}const h=Math.round(140*speed);
+ await c.animate([{transform:"rotateY(0deg)"},{transform:`rotateY(${dir*90}deg)`}],{duration:h,easing:"ease-in"}).finished.catch(()=>{});
+ c.innerHTML=AVF.svg(n);
+ await c.animate([{transform:`rotateY(${-dir*90}deg)`},{transform:"rotateY(0deg)"}],{duration:Math.round(h*1.5),easing:"cubic-bezier(.2,.9,.3,1.15)"}).finished.catch(()=>{})};
+const avGo=async(n,spins=1,dir=1)=>{if(avBusy||n===avCur&&spins<2)return;avBusy=true;
+ try{if(spins>1){const d=document.querySelector("#avp [data-avshuffle] svg");avDiceA+=360;if(d)d.style.transform=`rotate(${avDiceA}deg)`}
+  for(let k=1;k<spins;k++)await avFlip(avRand(),.4+.12*k,dir);avCur=n;await avFlip(n,1,dir);avSync()}finally{avBusy=false}};
+const avStep=d=>avGo(((avCur??0)+d+AV_MAX)%AV_MAX,1,d<0?-1:1);
+const avSave=async v=>{if(avSaving)return;avSaving=true;const b=document.querySelector(v?"#avp [data-avsave]":"#avp [data-avclear]");if(b){b.disabled=true;b.textContent=v?"Saving…":"Removing…"}
+ try{await avPersist(v);if(!v)avCur=null;toast(v?"Avatar saved":"Back to your initials");render(1)}
+ catch(e){toast("Couldn't save your avatar. Try again.");if(b){b.disabled=false;b.textContent=v?"Save avatar":"Use initials"}}finally{avSaving=false}};
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#avp [data-avslot],#avp [data-avshuffle],#avp [data-avsave],#avp [data-avclear],#avpCoin");if(!t)return;
+ if(t.id=="avpCoin"){if(e.detail===0)avStep(1);return}
+ if(t.dataset.avslot!=null){const i=+t.dataset.avslot,n=AV_PRESETS[i];avGo(n,1,i>AV_PRESETS.indexOf(avCur)?1:-1)}
+ else if(t.hasAttribute("data-avshuffle"))avGo(avRand(),5)
+ else if(t.hasAttribute("data-avsave"))avSave("a1:"+avCur)
+ else if(t.hasAttribute("data-avclear"))avSave(null)});
+let avDrag=null;
+document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest("#avpCoin");if(!c||e.button!==0)return;avDrag={x:e.clientX,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener("pointerup",e=>{if(!avDrag||e.pointerId!==avDrag.id)return;const dx=e.clientX-avDrag.x;avDrag=null;avStep(dx>28?-1:1)});
+document.addEventListener("pointercancel",()=>{avDrag=null});
+document.addEventListener("keydown",e=>{const t=e.target;if(!t||!t.closest)return;
+ if(t.id=="avpCoin"&&(e.key=="ArrowRight"||e.key=="ArrowLeft")){e.preventDefault();avStep(e.key=="ArrowRight"?1:-1);return}
+ if(!t.closest("#avp .avp-slots"))return;const sl=[...document.querySelectorAll("#avp [data-avslot]")],i=sl.indexOf(t);if(i<0)return;
+ let j=null;if(e.key=="ArrowRight"||e.key=="ArrowDown")j=(i+1)%sl.length;else if(e.key=="ArrowLeft"||e.key=="ArrowUp")j=(i-1+sl.length)%sl.length;else if(e.key=="Home")j=0;else if(e.key=="End")j=sl.length-1;
+ if(j==null)return;e.preventDefault();sl.forEach((b,k)=>b.tabIndex=k==j?0:-1);sl[j].focus();avGo(AV_PRESETS[j],1,j>i?1:-1)});
+document.addEventListener("pointermove",e=>{if(avRM())return;const c=$("avpCoin"),g=c&&c.querySelector(".av-eyes");if(!g)return;const r=c.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/260);
+ g.style.setProperty("--ex",(dx/d*1.4*k).toFixed(2)+"px");g.style.setProperty("--ey",(dy/d*1.1*k).toFixed(2)+"px")},{passive:true});
+(function avBlink(){setTimeout(()=>{const g=document.querySelector("#avpFace .av-eyes");if(g&&!avRM()&&document.visibilityState=="visible"){g.style.setProperty("--bl",".08");setTimeout(()=>g.style.setProperty("--bl","1"),130)}avBlink()},2400+Math.random()*3600)})();
+const avPersist=async v=>{if(demo){prof.avatar=v;return}const{data,error}=await sb.from("profiles").update({avatar:v}).eq("id",user.id).select().single();if(error)throw error;prof=data};
 const render=keep=>{if(holdUI)return;const y=scrollY;let r=(location.hash.slice(1))||"home";if(r=="admin"){location.replace("admin.html");return}let v=views[r]?r:"home";if(!ready)v="loading";else if(!user||!prof||recovery)v="signin";else if(v=="signin")v="home";
-if(v=="welcome"){if(keep!==1||!intInit){pick=[...(me().interests||[])];intExtra=pick.filter(x=>!allInterests.includes(x));intInit=true}}else intInit=false;const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
+if(v=="welcome"){if(keep!==1||!intInit){pick=[...(me().interests||[])];intExtra=pick.filter(x=>!allInterests.includes(x));intInit=true}}else intInit=false;if(v=="profile"&&keep!==1)avCur=null;const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
 $("nav").innerHTML=out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}">${p[1]}${navBadge(p[0])}</a>`).join("");
 acmRender(out);
 $("app").innerHTML=(isDemo()&&!out?`<div class="demo-bar"><span>✦ Demo account</span><span style="font-weight:400">Sample data only. Anything you do stays in this browser.</span><button type="button" data-exitdemo>Exit demo</button></div>`:"")+views[v]();window.scrollTo(0,keep===1?y:0);mountSignin();lfAfter(out);evAfter(out);pvAfter(out);bdAfter(out);shAfter(out);gaView(v)};
