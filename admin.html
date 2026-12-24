@@ -241,6 +241,15 @@ button.eyebtn:active{transform:translateY(-50%) scale(.92)}
 button.eyebtn[aria-pressed="true"]{color:#8fd8ff}
 input::-ms-reveal,input::-ms-clear{display:none}
 </style>
+<style>
+/* Admin: exams */
+.ex-arow{align-items:center;flex-wrap:wrap}
+.ex-achip{flex:none;display:grid;place-items:center;width:52px;height:52px;border:2px solid #c4a7ff;border-radius:14px;font:700 11px "Space Mono",monospace;text-transform:uppercase;line-height:1.1}
+.ex-achip b{font:800 18px "Unbounded",sans-serif}
+.ex-left{flex:none;padding:4px 10px;border:1px solid var(--line);border-radius:99px;font:700 11px "Space Mono",monospace;text-transform:uppercase;color:#b5ffe1}
+.ex-left.soon{color:#ffb8ec;border-color:rgba(255,184,236,.5)}
+.ex-left.done{color:var(--mute)}
+</style>
 </head>
 <body class="gated">
 <style>
@@ -408,9 +417,9 @@ return `<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-b
 <div class="rep">${list.map(r=>`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span class="tag">${r.type}</span><span class="tag" style="${bad.includes(r.reason)?"border-color:#ff8fb5;color:#ff8fb5":r.type=="Approval"?"border-color:#b5ffe1;color:#b5ffe1":""}">${esc(r.reason)}</span><span class="pmeta">${esc(r.where)} · ${r.ago} ago</span>${r.res?`<span class="pill ${r.res=="approved"||r.res=="kept"?"Active":r.res=="warned"?"Warned":"Banned"}" style="margin-left:auto">${lab[r.res]}</span>`:""}</div>
 <div class="rep-q">${esc(r.x)}</div><div class="pmeta" style="margin:10px 0 12px">${r.type=="Approval"?`Submitted by ${esc(r.by)}`:`By ${esc(r.by)} · reported by ${r.n} student${r.n==1?"":"s"}`}</div>
 <div class="acts">${r.res?`<button class="btn ghost" data-mod="${r.id}:">Undo</button>`:r.type=="Approval"?`<button class="btn" data-mod="${r.id}:approved">Approve</button><button class="btn ghost" data-mod="${r.id}:rejected">Reject</button>`:r.type=="User"?`<button class="btn ghost" data-mod="${r.id}:kept">Dismiss</button><button class="btn ghost" data-mod="${r.id}:warned">Warn</button><button class="btn danger" data-mod="${r.id}:banned">Ban user</button>`:`<button class="btn ghost" data-mod="${r.id}:kept">Keep</button><button class="btn ghost" data-mod="${r.id}:hidden">Hide</button><button class="btn danger" data-mod="${r.id}:deleted">Delete</button><button class="btn ghost" data-mod="${r.id}:warned">Warn author</button>`}</div></div>`).join("")||`<div class="empty">${modOpen?"Nothing to review here. Nice.":"Nothing resolved yet."}</div>`}</div>`};
-const admContent=()=>{const tabs=[["events","Hackathons & events"],["polls","Polls"],["comms","Communities"],["notes","Study materials"]],mine=k=>(st[k]||[]),del=(k,id,label)=>`<button class="btn ghost" data-admdel="${k}:${id}" aria-label="Delete ${esc(label)}">Delete</button>`;
+const admContent=()=>{const tabs=[["events","Hackathons & events"],["exams","Exams"],["polls","Polls"],["comms","Communities"],["notes","Study materials"]],mine=k=>(st[k]||[]),del=(k,id,label)=>`<button class="btn ghost" data-admdel="${k}:${id}" aria-label="Delete ${esc(label)}">Delete</button>`;
 let body="";
-if(cmTab=="events"){const ty=aePreset||"Hackathon";body=`<form id="admEvF" class="card" novalidate><div class="ctitle"><h3>Add a hackathon, workshop or event</h3><span class="pmeta">Shows on Discover and the home page</span></div>
+if(cmTab=="exams"){body=exAdmin()}else if(cmTab=="events"){const ty=aePreset||"Hackathon";body=`<form id="admEvF" class="card" novalidate><div class="ctitle"><h3>Add a hackathon, workshop or event</h3><span class="pmeta">Shows on Discover and the home page</span></div>
 <div class="fgrid" style="margin-top:12px">${fl("Type",`<select id="aeType">${["Hackathon","Workshop","Club","Career","Sports","Gaming","Startup"].map(t=>`<option ${t==ty?"selected":""}>${t}</option>`).join("")}</select>`)}${fl("Title *",`<input id="aeTitle" placeholder="e.g. HackNHCE 2027" required maxlength="90">`,"")}${fl("Organised by",`<input id="aeOrg" placeholder="e.g. Code Club" maxlength="60">`)}
 ${fl("Start date *",`<input id="aeDate" type="date" required>`)}${fl("End date",`<input id="aeEnd" type="date">`)}${fl("Start time",`<input id="aeTime" type="time">`)}
 ${fl("Venue *",`<input id="aeVenue" placeholder="e.g. Main Auditorium" required maxlength="60">`)}${fl("Seats",`<input id="aeSeats" type="number" min="1" placeholder="e.g. 120">`)}${fl("Registration closes",`<input id="aeClose" type="date">`)}
@@ -447,9 +456,9 @@ const err=(id,m)=>{if($(id+"E"))$(id+"E").textContent=m;return m?1:0};
 const adminView=()=>{evEnsure();pvEnsure();const full=myRole()=="admin",T=TT[admTab]||TT.overview;
 return head(T[0],T[1],full&&(admTab=="overview"||admTab=="content")?`<div class="acts"><button class="btn" data-admgo="Hackathon">+ Add hackathon</button><button class="btn ghost" data-admgo="Workshop">+ Add workshop</button></div>`:"")+`<div class="wrap" style="padding-top:28px">
 ${admTab=="overview"?ovView():admTab=="mod"?shaAdmin()+lfAdmin()+bdAdmin(APR)+bdAdmin(AMK)+admMod():admTab=="users"?`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px"><input id="admQ" placeholder="Search by name, USN or branch" aria-label="Search students" value="${esc(admQ)}" style="flex:1;min-width:200px"><select id="admRoleF" aria-label="Filter by role" style="width:auto">${["All",...Object.keys(roleName)].map(r=>`<option value="${r}" ${r==admRole?"selected":""}>${r=="All"?"All roles":roleName[r]}</option>`).join("")}</select></div><div id="admUsers">${admUsersList()}</div></div>`:admContent()}
-<p class="mute" style="font-size:13px;margin-top:22px">The reports list at the bottom of Moderation is sample data. Hackathons, events, polls and study materials you publish go to every student. Communities are still saved only in this browser.</p></div>`};
+<p class="mute" style="font-size:13px;margin-top:22px">The reports list at the bottom of Moderation is sample data. Hackathons, events, exam dates, polls and study materials you publish go to every student. Communities are still saved only in this browser.</p></div>`};
 /* ---- Admin page: sign-in with email, password and an authenticator code ---- */
-const TT={overview:["Overview","Everything happening on UNILOOP at a glance."],mod:["Moderation","Reports from students and new uploads waiting for a decision."],users:["Users","Find students, change roles, and warn or ban accounts."],content:["Content","Publish hackathons, workshops, polls, communities and study materials."]};
+const TT={overview:["Overview","Everything happening on UNILOOP at a glance."],mod:["Moderation","Reports from students and new uploads waiting for a decision."],users:["Users","Find students, change roles, and warn or ban accounts."],content:["Content","Publish hackathons, workshops, exam dates, polls, communities and study materials."]};
 const tabsFor=()=>[["overview","Overview"],["mod","Moderation"],...(myRole()=="admin"?[["users","Users"],["content","Content"]]:[])];
 const SB_URL="https://ktoatzaswvgedhjbetqu.supabase.co",SB_KEY="sb_publishable_BMSxx2nY6xzTefkn4XlklA_UvO0m0my";
 const sb=window.supabase?supabase.createClient(SB_URL,SB_KEY):null;
@@ -551,6 +560,7 @@ if(b.hasAttribute("data-rmposter")){aePoster="";$("aePrev").innerHTML="";return}
 document.addEventListener("submit",e=>{e.preventDefault();const id=e.target.id;
   if(id=="aSi"){doSignin();return}if(id=="aCode"){doVerify();return}
   if(step!="ok")return;
+if(id=="admExF"){exSubmit(e.target);return}
 if(id=="admEvF"){const v=i=>clean($(i).value),ty=$("aeType").value,date=$("aeDate").value,end=$("aeEnd").value;
 if(!v("aeTitle")||!date||!v("aeVenue")){toast("Add a title, start date and venue");(!v("aeTitle")?$("aeTitle"):!date?$("aeDate"):$("aeVenue")).focus();return}
 if(end&&end<date){toast("The end date is before the start date");$("aeEnd").focus();return}
@@ -949,6 +959,63 @@ document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.cl
 document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");el?ovShow(el):ovHide()});
 document.addEventListener("focusout",ovHide);addEventListener("scroll",ovHide,{passive:true});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.hasAttribute("data-ovre")&&step=="ok")ovLoad()});
+
+/* ---- Exam dates published by admins ---- */
+const exSB=sb=>({
+  async list(){const{data,error}=await sb.from("exams").select("*").order("exam_date").limit(500);if(error)throw error;return data||[]},
+  async create(row){const{data,error}=await sb.from("exams").insert(row).select("id");if(error)throw error;if(!data||!data.length)throw new Error("Couldn't save the exam")},
+  async update(id,row){const{data,error}=await sb.from("exams").update(row).eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw new Error("You can't change this exam")},
+  async remove(id){const{data,error}=await sb.from("exams").delete().eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw new Error("You can't delete this exam")}});
+const exLocal=()=>{const K="uniloop_exams",get=()=>{try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return []}},put=a=>{try{localStorage.setItem(K,JSON.stringify(a))}catch(e){}};
+  return {async list(){return get()},async create(r){const a=get();a.push({...r,id:"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created_at:new Date().toISOString()});put(a)},
+    async update(id,r){put(get().map(x=>x.id==id?{...x,...r}:x))},async remove(id){put(get().filter(x=>x.id!=id))}}};
+let EXS=[],exAt=0,exBusy=null,exErr="";
+const exZ=n=>String(n).padStart(2,"0"),exIso=D=>`${D.getFullYear()}-${exZ(D.getMonth()+1)}-${exZ(D.getDate())}`;
+const exToday=()=>exIso(new Date());
+const exDays=iso=>Math.round((pd(iso)-pd(exToday()))/864e5);
+const exAdd=(iso,n)=>{const D=pd(iso);D.setDate(D.getDate()+n);return exIso(D)};
+const exFromRow=r=>({id:r.id,t:r.title,s:r.subject||"",k:r.kind||"Other",d:String(r.exam_date).slice(0,10),time:r.start_time?String(r.start_time).slice(0,5):"",sem:r.semester?+r.semester:null,br:r.branch||null,note:r.note||""});
+const exSort=(a,b)=>(a.d+(a.time||"99")).localeCompare(b.d+(b.time||"99"));
+const exLoad=()=>exBusy||(exBusy=(async()=>{try{EXS=(await EXA.list()).map(exFromRow).sort(exSort);exErr=""}catch(e){exErr=String((e&&e.message)||e)}exAt=Date.now();exBusy=null})());
+const EXK={CIE:"#8fd8ff",SEE:"#ffb8ec",Lab:"#b5ffe1",Quiz:"#ffe7a8",Other:"#c4a7ff"},EXKN={CIE:"CIE",SEE:"SEE",Lab:"Lab exam",Quiz:"Quiz",Other:"Other"};
+const EXWD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],EXMON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const exTime=t=>{if(!t)return "";const[h,m]=t.split(":").map(Number);return `${h%12||12}:${exZ(m)} ${h<12?"am":"pm"}`};
+const exDate=iso=>{const D=pd(iso);return `${EXWD[D.getDay()].slice(0,3)}, ${D.getDate()} ${EXMON[D.getMonth()].slice(0,3)}${D.getFullYear()!=new Date().getFullYear()?" "+D.getFullYear():""}`};
+const exWho=x=>[x.sem?"Sem "+x.sem:"All semesters",x.br||"All branches"].join(" · ");
+const EXA=exSB(sb);
+/* ---- Admin page: exam dates ---- */
+let exEdit="",exDel="",exWorking=false;
+const exKinds=["CIE","SEE","Lab","Quiz","Other"],exBranches=["CSE","ISE","ECE","EEE","ME","CIV","AIML","DS","CSE (Cyber Security)"];
+const exEnsure=()=>{if(!exBusy&&(!exAt||Date.now()-exAt>60000))exLoad().then(()=>{if(step=="ok"&&cmTab=="exams"&&location.hash=="#content"&&!typing())render(1)})};
+const exAdmin=()=>{exEnsure();const x=exEdit?EXS.find(e=>e.id==exEdit):null,v=k=>x?(x[k]??""):"",T=exToday();
+  const form=`<form id="admExF" class="card" novalidate><div class="ctitle"><h3>${x?"Edit exam":"Add an exam date"}</h3><span class="pmeta">Students see a countdown on the Exams page</span></div>
+<div class="fgrid" style="margin-top:12px">${fl("Type",`<select id="axKind">${exKinds.map(k=>`<option value="${k}" ${k==(x?x.k:"CIE")?"selected":""}>${EXKN[k]}</option>`).join("")}</select>`)}
+${fl("Exam name *",`<input id="axTitle" required maxlength="90" placeholder="e.g. CIE 2: Engineering Maths" value="${esc(v("t"))}">`)}
+${fl("Subject",`<input id="axSub" maxlength="60" placeholder="e.g. Mathematics I" value="${esc(v("s"))}">`)}
+${fl("Date *",`<input id="axDate" type="date" required${x?"":` min="${T}"`} value="${esc(v("d"))}">`)}
+${fl("Start time",`<input id="axTime" type="time" value="${esc(v("time"))}">`)}
+${fl("Semester",`<select id="axSem"><option value="">All semesters</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}" ${x&&x.sem==n?"selected":""}>Semester ${n}</option>`).join("")}</select>`)}
+${fl("Branch",`<select id="axBr"><option value="">All branches</option>${exBranches.map(b=>`<option ${x&&x.br==b?"selected":""}>${esc(b)}</option>`).join("")}</select>`)}
+${fl("Note for students",`<input id="axNote" maxlength="200" placeholder="e.g. Modules 1 and 2. Bring your ID card." value="${esc(v("note"))}">`,"full")}
+<div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">${x?"Save changes":"Publish exam"}</button>${x?`<button type="button" class="btn ghost" data-excancel>Cancel</button>`:""}</div></div></form>`;
+  const up=EXS.filter(e=>e.d>=T),past=EXS.filter(e=>e.d<T).reverse();
+  const row=e=>{const n=exDays(e.d),D=pd(e.d);return `<div class="row ex-arow"><span class="ex-achip" style="border-color:${EXK[e.k]||"#c4a7ff"}"><b>${D.getDate()}</b>${EXMON[D.getMonth()].slice(0,3)}</span><div class="grow"><h3>${esc(e.t)}</h3><div class="mute">${[EXKN[e.k]||esc(e.k),e.s&&esc(e.s),exDate(e.d),e.time&&exTime(e.time),esc(exWho(e))].filter(Boolean).join(" · ")}</div></div><span class="ex-left${n<0?" done":n<=3?" soon":""}">${n<0?"Done":n==0?"Today":n==1?"Tomorrow":n+" days left"}</span><div class="acts"><button class="btn ghost" data-exedit="${esc(e.id)}">Edit</button><button class="btn ghost" data-exdel="${esc(e.id)}">${exDel==e.id?"Tap again to delete":"Delete"}</button></div></div>`};
+  return form+`<div class="card" style="margin-top:20px"><div class="ctitle"><h3>Upcoming exams</h3><span class="pmeta">${exAt?`${up.length} upcoming`:"Loading…"}</span></div>${exErr?`<p class="mute">${esc(exErr)}</p>`:""}${up.map(row).join("")||(exAt?`<div class="empty">No upcoming exams yet. Add one above.</div>`:"")}</div>`
+   +(past.length?`<div class="card" style="margin-top:20px"><div class="ctitle"><h3>Past exams</h3><span class="pmeta">${past.length}</span></div>${past.slice(0,20).map(row).join("")}</div>`:"")};
+const exSubmit=f=>{if(exWorking)return;const g=i=>clean($(i).value),title=g("axTitle"),date=$("axDate").value,time=$("axTime").value;
+  if(title.length<2){toast("Add the exam name");$("axTitle").focus();return}
+  if(!/^\d{4}-\d\d-\d\d$/.test(date)){toast("Pick the exam date");$("axDate").focus();return}
+  if(!exEdit&&date<exToday()){toast("That date has already passed. Pick today or a later date.");$("axDate").focus();return}
+  const row={kind:$("axKind").value,title:title.slice(0,90),subject:g("axSub").slice(0,60),exam_date:date,start_time:/^\d\d:\d\d$/.test(time)?time:null,semester:$("axSem").value?+$("axSem").value:null,branch:$("axBr").value||null,note:g("axNote").slice(0,200)};
+  const btn=f.querySelector('button[type="submit"]'),was=exEdit;exWorking=true;if(btn){btn.disabled=true;btn.textContent="Saving…"}
+  (async()=>{try{if(was)await EXA.update(was,row);else await EXA.create(row);exEdit="";exWorking=false;await exLoad();render(1);toast(was?"Exam updated":`${row.title} published. Students can see the countdown now`)}
+    catch(err){exWorking=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=was?"Save changes":"Publish exam"}toast(evErrMsg(err))}})()};
+document.addEventListener("click",e=>{if(step!="ok")return;const t=e.target.closest&&e.target.closest("[data-exedit],[data-exdel],[data-excancel]");if(!t)return;
+  if(t.dataset.exedit){exEdit=t.dataset.exedit;exDel="";render(1);setTimeout(()=>{const f=$("admExF");if(f){f.scrollIntoView({block:"start",behavior:"smooth"});$("axTitle").focus({preventScroll:true})}},30);return}
+  if(t.hasAttribute("data-excancel")){exEdit="";render(1);return}
+  const id=t.dataset.exdel;if(!id)return;
+  if(exDel!=id){exDel=id;render(1);setTimeout(()=>{if(exDel==id){exDel="";if(step=="ok")render(1)}},4000);return}
+  if(exWorking)return;exWorking=true;exDel="";(async()=>{try{await EXA.remove(id);if(exEdit==id)exEdit="";toast("Exam deleted")}catch(err){toast(evErrMsg(err))}exWorking=false;await exLoad();render(1)})()});
 
 render();
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{if(ev=="TOKEN_REFRESHED"||ev=="USER_UPDATED")return;const nu=(s&&s.user)||null;
