@@ -916,7 +916,7 @@ document.addEventListener("change",e=>{const t=e.target;
   else if(t.id=="lfShowPh"){$("lfPhW").hidden=!t.checked;if(t.checked)$("lfPhone").focus()}
   else if(t.id=="lfCatF"){lf.cat=t.value;const L=$("lfList");if(L)L.innerHTML=lfList()}
   else if(t.id=="lfShowRes"){lf.showRes=t.checked;lfRe()}
-  else if(t.id=="lfTidy"){lf.tidy=t.checked;try{localStorage.setItem("uniloop_lf_tidy",t.checked?"1":"0")}catch(e){}const L=$("lfList");if(L)L.innerHTML=lfList()}});
+  else if(t.id=="lfTidy"){lf.tidy=t.checked;try{localStorage.setItem("uniloop_lf_tidy",t.checked?"1":"0")}catch(e){}document.querySelectorAll(".lf-board").forEach(x=>x.classList.toggle("tidy",lf.tidy))}});
 document.addEventListener("input",e=>{const t=e.target;if(t.id=="lfQ"){lf.q=t.value;const L=$("lfList");if(L)L.innerHTML=lfList()}
   else if(t.id=="lfPhone"||t.id=="lfCp"){let v=t.value.replace(/\D/g,"");if(v.length>10&&/^(91|0)/.test(v))v=v.replace(/^(91|0)/,"");v=v.slice(0,10);if(v!==t.value)t.value=v}});
 document.addEventListener("submit",e=>{const id=e.target.id;if(id!="lfF"&&id!="lfC")return;e.preventDefault();
@@ -1050,7 +1050,8 @@ const bdBoards=()=>[BP,BM];
 const bdOf=k=>k=="pr"?BP:BM;
 const navBadge=k=>{const n=k=="lost"?lfBadge():k=="projects"?BP.badge():k=="market"?BM.badge():0;return n?`<span class="badge">${n}</span>`:""};
 const bdNav=()=>{[["projects","Projects"],["market","Marketplace"]].forEach(([k,l])=>{const a=document.querySelector(`#nav a[href="#${k}"]`);if(a)a.innerHTML=l+navBadge(k)})};
-const bdAfter=out=>{bdRestore();bdBoards().forEach(B=>{B.sync();if(!out&&B.uid&&!B.loaded&&!B.loading)B.load()});if(!out)bdNav()};
+const bdAfter=out=>{bdRestore();bdBoards().forEach(B=>{B.sync();if(!out&&B.uid&&!B.loaded&&!B.loading)B.load()});if(!out)bdNav();
+  if(mkOpen&&location.hash!="#market")mkOpen="";if(mkOpen&&$("mkSheet")){document.documentElement.classList.add("lf-lock");const s=document.querySelector("#mkSheet .lf-sheet");if(s&&!s.contains(document.activeElement))s.focus({preventScroll:true})}mkAnim=false};
 const pvAfter=out=>{if(out||!lfUid()||pvBusy||Date.now()-pvAt<60000)return;pvLoad().then(()=>{if(["#home","#pulse"].includes(location.hash||"#home")&&!lfTyping()){lfKeep();bdKeep();render(1)}})};
 const bdDraft={};
 const bdKeep=()=>{["prT","prS","prN","prD","mkT","mkP","mkK","mkD","mkPhone"].forEach(i=>{if($(i))bdDraft[i]=$(i).value});if($("mkShowPh"))bdDraft.mkShowPh=$("mkShowPh").checked;
@@ -1060,7 +1061,7 @@ const bdRestore=()=>{["prT","prS","prN","prD","mkT","mkP","mkK","mkD","mkPhone"]
 const bdClear=f=>{Object.keys(bdDraft).forEach(k=>{if(k.startsWith(f.slice(0,2)))delete bdDraft[k]})};
 const prObj=r=>({t:r.title,need:r.skills||[],open:r.spots,db:true});
 const mkObj=r=>({...r,t:r.title,p:r.price,k:r.category,ph:r.urls||[],by:r.owner==lfUid()?"You":(r.poster.full_name||"A student"),ago:lfAgo(r.created_at).replace(" ago",""),db:true});
-const mkAll=()=>[...BM.list().map(mkObj),...market];
+const mkAll=()=>[...BM.list().map(mkObj),...market.map((m,i)=>({...m,id:"smp"+i}))];
 const bdNote=B=>`${B.cfg.data.note?`<p class="mute" style="font-size:13px;margin:16px 0 0">${esc(B.cfg.data.note)}</p>`:""}${B.err?`<p class="mute" style="font-size:13px;margin:8px 0 0">${esc(B.err)} <button class="btn ghost" data-bdreload="${B.k}" style="min-height:34px;padding:0 12px">Try again</button></p>`:""}`;
 const bdLegacy=k=>{const L=k=="pr"?(st.mine||[]):(st.items||[]);if(!L.length)return "";const n=L.length,what=k=="pr"?"project":"listing";
   return `<div class="card" style="margin-top:20px;border-color:var(--coral)"><div class="ctitle"><h3>Only in this browser</h3><span class="pmeta">${n} older ${what}${n==1?"":"s"}</span></div>
@@ -1076,10 +1077,47 @@ views.projects=()=>{BP.maybe();const u=lfUid(),list=BP.list();return head("Proje
 ${bdNote(BP)}${bdLegacy("pr")}${BP.mineBox()}
 <div class="grid" style="margin-top:28px">${list.map(prCardDB).join("")}${projects.map(prCard).join("")}</div>
 <p class="mute" style="font-size:13px;margin-top:18px">${!BP.loaded&&u?"Loading projects… ":""}${BP.loaded&&!list.length?"No student projects yet. Be the first to post one. ":""}Cards marked Sample are examples.</p></div>`};
+/* Marketplace: each listing is a for-sale note taped to the board, with a price sticker. Tap opens the sheet. */
+let mkOpen="",mkAnim=false;
+const mkIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>`;
+const mkPh=m=>m.db?(m.urls||[]):(m.ph||[]).filter(okPh);
+const mkNote=m=>{const db=!!m.db,u=lfUid(),own=db&&m.owner==u,done=db&&m.status=="sold",hid=db&&m.status=="hidden",ph=mkPh(m),k=m.k||"Other",
+    my=db?BM.replies.find(c=>c.item==m.id&&c.sender==u):null,pend=own?BM.replies.filter(c=>c.item==m.id&&c.status=="pending").length:0;
+  const flag=done?"":hid?`<span class="pill Banned">Hidden by admin</span>`:pend?`<span class="lf-flag">${pend} ${pend>1?"messages":"message"} waiting</span>`
+    :my?(my.status=="pending"?`<span class="lf-flag">Your message is waiting</span>`:my.status=="accepted"?`<span class="lf-flag ok">Seller replied: accepted</span>`:""):"";
+  const by=db?(own?"Your listing":esc((m.poster.full_name||"A student")+(m.poster.branch?" · "+m.poster.branch:""))):esc(m.by),ago=db?lfAgo(m.created_at):esc(m.ago)+" ago";
+  return `<li class="lfn mkn${done?" res":""}"${db?` id="bd-mk-${esc(m.id)}"`:""} style="--tilt:${lfTilt("mk"+m.id+m.t)}deg">
+<div class="mkn-pw"><div class="lfn-pic">${ph.length?`<img src="${esc(ph[0])}" alt="" loading="lazy" decoding="async" width="400" height="300">`:`<div class="lf-ph" style="background:${mkBg[k]||"var(--holo)"};color:${k=="Calculator"?"#fff":"var(--ink)"}">${mkIcon}<span>${esc(k)}</span></div>`}${done?`<span class="lf-stamp" aria-hidden="true">Sold</span>`:""}</div><span class="mk-price" aria-hidden="true">₹${esc(m.p)}</span></div>
+<div class="lfn-b">${db?"":`<span class="tag mk-smp">Sample</span>`}<h3><button type="button" class="lfn-open" data-mkopen="${esc(m.id)}">${done?`<span class="vh">Sold: </span>`:""}<span class="lfn-t">${esc(m.t)}</span><span class="vh">, ₹${esc(m.p)}</span></button></h3>
+<div class="lf-meta">${esc(k)} · ${by}</div><div class="lf-meta">${ago}</div>${flag}</div></li>`};
+const mkSheet=()=>{const m=mkAll().find(x=>String(x.id)==mkOpen);if(!m)return "";
+  const db=!!m.db,u=lfUid(),own=db&&m.owner==u,done=db&&m.status=="sold",hid=db&&m.status=="hidden",ph=mkPh(m),i=(phIdx["bd"+m.id]||0)%Math.max(1,ph.length),k=m.k||"Other",by=m.poster||{},
+    acts=db?BM.acts(m):`<button class="btn" data-ask="${esc(m.t)}">Message seller</button>`,
+    ask=!own&&!done&&!hid&&!!u&&(!db||(BM.askFor!=m.id&&!BM.replies.some(c=>c.item==m.id&&c.sender==u)));
+  return `<div class="lf-sheet-w" id="mkSheet"><button type="button" class="lf-scrim" data-mkclose="" tabindex="-1" aria-label="Close"></button>
+<div class="card lf-sheet${mkAnim?" in":""}" role="dialog" aria-modal="true" aria-labelledby="mkShT" tabindex="-1">
+<div class="lf-sh-top"><span class="tag">${esc(k)}</span>${db?"":`<span class="tag mk-smp">Sample</span>`}${done?`<span class="pill Active">Sold</span>`:""}${hid?`<span class="pill Banned">Hidden by admin</span>`:""}<button type="button" class="lf-x" data-mkclose="" aria-label="Close">${lfX}</button></div>
+${ph.length?(db?`<button type="button" class="mk-img lf-sh-img" data-bdcyc="${esc(m.id)}" aria-label="${ph.length>1?"Next photo":"Photo"} of ${esc(m.t)}"><img src="${esc(ph[i])}" alt="${esc(m.t)}">${ph.length>1?`<span class="mk-n">${i+1}/${ph.length}</span>`:""}</button>`:`<div class="mk-img lf-sh-img"><img src="${esc(ph[0])}" alt="${esc(m.t)}"></div>`):""}
+<h2 id="mkShT">${esc(m.t)}</h2>
+<div class="mk-sh-price">₹${esc(m.p)}</div>
+${m.details?`<p class="lf-d">${esc(m.details)}</p>`:""}
+${db&&!done&&!hid?lfCallRow(m.phone,m.t):""}
+<div class="lf-by">${db?(own?"Listed by you":`By ${esc(by.full_name||"a student")}${by.branch?" · "+esc(by.branch):""}`):`By ${esc(m.by)}`} · ${db?lfAgo(m.created_at):esc(m.ago)+" ago"}</div>
+${acts?`<div class="lf-acts${!own&&!done&&!hid?" lf-slip":""}">${ask?`<span class="lf-slip-l">Interested? Message the seller, then meet on campus to check it.</span>`:""}${acts}</div>`:""}
+${db&&m.status=="open"?glsBtn("market",m.id,m.t,0):""}
+<p class="lf-safe">Meet in a public place on campus and check the item before you pay. UNILOOP never charges anything.</p>
+</div></div>`};
+const mkClose=()=>{const id=mkOpen;mkOpen="";BM.askFor="";lfKeep();bdKeep();render(1);setTimeout(()=>{const o=[...document.querySelectorAll("[data-mkopen]")].find(x=>x.dataset.mkopen==id);if(o)o.focus({preventScroll:true})},0)};
+document.addEventListener("keydown",e=>{if(!mkOpen||location.hash!="#market"||(typeof glsO!="undefined"&&glsO))return;const s=document.querySelector("#mkSheet .lf-sheet");if(!s)return;
+  if(e.key=="Escape"){e.preventDefault();mkClose();return}
+  if(e.key!="Tab")return;const f=[...s.querySelectorAll("button,a[href],input,select,textarea")].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;
+  const a=f[0],z=f[f.length-1],cur=document.activeElement;
+  if(!s.contains(cur)){e.preventDefault();a.focus();return}
+  if(e.shiftKey&&(cur==a||cur==s)){e.preventDefault();z.focus()}else if(!e.shiftKey&&cur==z){e.preventDefault();a.focus()}});
 views.market=()=>{BM.maybe();const u=lfUid(),all=mkAll();return head("Campus Marketplace","Buy, sell or swap textbooks, drawing kits, calculators and components with other NHCE students.",u?`<button class="btn" data-open="mkF">+ List an item</button>`:"")+`<div class="wrap">${form("mkF",`<input id="mkT" placeholder="Item name" required maxlength="80" aria-label="Item name"><input id="mkP" type="number" min="0" max="100000" placeholder="Price in ₹" required aria-label="Price"><select id="mkK" aria-label="Category">${["Books","Drawing","Calculator","Lab","Electronics","Other"].map(c=>`<option>${c}</option>`).join("")}</select><textarea id="mkD" placeholder="Condition, edition, anything buyers should know (optional)" maxlength="300" aria-label="Details" style="grid-column:1/-1;min-height:70px"></textarea><div style="grid-column:1/-1"><label class="ph-drop"><input id="mkPh" class="vh" type="file" accept="image/jpeg,image/png,image/webp" multiple><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Add photos<small>Up to 3 · tap to choose or drop here · first one is the cover</small></span></label><div id="mkPrev" class="ph-prev">${phPrev()}</div></div><label class="lf-chk" style="grid-column:1/-1"><input type="checkbox" id="mkShowPh"> Show my phone number on this listing</label><div id="mkPhW" style="grid-column:1/-1" hidden><input id="mkPhone" inputmode="tel" maxlength="16" placeholder="10-digit mobile number" aria-label="Phone number"><p class="mute" style="font-size:13px;margin:6px 0 0">Everyone signed in to UNILOOP can see it. Leave this off to get messages here instead.</p></div>`,"List item")}
 ${bdNote(BM)}${bdLegacy("mk")}${BM.mineBox()}
-${filters(all,"k")}<div class="grid" id="list">${all.map(x=>x.db?mkCardDB(x):mkCard(x)).join("")}</div>
-<p class="mute" style="font-size:13px;margin-top:18px">${!BM.loaded&&u?"Loading listings… ":""}Cards marked Sample are examples. Meet on campus to exchange.</p></div>`};
+<div class="mk-bar">${filters(all,"k")}<label class="lf-chk" style="font-size:14px"><input type="checkbox" id="lfTidy" ${lf.tidy?"checked":""}> Tidy view</label></div><div class="lf-board mkb${lf.tidy?" tidy":""}"><ul class="lf-grid" role="list" id="list">${all.map(mkNote).join("")}</ul></div>
+<p class="mute" style="font-size:13px;margin-top:18px">${!BM.loaded&&u?"Loading listings… ":""}Cards marked Sample are examples. Meet on campus to exchange.</p></div>${mkOpen?mkSheet():""}`};
 const pvVote=async(P,i)=>{if(!lfUid()){toast("Sign in with your own account to vote");return}if(PV[P.dbid]!==undefined)return;PV[P.dbid]=i;lfKeep();bdKeep();render(1);
   try{await PL.vote(P.dbid,i);toast("Vote recorded")}catch(e){const m=String((e&&e.message)||e),dup=/duplicate|already/i.test(m);if(!dup)delete PV[P.dbid];
     toast(dup?"You've already voted on this one":/row-level/i.test(m)?"This poll is closed":"Couldn't record your vote. Try again.")}
@@ -1091,8 +1129,10 @@ const bdMove=async(k,b)=>{const B=bdOf(k),L=(k=="pr"?st.mine:st.items)||[];let d
   toast(done?`${done} now visible to every student${why?". Some couldn't be moved: "+why:""}`:"Couldn't publish them. "+why);await B.load();render(1)};
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.closest("#app"))return;const d=b.dataset;
   if(d.hgo){location.hash=d.hgo;return}
+  if(d.mkopen!==undefined){mkOpen=d.mkopen;mkAnim=true;BM.askFor="";lfKeep();bdKeep();render(1);return}
+  if(d.mkclose!==undefined){mkClose();return}
   if(d.bdask!==undefined){const[k,id]=d.bdask.split(":"),B=bdOf(k);B.askFor=id||"";lfKeep();bdKeep();render(1);if(id)setTimeout(()=>{const t=$("bdM");if(t)t.focus()},40);return}
-  if(d.bdgo){const m=$("bdMine-"+d.bdgo);if(m)m.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(d.bdgo){if(mkOpen){mkOpen="";lfKeep();bdKeep();render(1)}setTimeout(()=>{const m=$("bdMine-"+d.bdgo);if(m)m.scrollIntoView({behavior:"smooth",block:"start"})},30);return}
   if(d.bdwd){const[k,id]=d.bdwd.split(":");bdOf(k).run(b,()=>bdOf(k).cfg.data.withdraw(id),"Withdrawn");return}
   if(d.bdresp){const[k,id,s]=d.bdresp.split(":"),r=(($("bdR-"+id)||{}).value||"").trim().slice(0,300);bdOf(k).run(b,()=>bdOf(k).cfg.data.respond(id,s,r),s=="accepted"?"Accepted. They can see your reply now":"Declined");return}
   if(d.bdst){const[k,id,s]=d.bdst.split(":"),B=bdOf(k);B.run(b,()=>B.cfg.data.setStatus(id,s),s=="open"?"Reopened":B.cfg.L.doneToast);return}
@@ -1611,7 +1651,7 @@ else if(d.scroll){const r=$("fyRow");if(r)r.scrollBy({left:(+d.scroll)*Math.min(
 else if(d.ask){toast("That's a sample post, so nothing was sent")}
 else if(d.open){const f=$(d.open);f.style.display=f.style.display=="grid"?"none":"grid"}
 else if(d.f!==undefined){const box=$("list"),r=location.hash.slice(1);document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("ghost",x!==b));
-const all=r=="market"?mkAll():events,key=r=="market"?"k":"c",fn=r=="market"?(x=>x.db?mkCardDB(x):mkCard(x)):evCard;
+const all=r=="market"?mkAll():events,key=r=="market"?"k":"c",fn=r=="market"?mkNote:evCard;
 box.innerHTML=all.filter(x=>d.f=="All"||x[key]==d.f).map(fn).join("")||(r=="market"?"":evNone())}});
 
 document.addEventListener("submit",e=>{e.preventDefault();const id=e.target.id;if(id=="intF"){addInterest();return}
@@ -1922,6 +1962,27 @@ html.lf-lock{overflow:hidden}
 .lf-sheet .gls{align-self:flex-start}
 .lf-safe{margin:4px 0 0;padding-top:12px;border-top:1px solid var(--hair);font-size:13px;color:var(--mute)}
 .gls-pop{z-index:95}
+</style>
+<style>
+/* Marketplace board: for-sale notes taped at both top corners, with a price sticker */
+.mk-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:16px}
+.mk-bar .lf-chk{margin:0 0 8px}
+.mkn::before,.mkn::after{content:"";position:absolute;top:2px;width:58px;height:22px;z-index:3;pointer-events:none;background:repeating-linear-gradient(-45deg,rgba(166,221,210,.95) 0 7px,rgba(216,241,235,.95) 7px 14px);clip-path:polygon(3% 0,97% 0,100% 12%,96% 25%,100% 38%,96% 50%,100% 62%,96% 75%,100% 88%,97% 100%,3% 100%,0 88%,4% 75%,0 62%,4% 50%,0 38%,4% 25%,0 12%)}
+.mkn::before{left:-20px;rotate:-40deg}
+.mkn::after{right:-20px;rotate:40deg}
+.mkn-pw{position:relative}
+.mk-price{position:absolute;right:-10px;bottom:-14px;z-index:2;pointer-events:none;padding:7px 12px 6px;border:2px solid var(--ink);border-radius:999px;background:var(--yellow);color:var(--ink);box-shadow:2px 2px 0 var(--ink);rotate:-6deg;font:800 19px/1 "Sofia Sans Semi Condensed","Sofia Sans",system-ui,sans-serif;white-space:nowrap}
+.mkn .lfn-b{padding-top:16px}
+.mk-smp{opacity:.8;font-size:11px;padding:2px 8px}
+.mkn.res .mk-price{background:var(--card);text-decoration:line-through}
+.mk-sh-price{font:800 30px/1 "Sofia Sans Semi Condensed","Sofia Sans",system-ui,sans-serif;color:var(--ink)}
+.lf-board.tidy .mkn::after{display:none}
+@media (max-width:560px){
+.mkn::before,.mkn::after{top:0;width:44px;height:18px}
+.mkn::before{left:-15px}
+.mkn::after{right:-15px}
+.mk-price{right:-6px;bottom:-11px;padding:5px 9px 4px;font-size:15px}
+.mkn .lfn-b{padding-top:13px}}
 </style>
 </body>
 </html>
