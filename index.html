@@ -1623,11 +1623,29 @@ document.addEventListener("keydown",e=>{const t=e.target;if(!t||!t.dataset||!t.d
   else if(e.key=="PageUp"||e.key=="PageDown"){const D=pd(k),d=D.getDate();D.setDate(1);D.setMonth(D.getMonth()+(e.key=="PageUp"?-1:1));D.setDate(Math.min(d,new Date(D.getFullYear(),D.getMonth()+1,0).getDate()));n=exIso(D)}
   if(!n)return;e.preventDefault();exFocus=n;exMonth=n.slice(0,7);exCalUpdate(n)});
 
+/* Smoother tab changes: one pill slides between nav tabs; each new page fades in */
+let navPos=null,navRO=null,pgLast="";
+const navRM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const navPlace=(i,a)=>{const x=a.offsetLeft,w=a.offsetWidth;i.style.transform=`translateX(${x}px)`;i.style.width=w+"px";i.style.top=a.offsetTop+"px";i.style.height=a.offsetHeight+"px";navPos={x,w}};
+const navInd=()=>{const n=$("nav");if(navRO){navRO.disconnect();navRO=null}if(!n)return;const a=n.querySelector("a.cur");if(!a){n.classList.remove("has-ind");return}
+  const i=document.createElement("span");i.className="nav-ind";i.setAttribute("aria-hidden","true");n.prepend(i);n.classList.add("has-ind");
+  const moved=navPos&&(Math.abs(navPos.x-a.offsetLeft)>.5||Math.abs(navPos.w-a.offsetWidth)>.5);
+  if(moved&&!navRM()){i.style.transition="none";i.style.transform=`translateX(${navPos.x}px)`;i.style.width=navPos.w+"px";i.style.top=a.offsetTop+"px";i.style.height=a.offsetHeight+"px";i.offsetWidth;i.style.transition=""}
+  navPlace(i,a);
+  if(moved&&n.scrollWidth>n.clientWidth){const l=Math.max(0,a.offsetLeft-(n.clientWidth-a.offsetWidth)/2);n.scrollTo({left:l,behavior:navRM()?"auto":"smooth"})}
+  if(window.ResizeObserver){navRO=new ResizeObserver(()=>{if(a.isConnected&&(a.offsetLeft!=navPos.x||a.offsetWidth!=navPos.w))navPlace(i,a)});navRO.observe(a)}};
+/* Redraw the nav only when it changed; if it must be redrawn mid-slide, the new pill starts where the old one is */
+const navSet=html=>{const n=$("nav");if(!n)return;const old=n.querySelector(".nav-ind");if(old&&n._h===html)return;
+  if(old){const r=old.getBoundingClientRect(),nr=n.getBoundingClientRect();navPos={x:r.left-nr.left-n.clientLeft+n.scrollLeft,w:r.width}}
+  n.innerHTML=html;n._h=html;navInd()};
+const pgFx=v=>{const go=pgLast&&v!=pgLast&&v!="loading"&&v!="signin";pgLast=v;if(!go||navRM())return;const app=$("app");if(!app)return;
+  app.classList.remove("pg-in");app.offsetWidth;app.classList.add("pg-in");clearTimeout(pgFx.t);pgFx.t=setTimeout(()=>app.classList.remove("pg-in"),500)};
+document.fonts&&document.fonts.ready.then(()=>{const n=$("nav"),i=n&&n.querySelector(".nav-ind"),a=n&&n.querySelector("a.cur");if(i&&a)navPlace(i,a)});
 const render=keep=>{if(holdUI)return;const y=scrollY;let r=(location.hash.slice(1))||"home";if(r=="admin"){location.replace("admin.html");return}let v=views[r]?r:"home";if(!ready)v="loading";else if(!user||!prof||recovery)v="signin";else if(v=="signin")v="home";
 if(v=="welcome"){if(keep!==1||!intInit){pick=[...(me().interests||[])];intExtra=pick.filter(x=>!allInterests.includes(x));intInit=true}}else intInit=false;if(v=="profile"&&keep!==1)avCur=null;const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
-$("nav").innerHTML=out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}">${p[1]}${navBadge(p[0])}</a>`).join("");
+navSet(out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}"${p[0]==v?' aria-current="page"':""}>${p[1]}${navBadge(p[0])}</a>`).join(""));
 acmRender(out);
-$("app").innerHTML=(isDemo()&&!out?`<div class="demo-bar"><span>✦ Demo account</span><span style="font-weight:400">Sample data only. Anything you do stays in this browser.</span><button type="button" data-exitdemo>Exit demo</button></div>`:"")+views[v]();window.scrollTo(0,keep===1?y:0);mountSignin();lfAfter(out);evAfter(out);pvAfter(out);bdAfter(out);shAfter(out);exAfter(out,v);dlAfter(v);glsAfter();gaView(v)};
+$("app").innerHTML=(isDemo()&&!out?`<div class="demo-bar"><span>✦ Demo account</span><span style="font-weight:400">Sample data only. Anything you do stays in this browser.</span><button type="button" data-exitdemo>Exit demo</button></div>`:"")+views[v]();window.scrollTo(0,keep===1?y:0);pgFx(v);mountSignin();lfAfter(out);evAfter(out);pvAfter(out);bdAfter(out);shAfter(out);exAfter(out,v);dlAfter(v);glsAfter();gaView(v)};
 addEventListener("hashchange",render);addEventListener("hashchange",()=>{if(location.hash=="#demo"&&!(user&&prof))enterDemo()});
 
 document.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.dataset.tab2){e.preventDefault();tab=a.dataset.tab2;render();return}if(a&&a.hasAttribute("data-forgot")){e.preventDefault();forgot();return}
@@ -1983,6 +2001,17 @@ html.lf-lock{overflow:hidden}
 .mkn::after{right:-15px}
 .mk-price{right:-6px;bottom:-11px;padding:5px 9px 4px;font-size:15px}
 .mkn .lfn-b{padding-top:13px}}
+</style>
+<style>
+/* Smoother tab changes */
+nav{position:relative}
+nav a{position:relative;z-index:1;transition:color .2s ease,background-color .2s ease}
+nav.has-ind a.cur,nav.has-ind a.cur:hover{background:transparent;border-color:transparent}
+.nav-ind{position:absolute;left:0;top:0;z-index:0;box-sizing:border-box;border:2px solid var(--ink);border-radius:99px;background:var(--lav);pointer-events:none;
+  transition:transform .45s cubic-bezier(.34,1.3,.52,1),width .45s cubic-bezier(.34,1.3,.52,1)}
+#app.pg-in{animation:pgIn .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes pgIn{from{opacity:0;translate:0 10px}}
+@media (prefers-reduced-motion:reduce){.nav-ind{transition:none}#app.pg-in{animation:none}}
 </style>
 </body>
 </html>
