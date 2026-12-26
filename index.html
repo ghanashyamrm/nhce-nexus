@@ -611,7 +611,7 @@ const panel=inner=>`<section style="min-height:100vh;display:grid;grid-template-
 <div class="stk"><div style="background:var(--lime);color:#24262B"><span>Hackathon this week</span><span>212 going</span></div><div style="background:var(--card);color:var(--ink);margin-left:28px"><span>ECE project needs 2 teammates</span><span>→</span></div><div style="background:var(--vio);color:#fff"><span>Drawing kit · ₹450</span><span>Marketplace</span></div></div></div>
 <div class="fpanel" style="padding:44px clamp(20px,4vw,56px);display:flex;align-items:center;justify-content:center"><div class="card" style="width:100%;max-width:460px;padding:28px">${note?`<div class="note" role="status">${note}</div>`:""}${inner}</div></div></section>`;
 views.signin=()=>!sb?panel(`<h2 style="font-size:24px">Can't reach the server</h2><p>The sign-in service didn't load. Check your connection and refresh.</p>`):recovery?panel(`<h2 style="font-size:26px;margin-bottom:16px">Set a new password</h2><form id="rsF" novalidate>${fld("rsPw","New password",pw("rsPw","At least 8 characters","new-password"))}<button class="btn" style="width:100%;min-height:52px;font-size:16px">Save password →</button></form>`):panel(`
-<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="${tab=="in"}" class="${tab=="in"?"on":""}" data-tab="in">Sign in</button><button type="button" role="tab" aria-selected="${tab=="up"}" class="${tab=="up"?"on":""}" data-tab="up">Sign up</button></div>
+<div class="tabs${tab=="up"?" up":""}" role="tablist"><button type="button" role="tab" aria-selected="${tab=="in"}" class="${tab=="in"?"on":""}" data-tab="in">Sign in</button><button type="button" role="tab" aria-selected="${tab=="up"}" class="${tab=="up"?"on":""}" data-tab="up">Sign up</button></div>
 ${tab=="in"?`<form id="siF" novalidate>
 ${fld("siId","Email",`<input id="siId" type="email" autocomplete="username" placeholder="you@email.com" required>`)}
 ${fld("siPw","Password",pw("siPw","Your password","current-password"))}
@@ -1707,6 +1707,13 @@ const stAfter=v=>{stS.view=v;const route=v=="signin"?v:"";stS.route=route;if(!ro
     stState()};
   if(document.fonts&&document.fonts.status!="loaded"&&!g._key){document.fonts.ready.then(()=>{if(stS.route==route)stAfter(stS.view)});stState();return}
   go();clearTimeout(stS.chk);stS.chk=setTimeout(()=>{if(stS.view==v)stAfter(v)},350)};
+/* Smooth Sign in / Sign up switch: slide the pill from the old tab, ease the card height, fade the new form in */
+const tabSwitch=to=>{const from=tab;if(to==from)return;const c0=document.querySelector("#app .fpanel .card"),h0=c0?c0.offsetHeight:0;
+  tab=to;note="";render(1);if(navRM())return;
+  const t=document.querySelector("#app .tabs");if(t){t.classList.add("noanim");t.classList.toggle("up",from=="up");t.offsetWidth;t.classList.remove("noanim");t.classList.toggle("up",to=="up")}
+  const f=t&&t.nextElementSibling;if(f&&f.tagName=="FORM")f.classList.add("tab-in");
+  const c=document.querySelector("#app .fpanel .card");if(c&&h0){const h1=c.offsetHeight;if(Math.abs(h1-h0)>2){c.style.height=h0+"px";c.style.overflow="hidden";c.offsetHeight;
+    c.style.transition="height .34s cubic-bezier(.2,.8,.2,1)";c.style.height=h1+"px";clearTimeout(tabSwitch.t);tabSwitch.t=setTimeout(()=>{c.style.height="";c.style.overflow="";c.style.transition=""},380)}}};
 const render=keep=>{if(holdUI)return;const y=scrollY;let r=(location.hash.slice(1))||"home";if(r=="admin"){location.replace("admin.html");return}let v=views[r]?r:"home";if(!ready)v="loading";else if(!user||!prof||recovery)v="signin";else if(v=="signin")v="home";
 if(v=="welcome"){if(keep!==1||!intInit){pick=[...(me().interests||[])];intExtra=pick.filter(x=>!allInterests.includes(x));intInit=true}}else intInit=false;if(v=="profile"&&keep!==1)avCur=null;const out=v=="signin"||v=="loading";document.body.classList.toggle("out",out);
 navSet(out?"":pages.map(p=>`<a href="#${p[0]}" class="${p[0]==v?"cur":""}"${p[0]==v?' aria-current="page"':""}>${p[1]}${navBadge(p[0])}</a>`).join(""));
@@ -1720,7 +1727,7 @@ if(b.hasAttribute("data-admin")){location.href="admin.html";return}
 if(d.rmph!==undefined){mkPhotos.splice(+d.rmph,1);const pv=$("mkPrev");if(pv)pv.innerHTML=phPrev();return}
 if(d.cyc){const it=st.items.find(x=>x.id==d.cyc),ph=((it&&it.ph)||[]).filter(okPh);if(ph.length>1){const i=phIdx[d.cyc]=((phIdx[d.cyc]||0)+1)%ph.length;b.querySelector("img").src=ph[i];const n=b.querySelector(".mk-n");if(n)n.textContent=`${i+1}/${ph.length}`}return}
 if(b.hasAttribute("data-demo")){enterDemo();return}if(b.hasAttribute("data-exitdemo")){exitDemo();return}
-if(d.tab){tab=d.tab;note="";render();return}
+if(d.tab){tabSwitch(d.tab);return}
 if(d.eye){const i=$(d.eye);if(!i)return;const sh=i.type=="password",L=sh?"Hide password":"Show password";i.type=sh?"text":"password";b.innerHTML=sh?EYE_OFF:EYE_ON;b.setAttribute("aria-label",L);b.title=L;b.setAttribute("aria-pressed",String(sh));return}
 if(d.pick){const i=pick.indexOf(d.pick);if(i<0&&pick.length>=INT_MAX){toast(`You can pick up to ${INT_MAX} interests`);return}i<0?pick.push(d.pick):pick.splice(i,1);render(1);return}
 if(b.hasAttribute("data-done")){if(pick.length<3)return;if(demo){prof.interests=[...pick];location.hash="home";toast("You're all set!");return}b.disabled=true;sb.from("profiles").update({interests:pick}).eq("id",user.id).select().single().then(({data,error})=>{if(error){b.disabled=false;toast("Couldn't save. Try again.");return}prof=data;location.hash="home";toast("You're all set!")});return}
@@ -2104,6 +2111,19 @@ html.st-paused #doodle-bg .st-m{animation-play-state:paused}
 @keyframes stSwing{from{rotate:-2.5deg}to{rotate:2.5deg}}
 #doodle-bg .st-g.st-enter .st{animation:stIn .35s cubic-bezier(.2,.8,.2,1) calc(var(--i,0) * 50ms) both}
 @keyframes stIn{from{opacity:0;scale:.9}}
+</style>
+<style>
+/* Sign in / Sign up toggle: one yellow pill that slides */
+.tabs{position:relative;isolation:isolate}
+.tabs::before{content:"";position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);border-radius:99px;background:var(--yellow);box-shadow:inset 0 0 0 2px var(--ink);
+  transition:translate .42s cubic-bezier(.34,1.3,.52,1)}
+.tabs.up::before{translate:calc(100% + 4px) 0}
+.tabs.noanim::before{transition:none}
+.tabs button{position:relative;z-index:1;transition:opacity .25s ease,color .25s ease}
+.tabs button.on,.tabs button.on:hover{background:transparent;box-shadow:none}
+.tab-in{animation:tabIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes tabIn{from{opacity:0;translate:0 8px}}
+@media (prefers-reduced-motion:reduce){.tabs::before{transition:none}.tab-in{animation:none}}
 </style>
 </body>
 </html>
